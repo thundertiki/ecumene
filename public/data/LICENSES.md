@@ -1,7 +1,7 @@
 # Data licences
 
 The app's code is GPL-3.0-or-later (see `LICENSE` at the repo root). Every data source, its licence, and what the
-app uses it for. Keep this table, `src/about.ts` and `CLAUDE.md` ("Data tiers") in sync.
+app uses it for. Keep this table, `src/about.ts` and `AGENTS.md` ("Data tiers") in sync.
 
 ## Sources
 
