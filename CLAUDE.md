@@ -31,7 +31,9 @@ Project state and Ben's next actions: Beacon project "History Globe".
   `npm run dist:android` (Capacitor, debug-signed APK; JDK 21 + Android SDK paths in git-ignored
   `pipeline/android-build.local.json`).
   Shells: `desktop/main.cjs` (serves `dist/` over `app://`), `android/` (Capacitor). Icons: `build/`.
-## Rules
+## How this repo works (description, not rules)
+The only rules are the hard lines in the global core (`../claude-config/global-core.md`). Everything here and in
+`docs/` is the current design, open to proposals.
 - Layout rules (read before changing the UI): `docs/ui.md`.
 - No runtime calls to other sites (the artifact blocks them): Wikipedia text and glyphs are prebuilt.
 - Data licences: `public/data/LICENSES.md`. CShapes is non-commercial, so no ads or paid features.
