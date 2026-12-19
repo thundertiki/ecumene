@@ -77,10 +77,10 @@ exit and the `#tour=` hash.
   - `parseTourHash('#tour=ww1/verdun')` → `{ tour: 'ww1', item: 'verdun' }`; `'#tour=ww1'` → `{ tour: 'ww1' }`;
     `'#1914-07-28/0,0,1'` → `undefined`; `tourHash('ww1','verdun') === '#tour=ww1/verdun'`.
   - `wikiUrl('Battle of Verdun') === 'https://en.wikipedia.org/wiki/Battle_of_Verdun'`.
-- [ ] **Step 2:** `npx vitest run --root C:/Users/Benjamen/Projects/history-globe tests/tours.test.ts` → FAIL (module missing).
+- [ ] **Step 2:** `npx vitest run --root C:/Users/Benjamen/repos/history-globe tests/tours.test.ts` → FAIL (module missing).
 - [ ] **Step 3:** Implement `src/tours.ts`. Dates compare via `isoDay(parseDate(x))` string comparison (same as
   CShapes `start`/`end`); encode `wikiUrl` with spaces → `_` then `encodeURI`.
-- [ ] **Step 4:** Same command → PASS; `npx tsc -p C:/Users/Benjamen/Projects/history-globe` clean.
+- [ ] **Step 4:** Same command → PASS; `npx tsc -p C:/Users/Benjamen/repos/history-globe` clean.
 - [ ] **Step 5:** Commit `Tours: types, validation, hash helpers`.
 
 ### Task 2: Placeholder tour, index and data check
@@ -101,7 +101,7 @@ exit and the `#tour=` hash.
   stop's date (tier B: a CShapes geometry with that `gwcode` and `start <= day <= end`; tier A: a feature with that
   `NAME` in the snapshot `pickBorders` chooses for the date). For `battle`/`event` items whose `wiki` is not an
   `events.json` article title (array index 6), `console.warn` (do not fail).
-- [ ] **Step 2:** Point `index.json` at a missing file → `npm --prefix C:/Users/Benjamen/Projects/history-globe run check:tours` FAILS naming the file.
+- [ ] **Step 2:** Point `index.json` at a missing file → `npm --prefix C:/Users/Benjamen/repos/history-globe run check:tours` FAILS naming the file.
 - [ ] **Step 3:** Add `sample.json` and its index entry; same command → PASS.
 - [ ] **Step 4:** Commit `Tours: sample tour and data check`.
 
