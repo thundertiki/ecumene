@@ -24,7 +24,7 @@ Project state and Ben's next actions: Beacon project "History Globe".
 - C: Natural Earth (public domain), from 2020 on, and the grey land base.
 
 ## Commands
-- Linux (run with Node 24): `ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci`, `npm test`, `npm run build`. The Windows and
+- Linux (run with Node 24): `ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci`, `npm test`, `npm run build`.
   The Windows installer is built on the Windows PC; the Android APK builds on `hub` or the PC
   (same debug signing key on both).
 - `npm test` (Vitest unit tests), `npm run dev`, `npm run build`.
