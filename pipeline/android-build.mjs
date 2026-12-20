@@ -12,10 +12,13 @@ const jdk = process.env.JAVA_HOME_21 || local.jdk || process.env.JAVA_HOME;
 if (!sdk || !jdk) throw new Error(`Set ANDROID_HOME and JAVA_HOME_21, or create ${LOCAL} with sdk and jdk paths`);
 writeFileSync('android/local.properties', `sdk.dir=${sdk.split('\\').join('/')}\n`); // Gradle accepts forward slashes
 const gradlew = resolve('android', process.platform === 'win32' ? 'gradlew.bat' : 'gradlew');
-execFileSync(`"${gradlew}"`, ['assembleDebug', '--no-daemon', '-q'], {
+// Windows needs a shell for the .bat (hence the quotes); elsewhere run the wrapper through sh, it has no execute bit.
+const win = process.platform === 'win32';
+const args = ['assembleDebug', '--no-daemon', '-q'];
+execFileSync(win ? `"${gradlew}"` : 'sh', win ? args : [gradlew, ...args], {
   cwd: resolve('android'),
   stdio: 'inherit',
-  shell: process.platform === 'win32',
+  shell: win,
   env: { ...process.env, JAVA_HOME: jdk, ANDROID_HOME: sdk },
 });
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));

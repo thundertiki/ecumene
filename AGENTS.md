@@ -25,7 +25,8 @@ Project state and Ben's next actions: Beacon project "History Globe".
 
 ## Commands
 - Linux (run with Node 24): `ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci`, `npm test`, `npm run build`. The Windows and
-  Android installers are built on the Windows PC, not on Linux.
+  The Windows installer is built on the Windows PC; the Android APK builds on `hub` or the PC
+  (same debug signing key on both).
 - `npm test` (Vitest unit tests), `npm run dev`, `npm run build`.
 - `node tests/e2e-check.mjs [shotDir]` runs headless Edge against the dev server on port 5174 (the other
   `tests/*-check.mjs` likewise).
