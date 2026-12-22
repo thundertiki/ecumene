@@ -1,4 +1,6 @@
 #!/bin/sh
+# Ours, to put back when Gradle writes this file again: on `hub` a build waits for its turn as a heavy job (../agents/docs/hub.md, "Memory")
+if [ -x "$HOME/.local/bin/capped" ] && ! grep -q /heavy.slice/ /proc/self/cgroup; then exec "$HOME/.local/bin/capped" sh "$0" "$@"; fi
 
 #
 # Copyright © 2015-2021 the original authors.
