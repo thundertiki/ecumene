@@ -2,13 +2,19 @@
 const HTML = `
 <h2>About Ecumene</h2>
 <p>Pick a date to see the world's political borders at that moment. Tap a country for details.</p>
-<p><b>How precise is it?</b> Before 1886 borders come from about 40 world snapshots, so the map shows the latest
-snapshot at or before your date. From 1886 to 2019 borders change on the exact day. After 2019 the map shows
+<p><b>How precise is it?</b> Before 1886 the map shows the states of the year you pick. Where no state is
+recorded, it shows peoples and cultures in fainter colours: their areas are rough and come from the nearest earlier of
+about 40 world maps. Land without colour has no entry, which does not mean nobody lived there. From 1886 to 2019 borders change on the exact day. After 2019 the map shows
 present-day borders. Ancient borders are approximate.</p>
 <h3>Sources</h3>
 <ul>
+  <li><a href="https://github.com/Seshat-Global-History-Databank/cliopatria" target="_blank" rel="noopener">Cliopatria</a>
+    0.2.2, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank"
+    rel="noopener">CC BY 4.0</a>): states from 3400 BC to 1885. Changed for this app: totals of empires left out, shapes
+    stored less finely.</li>
   <li><a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a>
-    by André Ourednik and contributors (GPL-3.0): borders before 1886.</li>
+    by André Ourednik and contributors (GPL-3.0): peoples and cultures before 1886, and every map before 3400 BC.
+    Simplified, and a few names corrected.</li>
   <li><a href="https://icr.ethz.ch/data/cshapes/" target="_blank" rel="noopener">CShapes 2.0</a>,
     Schvitz et al. (2022), ETH Zürich (CC BY-NC-SA 4.0): borders 1886–2019. Simplified for this app.</li>
   <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain):

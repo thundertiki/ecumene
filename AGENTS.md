@@ -27,7 +27,8 @@ Project state and Ben's next actions: Beacon project "Ecumene".
 - `pipeline/`: builds the committed, generated `public/data/`. Script order and rules: `docs/pipeline.md`.
 
 ## Data tiers (keep the About panel in sync)
-- A: historical-basemaps (GPL-3.0), snapshots up to 1880, used before 1886-01-01.
+- A, before 1886-01-01: Cliopatria 0.2.2 (CC BY 4.0), states by year from 3400 BC, and in the land they leave empty the peoples of
+  the latest historical-basemaps snapshot (GPL-3.0), fainter. Before 3400 BC the snapshots alone. How: `docs/pipeline.md`.
 - B: CShapes 2.0 (CC BY-NC-SA 4.0), 1886-01-01 to the end of 2019, filtered by the `start`/`end` day.
 - C: Natural Earth (public domain), from 2020 on, and the grey land base.
 

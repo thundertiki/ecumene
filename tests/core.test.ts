@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseDate, formatDate, yearLabel, isoDay, dayIndex, fromDayIndex } from '../src/dates';
 import { posToDate, dateToPos, step, normalize, SLIDER_MAX, MIN_YEAR } from '../src/timeline';
-import { pickBorders, Manifest } from '../src/borders';
+import { onMap, pickBorders, precisionText, Manifest } from '../src/borders';
 
 const today = { y: 2026, m: 11, d: 3 };
 
@@ -68,10 +68,13 @@ describe('timeline', () => {
 describe('borders', () => {
   const man: Manifest = {
     tierA: [
-      { year: -2999, file: 'a/bc3000.json' },
-      { year: -499, file: 'a/bc500.json' },
-      { year: 1880, file: 'a/1880.json' },
+      { year: -7999, file: 'a/bc8000.json' },
+      { year: -3999, file: 'a/bc4000.json' },
     ],
+    states: {
+      from: -3399, changes: [-499, -299, 1, 1885], snapshots: [-3999, -499, 1880],
+      files: [{ from: -3399, to: 0, file: 's/bc3400.json' }, { from: 1, to: 1885, file: 's/1.json' }],
+    },
     tierB: { start: '1886-01-01', end: '2019-12-31', file: 'b/cshapes.json' },
     tierC: { file: 'c/ne.json' },
   };
@@ -81,11 +84,23 @@ describe('borders', () => {
     expect(pickBorders({ y: 2019, m: 12, d: 31 }, man).tier).toBe('B');
     expect(pickBorders({ y: 2020, m: 1, d: 1 }, man).tier).toBe('C');
   });
-  it('snaps tier A to the latest earlier snapshot', () => {
-    expect(pickBorders({ y: -300 }, man)).toMatchObject({ file: 'a/bc500.json', snapshotYear: -499 });
-    expect(pickBorders({ y: -499 }, man).file).toBe('a/bc500.json');
-    expect(pickBorders({ y: -500 }, man).file).toBe('a/bc3000.json');
-    expect(pickBorders({ y: -5000 }, man).file).toBe('a/bc3000.json');
+  it('shows the latest earlier snapshot before the first states', () => {
+    expect(pickBorders({ y: -3400 }, man)).toMatchObject({ file: 'a/bc4000.json', snapshotYear: -3999 });
+    expect(pickBorders({ y: -3400 }, man).at).toBeUndefined();
+    expect(pickBorders({ y: -5000 }, man).file).toBe('a/bc8000.json');
+    expect(pickBorders({ y: -50000 }, man).file).toBe('a/bc8000.json');
+  });
+  it('filters by year from the first states on, and names the snapshot the peoples come from', () => {
+    expect(pickBorders({ y: -3399 }, man)).toMatchObject({ file: 's/bc3400.json', at: -3399, snapshotYear: -3999 });
+    expect(pickBorders({ y: 0 }, man)).toMatchObject({ file: 's/bc3400.json', at: 0, snapshotYear: -499 });
+    expect(pickBorders({ y: 1885, m: 12 }, man)).toMatchObject({ file: 's/1.json', at: 1885, snapshotYear: 1880 });
+    expect(precisionText(pickBorders({ y: 1250 }, man), { y: 1250 })).toBe('Borders in 1250 · peoples c. 500 BC');
+  });
+  it('knows what is on the map on a date', () => {
+    const p = pickBorders({ y: 0 }, man);
+    expect(onMap({ start: -30, end: 0 }, p)).toBe(true);
+    expect(onMap({ start: 1, end: 14 }, p)).toBe(false);
+    expect(onMap({ name: 'France' }, pickBorders({ y: 2020 }, man))).toBe(true);
   });
 });
 
@@ -115,8 +130,9 @@ describe('period names', () => {
 import { search, Row } from '../src/search';
 describe('search', () => {
   const rows: Row[] = [
-    ['Roman Empire', 'A', 'Roman Empire', 0, 200],
+    ['Roman Empire', 'A', 'Roman Empire', 0, 200, 1],
     ['Holy Roman Empire', 'A', 'Holy Roman Empire', 1000, 1783],
+    ['Saxons', 'A', 'Saxons', 600, 799],
     ['Germany', 'B', '255', '1886-01-01', '1945-05-07'],
     ['Côte d’Ivoire', 'B', '437', '1960-08-07', '2019-12-31'],
   ];
@@ -129,7 +145,8 @@ describe('search', () => {
     expect(g.date).toBe('1886-01-01');
     expect(g.span).toContain('1945');
     expect(search(rows, 'cote')[0].span).toContain('now');
-    expect(search(rows, 'roman')[0].date).toBe('0');
+    expect(search(rows, 'roman')[0]).toMatchObject({ date: '0', span: '1 BC – AD 200' });
+    expect(search(rows, 'saxons')[0].span).toBe('AD 600 – AD 799 (approximate)');
   });
 });
 
@@ -151,7 +168,19 @@ describe('changedFeatures', () => {
     expect(changedFeatures(all, B('1900-01-01'), all, B('1990-10-03'), 30000)).toEqual([]);
     expect(changedFeatures(all, { tier: 'A', file: 'a', year: 1800, snapshotYear: 1800 }, all, B('1990-10-03'), 1)).toEqual([]);
   });
-  it('tier A: names new in the snapshot', () => {
+  it('tier A by year: states with new borders, for one step or a jump to the next change', () => {
+    const at = (y: number, file = 's') => ({ tier: 'A' as const, file, at: y, year: y });
+    const all = fc(
+      f(1, { NAME: 'Rome', start: -30, end: 0, area: 900 }), f(2, { NAME: 'Rome', start: 1, end: 14, area: 1000 }),
+      f(3, { NAME: 'Parthia', start: -30, end: 50, area: 700 }), f(4, { NAME: 'Celts', start: 1, end: 99, area: 50, snap: 1 }),
+      f(5, { NAME: 'Kush', start: 1, end: 50, area: 300 }), f(6, { NAME: 'Han', start: -30, end: 0, area: 800 }), f(7, { NAME: 'Han', start: 1, end: 9, area: 801 })
+    );
+    expect(changedFeatures(all, at(0), all, at(1), 10000).map((x) => x.id)).toEqual([5, 2]); // the largest change first, no retraced shapes
+    expect(changedFeatures(all, at(0, 'other file'), fc(...all.features), at(1), 0).map((x) => x.id)).toEqual([5, 2]);
+    expect(changedFeatures(all, at(-20), all, at(10), 300000)).toEqual([]);
+    expect(changedFeatures(all, at(2), all, at(2), 0)).toEqual([]);
+  });
+  it('tier A before the first states: names new in the snapshot', () => {
     const A = (y: number) => ({ tier: 'A' as const, file: String(y), snapshotYear: y, year: y });
     const old = fc(f(1, { NAME: 'Rome' }));
     const nu = fc(f(1, { NAME: 'Rome' }), f(2, { NAME: 'Goths' }));

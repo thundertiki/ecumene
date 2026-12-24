@@ -4,7 +4,7 @@ import { $, showToast } from './dom';
 import type { Camera } from './camera';
 import type { Globe } from './globe';
 import { HDate, formatDate, parseDate } from './dates';
-import { precisionText } from './borders';
+import { onMap, precisionText } from './borders';
 import { placeKey } from './links';
 import type { Sheet } from './sheet';
 import { normalize } from './timeline';
@@ -196,7 +196,7 @@ export class TourControl {
       const blocOf = blocLookup(t, s.date);
       for (const f of globe.current?.features ?? []) {
         const p = f.properties!;
-        if (pick.iso && (p.start > pick.iso || p.end < pick.iso)) continue;
+        if (!onMap(p, pick)) continue;
         const b = blocOf(pick.tier === 'B' ? String(p.gwcode) : placeKey({ tier: pick.tier, props: p }), p.owner && String(p.owner));
         if (b) colours.set(f.id!, b.color);
       }

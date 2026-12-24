@@ -2,7 +2,17 @@
 import { HDate, isoDay, ordinal, yearLabel } from './dates';
 
 export interface Manifest {
+  /** Snapshots from before the first states, each shown on its own. */
   tierA: { year: number; file: string }[];
+  /** Before 1886: states year by year and, in their gaps, the peoples of a snapshot. All years astronomical. */
+  states: {
+    from: number;
+    files: { from: number; to: number; file: string }[];
+    /** Every year in which something on the map changes. */
+    changes: number[];
+    /** The snapshots the peoples come from. */
+    snapshots: number[];
+  };
   tierB: { start: string; end: string; file: string };
   tierC: { file: string };
 }
@@ -12,8 +22,10 @@ export type Tier = 'A' | 'B' | 'C';
 export interface Pick {
   tier: Tier;
   file: string;
-  /** For tier A: the snapshot year actually shown. */
+  /** For tier A: the snapshot shown (from `states.from` on: the one the peoples come from). */
   snapshotYear?: number;
+  /** For tier A from `states.from` on: the year to filter features by start/end. */
+  at?: number;
   /** For tier B: ISO day to filter features by start/end. */
   iso?: string;
   /** The chosen date's year (astronomical), for period-correct articles. */
@@ -28,6 +40,11 @@ const isoOrdinal = (iso: string) => {
 export function pickBorders(h: HDate, man: Manifest): Pick {
   const o = ordinal(h);
   if (o < isoOrdinal(man.tierB.start)) {
+    const { states } = man;
+    if (h.y >= states.from) {
+      const { file } = states.files.find((f) => h.y <= f.to)!;
+      return { tier: 'A', file, at: h.y, snapshotYear: states.snapshots.filter((y) => y <= h.y).pop(), year: h.y };
+    }
     // Latest snapshot at or before the date; earliest one if the date predates them all.
     const slices = man.tierA;
     let s = slices[0];
@@ -38,8 +55,15 @@ export function pickBorders(h: HDate, man: Manifest): Pick {
   return { tier: 'C', file: man.tierC.file, year: h.y };
 }
 
+/** Is a feature on the map on the picked date? Files that cover many dates give each feature a `start` and an `end`. */
+export function onMap(p: Record<string, any>, pick: Pick): boolean {
+  const now = pick.iso ?? pick.at;
+  return now === undefined || (p.start <= now && p.end >= now);
+}
+
 /** How exact the borders on show are, in words. */
 export function precisionText(p: Pick, date: HDate): string {
+  if (p.at !== undefined) return `Borders in ${yearLabel(p.at)} · peoples c. ${yearLabel(p.snapshotYear!)}`;
   if (p.tier === 'A') {
     if (date.y < -9999) {
       const ago = Math.round((1950 - date.y) / 1000) * 1000;

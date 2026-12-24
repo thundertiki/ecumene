@@ -2,8 +2,8 @@
 // events: the latest call wins, whichever border file arrives first.
 import type { Globe } from './globe';
 import { HDate, ordinal } from './dates';
-import { Manifest, Pick, pickBorders, precisionText } from './borders';
-import { changedFeatures } from './changes';
+import { Manifest, Pick, onMap, pickBorders, precisionText } from './borders';
+import { MAX_CHANGED, changedFeatures } from './changes';
 import { nameAt } from './names';
 import { placeKey } from './links';
 import { showToast } from './dom';
@@ -60,16 +60,19 @@ export class View {
     const days = force ? 0 : Math.abs(ordinal(this.date) - ordinal(before.date));
     const ch = changedFeatures(before.features, before.pick, globe.current, pick, days);
     if (!ch.length) return;
-    globe.flash(ch.map((f) => f.id!));
+    globe.flash(ch.slice(0, MAX_CHANGED).map((f) => f.id!));
     const names = [...new Set(ch.map((f) => (pick.tier === 'B' ? nameAt(f.properties!, pick.iso!) : f.properties!.NAME)))];
     showToast('Changed: ' + names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3} more` : ''));
   }
 
   /** The next date after this one on which the borders change, or null on the present-day map. */
   nextChange(): string | HDate | null {
-    const { pick } = this;
+    const { pick, manifest } = this;
     if (pick.tier === 'A') {
-      const y = this.manifest.tierA.map((s) => s.year).find((s) => s > pick.snapshotYear!);
+      const { from, changes } = manifest.states;
+      const y = pick.at === undefined
+        ? [...manifest.tierA.map((s) => s.year), from].find((s) => s > pick.snapshotYear!)
+        : changes.find((c) => c > pick.at!);
       return y !== undefined ? { y } : { y: 1886, m: 1, d: 1 };
     }
     if (pick.tier === 'C') return null;
@@ -77,13 +80,20 @@ export class View {
     return later ?? { y: 2020, m: 1, d: 1 };
   }
 
-  /** The feature for a link or timeline key in the borders now shown. */
+  /** The feature for a link or timeline key in the borders now shown: the largest, when a name has several. */
   find(key: string) {
-    const { tier, iso } = this.pick;
-    return this.globe.current?.features.find((x) => {
-      const p = x.properties!;
-      if (tier === 'B') return String(p.gwcode) === key && p.start <= iso! && p.end >= iso!;
-      return placeKey({ tier, props: p }) === key;
-    });
+    const { pick } = this;
+    const found = (this.globe.current?.features ?? []).filter((x) => placeKey({ tier: pick.tier, props: x.properties! }) === key && onMap(x.properties!, pick));
+    return pick.at === undefined ? found[0] : found.sort((a, b) => b.properties!.area - a.properties!.area)[0];
+  }
+
+  /**
+   * The key for a link made when the map before 1886 was a snapshot: its name if that is still on the map, else what
+   * stands in its place in that year ("Manchu Empire" in 1650: "Qing Dynasty").
+   */
+  async keyNow(key: string, oldNames: () => Promise<Record<string, [number, string | null][]>>): Promise<string | undefined> {
+    const { at } = this.pick;
+    if (at === undefined || this.find(key)) return key;
+    return (await oldNames())[key]?.filter(([from]) => from <= at).pop()?.[1] ?? undefined;
   }
 }

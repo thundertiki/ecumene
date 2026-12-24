@@ -7,7 +7,7 @@ import type { FeatureCollection, Feature } from 'geojson';
 import type { Pick, Tier } from './borders';
 import { labelsOn } from './names';
 import type { Arrow, Front } from './tours';
-import { assignInks, touchingKeys } from './palette';
+import { INKS, assignInks, touchingKeys } from './palette';
 import { type EventRow, showFrom, stepFor } from './events';
 import { type CapitalRow, capitalSpans } from './capitals';
 
@@ -37,6 +37,22 @@ interface Layers {
 
 const cache = new Map<string, Promise<Layers>>();
 
+/**
+ * A file from pipeline/states.mjs: states and peoples of many years, with short names for their properties. Everything
+ * the pipeline could work out is in there: the ink, the area and the label's place.
+ */
+function yearly(topo: Topology): Layers {
+  const borders = feature(topo, topo.objects.borders) as unknown as FeatureCollection;
+  const labels: Feature[] = [];
+  borders.features.forEach((f, id) => {
+    const { n, s, e, a, at, c, of, snap } = f.properties!;
+    f.id = id;
+    f.properties = { NAME: n, start: s, end: e, area: a, _c: INKS[c], ...(of && { SUBJECTO: of }), ...(snap !== undefined && { snap }) };
+    labels.push(point(at, { ...f.properties, _name: n }));
+  });
+  return { borders, labels: { type: 'FeatureCollection', features: labels } };
+}
+
 function load(url: string, tier: Tier): Promise<Layers> {
   if (!cache.has(url)) {
     const p = fetch(url)
@@ -45,6 +61,7 @@ function load(url: string, tier: Tier): Promise<Layers> {
         return r.json() as Promise<Topology>;
       })
       .then((topo) => {
+        if (!topo.objects.labels) return yearly(topo);
         const borders = feature(topo, topo.objects.borders) as unknown as FeatureCollection;
         const labels = feature(topo, topo.objects.labels) as unknown as FeatureCollection;
         const keyOf = (p: Record<string, any>) => String(colorKey(tier, p));
@@ -64,6 +81,7 @@ function load(url: string, tier: Tier): Promise<Layers> {
 }
 
 const NEUTRAL = '#39414d';
+const LAND = '#343b45';
 
 let blank: Promise<ArrayBuffer> | null = null;
 function blankTile(): Promise<ArrayBuffer> {
@@ -140,7 +158,7 @@ export class Globe {
   private ready: Promise<void>;
   private shownFile = '';
   current: FeatureCollection | null = null;
-  private shownLabels: FeatureCollection | null = null;
+  private filtered: { url?: string; now?: string | number } = {}; // what the layers show
 
   constructor(container: string, private dataRoot: string, fontsUrl: string) {
     fontsBase = fontsUrl;
@@ -177,9 +195,20 @@ export class Globe {
       id: 'coast', type: 'line', source: 'land', layout: { 'line-join': 'round' },
       paint: { 'line-color': '#6f9cc4', 'line-opacity': 0.22, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 2.5, 6, 9], 'line-blur': ['interpolate', ['linear'], ['zoom'], 1, 2, 6, 7] },
     });
-    this.map.addLayer({ id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#343b45' } });
+    this.map.addLayer({ id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': LAND } });
     this.map.addSource('borders', { type: 'geojson', data: empty });
     this.map.addSource('labels', { type: 'geojson', data: empty });
+    // Before 1886, under the states: peoples and cultures, fainter, as their areas are rough. Where a state overlaps one,
+    // `states-ground` keeps it from showing through.
+    this.map.addLayer({
+      id: 'peoples-fill', type: 'fill', source: 'borders', filter: OFF,
+      paint: { 'fill-color': ['get', '_c'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 0.7, 0.4] },
+    });
+    this.map.addLayer({
+      id: 'peoples-line', type: 'line', source: 'borders', filter: OFF, layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#0d141e', 'line-opacity': 0.35, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1.2] },
+    });
+    this.map.addLayer({ id: 'states-ground', type: 'fill', source: 'borders', filter: OFF, paint: { 'fill-color': LAND } });
     this.map.addLayer({
       id: 'borders-fill', type: 'fill', source: 'borders',
       paint: { 'fill-color': ['get', '_c'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 1, 0.86] },
@@ -225,10 +254,10 @@ export class Globe {
         'text-size': ['interpolate', ['linear'], ['zoom'], 1, size(9, 11.5), 5, size(12.5, 17)],
         'text-letter-spacing': 0.03,
         'text-max-width': 8,
-        // When labels collide, larger territories keep theirs (lower sort key is placed first).
-        'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'area'], 0]],
+        // When labels collide, larger territories keep theirs (lower sort key is placed first), states before peoples.
+        'symbol-sort-key': ['-', ['case', ['has', 'snap'], 1e8, 0], ['coalesce', ['get', 'area'], 0]],
       },
-      paint: { 'text-color': '#f2ece1', 'text-halo-color': DARK, 'text-halo-width': 1.4, 'text-halo-blur': 0.4 },
+      paint: { 'text-opacity': ['case', ['has', 'snap'], 0.75, 1], 'text-color': '#f2ece1', 'text-halo-color': DARK, 'text-halo-width': 1.4, 'text-halo-blur': 0.4 },
     });
 
     // Capitals, under every other overlay: names that do not fit beside a country's name are left out.
@@ -567,15 +596,17 @@ export class Globe {
       this.shownFile = url;
       this.current = layers.borders;
     }
-    const filter: FilterSpecification | null = pick.iso
-      ? ['all', ['<=', ['get', 'start'], pick.iso], ['>=', ['get', 'end'], pick.iso]]
-      : null;
-    for (const id of ['borders-fill', 'borders-bloc', 'borders-line', 'borders-hl-glow', 'borders-hl']) this.map.setFilter(id, filter);
-    const labels = pick.iso ? labelsOn(layers.labels, pick.iso) : layers.labels;
-    if (labels !== this.shownLabels) {
-      (this.map.getSource('labels') as GeoJSONSource).setData(labels);
-      this.shownLabels = labels;
-    }
+    const now = pick.iso ?? pick.at;
+    if (url === this.filtered.url && now === this.filtered.now) return;
+    this.filtered = { url, now };
+    const alive = now === undefined ? null : (['all', ['<=', ['get', 'start'], now], ['>=', ['get', 'end'], now]] as any);
+    const yearly = pick.at !== undefined;
+    const states: FilterSpecification | null = yearly ? [...alive, ['!', ['has', 'snap']]] as any : alive;
+    for (const id of ['borders-hl-glow', 'borders-hl']) this.map.setFilter(id, alive);
+    for (const id of ['borders-fill', 'borders-bloc', 'borders-line']) this.map.setFilter(id, states);
+    this.map.setFilter('states-ground', yearly ? states : OFF);
+    for (const id of ['peoples-fill', 'peoples-line']) this.map.setFilter(id, yearly ? ([...alive, ['has', 'snap']] as any) : OFF);
+    (this.map.getSource('labels') as GeoJSONSource).setData(now === undefined ? layers.labels : labelsOn(layers.labels, now));
   }
 
   /** Raw props of the CShapes polity with this gwcode that exists on the given day. */
@@ -634,11 +665,11 @@ export class Globe {
         this.select(undefined);
         return cb({ kind: 'capital', props: capital.properties as { city: number; span: number } }, at);
       }
-      const f = this.map.queryRenderedFeatures(e.point, { layers: ['borders-fill'] })[0];
+      const f = this.map.queryRenderedFeatures(e.point, { layers: ['borders-fill', 'peoples-fill'] })[0];
       this.select(f?.id);
       cb(f ? { kind: 'place', place: { tier: tierNow(), props: f.properties } } : null, at);
     });
-    for (const id of ['borders-fill', 'events', 'human-sites', 'capitals']) {
+    for (const id of ['borders-fill', 'peoples-fill', 'events', 'human-sites', 'capitals']) {
       this.map.on('mouseenter', id, () => (this.map.getCanvas().style.cursor = 'pointer'));
       this.map.on('mouseleave', id, () => (this.map.getCanvas().style.cursor = ''));
     }

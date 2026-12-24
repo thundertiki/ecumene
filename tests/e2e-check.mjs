@@ -16,6 +16,9 @@ await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout:
 
 const checks = [
   ['500 BC', ['Achaemenid Empire']],
+  ['750', ['Abbasid Caliphate', 'Tang Dynasty', 'Khoisan']],
+  ['1650', ['Qing Dynasty', 'Tsardom of Russia', 'Mughal Empire', 'Cree']],
+  ['1885', ['Ottoman Empire', 'German Empire']],
   ['1914-01-01', ['Austria-Hungary', 'German Empire', 'Russian Empire', 'French West Africa']],
   ['1990-10-02', ['German Democratic Republic', 'West Germany', 'USSR']],
   ['1990-10-03', ['Germany']],

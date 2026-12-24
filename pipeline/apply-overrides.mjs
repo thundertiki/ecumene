@@ -10,7 +10,8 @@ const unmatched = new Set(readFileSync('pipeline/unmatched.txt', 'utf8').split('
 
 // Names new since the last full match (e.g. newly added snapshots) are tried as written.
 const presence = JSON.parse(readFileSync('public/data/presence.json', 'utf8'));
-const fresh = Object.keys(presence).filter((n) => !entities[n] && !unmatched.has(n) && !(n in overrides) && n.trim());
+// (Cliopatria's states have their own articles in states.json.)
+const fresh = Object.keys(presence).filter((n) => !presence[n][2] && !entities[n] && !unmatched.has(n) && !(n in overrides) && n.trim());
 const pairs = [...Object.entries(overrides).filter(([, t]) => t), ...fresh.map((n) => [n, n])];
 console.log(fresh.length, 'new names to try');
 const titles = [...new Set(pairs.map(([, t]) => t))];

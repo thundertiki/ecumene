@@ -5,7 +5,7 @@ import type { Globe, Hit } from './globe';
 import { HDate, parseDate } from './dates';
 import { normalize } from './timeline';
 import { type CapitalRow, capitalCard } from './capitals';
-import { timelineFor } from './history';
+import { type Presence, timelineFor } from './history';
 import { placeKey } from './links';
 import type { Panel } from './panel';
 import type { Sheet } from './sheet';
@@ -26,8 +26,8 @@ export interface CardDeps {
   writeHash(): void;
   /** The capitals (capitals.json), empty until loaded. */
   capitals(): CapitalRow[];
-  /** Years each polity is on the map (presence.json), empty until it has loaded. */
-  presence(): Record<string, number[]>;
+  /** Years each polity is on the map before 1886 (presence.json), empty until it has loaded. */
+  presence(): Presence;
 }
 
 export class Cards {

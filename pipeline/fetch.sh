@@ -6,7 +6,7 @@ mkdir -p "$RAW/hb"
 
 get() { [ -s "$2" ] || { echo "fetch $1"; curl -sfL -o "$2" "$1"; }; }
 
-# historical-basemaps (GPL-3.0): tier A slices up to 1880; 1900+ slices only supply period names for tier B
+# historical-basemaps (GPL-3.0): slices up to 1880 for the dates before 1886; 1900+ slices only supply period names for tier B
 HB=https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson
 for f in bc123000 bc10000 bc8000 bc5000 bc4000 bc3000 bc2000 bc1500 bc1000 bc700 bc500 bc400 bc323 bc300 bc200 bc100 bc1 \
          100 200 300 400 500 600 700 800 900 1000 1100 1200 1279 1300 1400 1492 1500 1530 \
@@ -14,6 +14,16 @@ for f in bc123000 bc10000 bc8000 bc5000 bc4000 bc3000 bc2000 bc1500 bc1000 bc700
          1900 1914 1920 1930 1938 1945 1960 1994 2000 2010; do
   get "$HB/world_$f.geojson" "$RAW/hb/world_$f.geojson"
 done
+
+# States before 1886: Cliopatria v0.2.2 (CC BY 4.0). A 300 MB zip with a zip inside; only the shapes (177 MB) are kept.
+CLIO="$RAW/cliopatria"
+if [ ! -s "$CLIO/cliopatria.geojson" ]; then
+  mkdir -p "$CLIO"
+  get https://zenodo.org/api/records/24518977/files/Seshat-Global-History-Databank/cliopatria-v0.2.2.zip/content "$CLIO/all.zip"
+  unzip -p "$CLIO/all.zip" '*/cliopatria.geojson.zip' > "$CLIO/shapes.zip"
+  unzip -oq "$CLIO/shapes.zip" cliopatria.geojson -d "$CLIO"
+  rm "$CLIO/all.zip" "$CLIO/shapes.zip"
+fi
 
 # Tier B: CShapes 2.0 (CC BY-NC-SA 4.0), Gleditsch-Ward variant, via the CRAN package mirror
 get https://raw.githubusercontent.com/cran/cshapes/master/inst/extdata/cshapes_2_gw.topojson.xz "$RAW/cshapes_gw.topojson.xz"

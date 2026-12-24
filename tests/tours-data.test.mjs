@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateTour, stops } from '../src/tours';
-import { pickBorders } from '../src/borders';
+import { onMap, pickBorders } from '../src/borders';
 import { parseDate, isoDay } from '../src/dates';
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data');
@@ -22,7 +22,8 @@ const articles = new Set(read('events.json').map((e) => e[6]));
 function exists(ref, date) {
   const pick = pickBorders(parseDate(date), manifest);
   const all = props(pick.file);
-  if (pick.tier === 'B') return all.some((p) => String(p.gwcode) === ref && p.start <= pick.iso && p.end >= pick.iso);
+  if (pick.tier === 'B') return all.some((p) => String(p.gwcode) === ref && onMap(p, pick));
+  if (pick.at !== undefined) return all.some((p) => p.n === ref && onMap({ start: p.s, end: p.e }, pick));
   if (pick.tier === 'A') return all.some((p) => p.NAME === ref);
   return all.some((p) => String(p.name ?? p.NAME ?? p.sov) === ref);
 }

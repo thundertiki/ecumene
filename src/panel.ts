@@ -53,6 +53,16 @@ function loadRulers(dataRoot: string): Promise<Rulers> {
   return rulers;
 }
 
+/** The article of each of Cliopatria's states: name -> [from year, title, Wikidata id] (pipeline/states.mjs). */
+type States = Record<string, [number, string, string | null][]>;
+let states: Promise<States> | null = null;
+function loadStates(dataRoot: string): Promise<States> {
+  states ??= fetch(`${dataRoot}/states.json`)
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ((states = null), {}));
+  return states;
+}
+
 interface Card {
   name: string;
   meta: string[];
@@ -63,6 +73,13 @@ interface Card {
 /** Turn a tapped feature into what the card shows. Exported for tests. */
 export function describe(place: Place, pick: Pick, ownerName: (code: string, iso: string) => string | undefined): Card {
   const p = place.props;
+  if (pick.at !== undefined) {
+    const meta = p.SUBJECTO ? [`Part of ${esc(p.SUBJECTO)}`] : [];
+    meta.push(p.snap === undefined
+      ? `These borders: ${p.start === p.end ? yearLabel(p.start) : `${yearLabel(p.start)} – ${yearLabel(p.end)}`}`
+      : `Approximate area, from a map of c. ${yearLabel(p.snap)}`);
+    return { name: p.NAME, meta, lookups: [p.NAME, p.SUBJECTO].filter(Boolean) };
+  }
   if (place.tier === 'A') {
     const meta: string[] = [];
     if (p.SUBJECTO && p.SUBJECTO !== p.NAME) meta.push(`Part of ${esc(p.SUBJECTO)}`);
@@ -124,7 +141,14 @@ export class Panel {
     // Old maps often just say "Egypt": use the period's article (New Kingdom, Mamluk Sultanate...) for the
     // chosen date, or "History of Egypt" before 1800 when no period is listed, never the modern country.
     if (place.tier !== 'C') {
-      const [er, w] = await Promise.all([loadEras(this.dataRoot), loadWiki(this.dataRoot)]);
+      const state = pick.at !== undefined && place.props.snap === undefined;
+      const [er, w, st] = await Promise.all([loadEras(this.dataRoot), loadWiki(this.dataRoot), state ? loadStates(this.dataRoot) : undefined]);
+      if (st) {
+        // Cliopatria links each state to its article; a modern country's gives way to its history here too.
+        const [, title, qid] = st[card.name]?.filter(([from]) => from <= pick.year).pop() ?? [];
+        const past = title && pick.year < 1800 && Object.values(w.qids).includes(title) ? er.history[title] : undefined;
+        return this.render(card.name, card.meta, rows, [], past ? undefined : qid ?? undefined, undefined, past ?? title);
+      }
       const era = (er.eras[card.name] ?? []).filter(([from]) => from <= pick.year).pop();
       if (era?.[2]) {
         const meta = era[1] !== card.name ? [`Shown on the map as ${esc(card.name)}`, ...card.meta] : card.meta;

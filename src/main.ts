@@ -11,6 +11,7 @@ import { Manifest } from './borders';
 import { nameAt } from './names';
 import type { CapitalRow } from './capitals';
 import type { EventRow } from './events';
+import type { Presence } from './history';
 import type { Row } from './search';
 import { Sheet } from './sheet';
 import { parseTourHash } from './tours';
@@ -56,7 +57,7 @@ async function main() {
 
   const rows: Promise<Row[]> = json('search.json').catch(() => []);
   // Secondary data loads after the first map is up.
-  let presence: Record<string, number[]> = {};
+  let presence: Presence = {};
   let capitals: CapitalRow[] = [];
   json('capitals.json').then((rows) => globe.setCapitals((capitals = rows))).catch((e) => console.error('capitals', e));
   const events: Promise<EventRow[]> = Promise.all([json('presence.json'), json('events.json'), json('human.json')])
@@ -171,7 +172,8 @@ async function main() {
     return;
   }
   // A shared link with a polity opens its card (the link already set the camera).
-  if (link.place) cards.openPlace(link.place);
+  const place = link.place && (await view.keyNow(link.place, () => json('old-names.json').catch(() => ({}))));
+  if (place) cards.openPlace(place);
 }
 
 // Offline cache and "Install app" for the web version only: not in dev, the Claude artifact, the Electron

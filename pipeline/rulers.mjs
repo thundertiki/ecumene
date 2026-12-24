@@ -1,13 +1,18 @@
-// Rulers and capitals for the info card, from Wikidata (CC0), at build time. Run after entities.mjs.
+// Rulers and capitals for the info card, from Wikidata (CC0), at build time. Run after entities.mjs and states.mjs.
 // Output: public/data/rulers.json = { qid: { h: [[from, to, name], ...], c: [[from, to, name], ...] } }
 //   h = head of state (P35), falling back to head of government (P6) when a polity has no head of state listed;
 //   c = capital (P36). from/to are astronomical years (1 BC = 0), null = open on that side.
 // Only statements with a start or end date are kept, plus a polity's sole undated capital.
-import { readFileSync, writeFileSync } from 'node:fs';
+// Asks only about polities not asked before (pipeline/rulers-asked.json); `--all` asks about every one again.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const entities = JSON.parse(readFileSync('public/data/entities.json', 'utf8'));
-const qids = [...new Set(Object.values(entities).map((e) => e.qid).filter(Boolean))];
+const states = Object.values(JSON.parse(readFileSync('public/data/states.json', 'utf8'))).flat().map(([, , qid]) => qid);
+const wanted = [...new Set([...Object.values(entities).map((e) => e.qid), ...states].filter(Boolean))];
+const ASKED = 'pipeline/rulers-asked.json';
+const asked = new Set(process.argv.includes('--all') || !existsSync(ASKED) ? [] : JSON.parse(readFileSync(ASKED, 'utf8')));
+const qids = wanted.filter((q) => !asked.has(q));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function run(sparql) {
@@ -47,7 +52,7 @@ for (let i = 0; i < qids.length; i += BATCH) {
 console.log();
 
 const byStart = (a, b) => (a[0] ?? -1e9) - (b[0] ?? -1e9);
-const final = {};
+const final = asked.size ? JSON.parse(readFileSync('public/data/rulers.json', 'utf8')) : {};
 for (const [q, o] of Object.entries(out)) {
   const dated = (l) => l.filter((r) => r[0] !== null || r[1] !== null).sort(byStart);
   const h = dated(o.h.length ? o.h : o.g);
@@ -58,4 +63,5 @@ for (const [q, o] of Object.entries(out)) {
   if (h.length || c.length) final[q] = { ...(h.length && { h }), ...(c.length && { c }) };
 }
 writeFileSync('public/data/rulers.json', JSON.stringify(final));
-console.log('polities with data:', Object.keys(final).length, 'of', qids.length);
+writeFileSync(ASKED, JSON.stringify(wanted));
+console.log('polities with data:', Object.keys(final).length, 'of', wanted.length, `(${qids.length} asked now)`);

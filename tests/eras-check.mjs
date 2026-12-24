@@ -1,6 +1,9 @@
 // Headless check of era tabs, Next change and speed against a running dev server (npm run dev -- --port 5174).
+import { readFileSync } from 'node:fs';
 import { launch } from './browser.mjs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
+const { states } = JSON.parse(readFileSync(new globalThis.URL('../public/data/borders/index.json', import.meta.url), 'utf8'));
+const nextYear = states.changes.find((y) => y > 500);
 const browser = await launch();
 const errors = [];
 let fail = 0;
@@ -46,7 +49,7 @@ for (const width of [320, 360, 375, 390]) {
     check((await date()) === 'AD 500', 'Medieval tab jumps to AD 500');
     await page.click('#next-change');
     await page.waitForTimeout(1500);
-    check((await date()) === 'AD 600', `Next change moved to the next snapshot (was ${before})`);
+    check((await date()) === `AD ${nextYear}`, `Next change moved to the next year with a change, ${nextYear} (was ${before})`);
     // Tap plays; long press changes speed and must not also toggle play.
     await page.click('#play');
     const playing = await page.evaluate(() => document.getElementById('play').textContent);

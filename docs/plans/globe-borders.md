@@ -1,5 +1,8 @@
 # Better borders before 1886: Cliopatria's states, the snapshots' peoples
 
+**Built 2026-12-24 on branch `t3/globe-borders-cliopatria`; how it works now: `docs/pipeline.md`. Left: Ben looks at 750, 1250,
+1650 and 1860, then it goes live and this file goes.**
+
 Ben chose this on 2026-12-24 after seeing the maps side by side. Why, and the numbers: `docs/market-research.md` 6 and 10.
 
 ## Goal
@@ -13,9 +16,7 @@ peoples and cultures of the nearest earlier snapshot (historical-basemaps), visi
   against a known date before converting (`HDate` has 1 BC = 0).
 - Leave out names in brackets ("(British Empire)"): they repeat an empire's parts. `MemberOf` gives the shared colour.
 - About 450 different change years before 1886. All eras simplified to 5% made 16 MB in one file; tier A is 5 MB now.
-- `pipeline/probes/compare-borders.mjs` draws the target look ("combined"): a snapshot shape stays when states cover at most
-  30% of it, at 45% opacity. That rule also keeps some states Cliopatria lacks (Axum in 750, Canada in 1860), which is
-  usually right but can leave a dead state standing: list those and settle them in an override file.
+- A snapshot shape stays when states cover at most 30% of it, at 40% opacity.
 
 ## Suggested steps
 1. Pipeline: fetch, clean, simplify, and split by era into files filtered by `start` and `end` year, the way CShapes works

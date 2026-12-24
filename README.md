@@ -4,8 +4,9 @@ Pick a date and see the world's political borders on a 3D globe, from 300,000 BC
 empires rise and fall, see battles, treaties and city foundings near the date, and follow early humans out of Africa. Tap a country for its
 name at that time, its status and capital (from 1886), and a Wikipedia summary.
 
-- Before 1886: about 40 world snapshots ([historical-basemaps](https://github.com/aourednik/historical-basemaps)),
-  so borders snap to the latest snapshot at or before the date.
+- Before 1886: the states of the chosen year ([Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria),
+  from 3400 BC), and where there are none, peoples and cultures in fainter colours from the nearest earlier of about 40
+  world maps ([historical-basemaps](https://github.com/aourednik/historical-basemaps)).
 - 1886 to 2019: borders change on the exact day ([CShapes 2.0](https://icr.ethz.ch/data/cshapes/)).
 - From 2020: present-day borders ([Natural Earth](https://www.naturalearthdata.com/)).
 - Guided tours: the fall of Rome, the Mongol Empire, World War I and the breakup of the USSR, stop by stop on the map.
@@ -35,7 +36,8 @@ On Linux (Node 24), to build and test without downloading Electron:
 `ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci`, `npm test`, `npm run build`. The Windows installer is built on Windows; the
 Android app builds on either.
 
-Tests: `npm test`. Rebuild the data: `npm run data:fetch`, then `npm run data:build` and `npm run data:entities`.
+Tests: `npm test`. Rebuild the data: `npm run data:fetch`, then `npm run data:build`,
+`npm run data:states` and `npm run data:entities` (every step: `docs/pipeline.md`).
 
 ## Licences
 Code: GPL-3.0-or-later. Data: see [public/data/LICENSES.md](public/data/LICENSES.md). The 1886–2019 border data is

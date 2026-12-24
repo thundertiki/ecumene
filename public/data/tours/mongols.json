@@ -30,7 +30,7 @@
           "text": "In 1218 a governor of the Khwarazmian Empire killed the merchants of a Mongol trade caravan at Otrar, and the shah then had one of Genghis Khan's envoys executed. Genghis Khan answered with a campaign across Central Asia from 1219.\n\nBukhara, Samarkand, Urgench and Merv fell, and several cities that resisted were destroyed and their people killed or deported. Skilled craftsmen were often spared and sent east to work for the Mongols.",
           "date": "1219",
           "camera": { "center": [64, 38], "zoom": 3.6 },
-          "highlight": ["Khwarazmian dynasty"],
+          "highlight": ["Khwarezmid Empire"],
           "wiki": "Otrar Catastrophe"
         }
       ]
@@ -39,7 +39,7 @@
       "id": "mongols-largest",
       "title": "The largest land empire",
       "intro": "Genghis Khan's sons and grandsons kept expanding after his death in 1227: into Russia and eastern Europe, Iran and Iraq, and China. By 1279 the Mongols ruled the largest contiguous land empire there had yet been, but it was no longer one state.",
-      "date": "1279",
+      "date": "1294",
       "camera": { "center": [80, 45], "zoom": 2.2 },
       "items": [
         {
@@ -48,9 +48,9 @@
           "title": "Four khanates",
           "when": "1260–1264",
           "text": "When Great Khan Möngke died in 1259, his brothers Kublai and Ariq Böke fought over the succession. Kublai won in 1264, but the western branches no longer obeyed him.\n\nThe empire split into four states: the Golden Horde on the western steppe, the Chagatai Khanate in Central Asia, the Ilkhanate in Iran, and Kublai's realm in China and Mongolia. Each ruled very different economies, and each khan's interests tied him more to his own region than to the others.",
-          "date": "1279",
+          "date": "1294",
           "camera": { "center": [80, 45], "zoom": 2.3 },
-          "highlight": ["Great Khanate", "Khanate of the Golden Horde", "Chagatai Khanate", "Ilkhanate"],
+          "highlight": ["Yuan Dynasty", "Golden Horde", "Chagatai Khanate", "Ilkhanate"],
           "wiki": "Division of the Mongol Empire"
         },
         {
@@ -59,7 +59,7 @@
           "title": "The fall of Baghdad",
           "when": "1258",
           "text": "In 1258 an army under Hülegü took Baghdad, the seat of the Abbasid caliphs for five centuries. The caliph was killed and much of the city was sacked.\n\nHülegü's state, the Ilkhanate, then ruled Iran and Iraq. Its advance west was stopped in 1260, when the Mamluks of Egypt defeated a Mongol army at Ain Jalut.",
-          "date": "1279",
+          "date": "1294",
           "camera": { "center": [48, 33], "zoom": 4 },
           "highlight": ["Ilkhanate"],
           "wiki": "Siege of Baghdad"
@@ -72,7 +72,7 @@
           "text": "Southern China under the Song was the richest and most populous state in the world, defended by rivers, walled cities and a large navy. Kublai built a navy of his own and besieged the key city of Xiangyang for about five years, using engineers from the Middle East to build counterweight siege engines.\n\nAfter Xiangyang fell in 1273 the Song state collapsed; its last forces were destroyed at sea at Yamen in 1279. Kublai, who had taken the Chinese dynastic name Yuan in 1271, now ruled all of China.",
           "date": "1279",
           "camera": { "center": [112, 32], "zoom": 3.4 },
-          "highlight": ["Great Khanate"],
+          "highlight": ["Mongol Empire"],
           "wiki": "Battle of Yamen"
         },
         {
@@ -99,10 +99,10 @@
           "kind": "event",
           "title": "The Yuan driven from China",
           "when": "1368",
-          "text": "In China, floods, famine and heavy taxes fed revolts from the 1350s. In 1368 the rebel leader Zhu Yuanzhang founded the Ming dynasty and drove the Yuan court out of Beijing.\n\nThe court withdrew to Mongolia, where it continued as the Northern Yuan (shown on this map as the Great Khanate).",
+          "text": "In China, floods, famine and heavy taxes fed revolts from the 1350s. In 1368 the rebel leader Zhu Yuanzhang founded the Ming dynasty and drove the Yuan court out of Beijing.\n\nThe court withdrew to Mongolia, where it continued as the Northern Yuan.",
           "date": "1400",
           "camera": { "center": [108, 40], "zoom": 3 },
-          "highlight": ["Great Khanate"],
+          "highlight": ["Northern Yuan"],
           "wiki": "Yuan dynasty"
         },
         {

@@ -39,7 +39,18 @@ const eraFile = existsSync('public/data/eras.json') ? JSON.parse(readFileSync('p
 const eraTitles = eraFile
   ? [...Object.values(eraFile.eras).flatMap((l) => l.map((e) => e[2])), ...Object.values(eraFile.history)].filter(Boolean)
   : [];
-const wanted = [...new Set([...Object.values(entities).map((e) => e.title), ...Object.values(qids), ...eraTitles])];
+// Names on the map now: entities.json also keeps those of snapshots that Cliopatria's states replaced.
+const shown = new Set(Object.keys(JSON.parse(readFileSync('public/data/presence.json', 'utf8'))));
+for (const { properties: p } of JSON.parse(readFileSync('public/data/borders/b/cshapes.json', 'utf8')).objects.borders.geometries) {
+  shown.add(p.country_name);
+  for (let k = 0; k < 6; k++) if (p[`n${k}`]) shown.add(p[`n${k}`]);
+}
+const states = Object.values(JSON.parse(readFileSync('public/data/states.json', 'utf8'))).flat().map(([, title]) => title);
+// Events, capitals, sites and tours use a summary when there happens to be one: those stay.
+const used = ['events', 'capitals', 'human', ...JSON.parse(readFileSync('public/data/tours/index.json', 'utf8')).map((t) => `tours/${t.id}`)]
+  .map((f) => readFileSync(`public/data/${f}.json`, 'utf8')).join('\n');
+const other = Object.keys(old).filter((t) => used.includes(JSON.stringify(t)));
+const wanted = [...new Set([...Object.entries(entities).filter(([n]) => shown.has(n)).map(([, e]) => e.title), ...states, ...other, ...Object.values(qids), ...eraTitles])];
 const pages = Object.fromEntries(wanted.filter((t) => old[t]).map((t) => [t, old[t]]));
 const titles = wanted.filter((t) => !old[t]).sort();
 console.log(`${Object.keys(pages).length} summaries kept, ${titles.length} to fetch`);

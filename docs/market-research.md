@@ -57,10 +57,9 @@ an empty field, and guided tours are not unique; day-exact borders were not clai
 ## 6. Cliopatria trial
 
 Downloaded v0.2.1 (Zenodo 10.5281/zenodo.23128623, licence field `cc-by-4.0`, `LICENSE.md` says CC BY 4.0) into
-git-ignored `pipeline/raw/cliopatria/` (zip 299 MB; `cliopatria_polities_only_v021.geojson` 173 MB). Probes:
-`pipeline/probes/cliopatria-stats.mjs <geojson>` and `compare-borders.mjs <geojson> <outdir>` (today's map, Cliopatria
-and both combined, side by side as PNGs; `coverage` measures blank land; needs `NODE_OPTIONS=--max-old-space-size=3500`).
-Newer: v0.2.2 (2026-11-25, zenodo.org/records/24518977, also CC BY 4.0) adds 34 polities and corrects dates of 138; not tried.
+git-ignored `pipeline/raw/cliopatria/` (zip 299 MB; `cliopatria_polities_only_v021.geojson` 173 MB). Probe:
+`pipeline/probes/cliopatria-stats.mjs <geojson>`. The app uses v0.2.2 (2026-11-25, zenodo.org/records/24518977, also CC BY
+4.0), which adds 34 polities and corrects dates of 138; the figures below are v0.2.1's.
 
 **What it has:** 13,797 shape records, 1,637 polity names, fields `Name, FromYear, ToYear, Area, Type, Wikipedia,
 Wikidata, SeshatID, Components, MemberOf`. 508 distinct start years: sparse in antiquity (frame years every 100 to
@@ -79,9 +78,8 @@ Wikidata link (could replace our hand-built `entities.json` matching).
 - 1990: 165 polities, looks complete and accurate at world scale.
 - Not day-exact: nothing here replaces CShapes' daily borders, so the "Next change" button and the
   "Changed: Germany" outline would work by year, not by day.
-- Size: simplified to 5% with mapshaper (`-simplify 5% keep-shapes`, quantization 1e5), all eras in one TopoJSON is
-  16 MB (172,465 intersections could not be repaired). Our whole tier A is 5 MB, so it would need splitting by era
-  and a tighter simplification.
+- Size: its shapes are coarse and mostly share their lines, so unsimplified and split by era the states before 1886 are
+  about 7 MB (1.5 MB as downloaded). The 16 MB first measured came from one file for every era, cleaned.
 
 **Before 1886, share of land left blank** (Antarctica left out; `compare-borders.mjs ... coverage`):
 
@@ -96,7 +94,7 @@ Wikidata link (could replace our hand-built `entities.json` matching).
 
 What it draws is much closer to the date: its map changes in about 450 different years before 1886, against 44
 snapshots. In 750 the snapshot (700) still has Sui China and the Sasanians, both gone a century earlier; in 1250 (1200) it
-has no Mongol conquests; in 1860 (1815) Spanish America is still whole. Cliopatria has errors too: a Golden Horde in 1650.
+has no Mongol conquests; in 1860 (1815) Spanish America is still whole. v0.2.1's Golden Horde in 1650 is gone in v0.2.2.
 
 **Verdict:** the better source of states before 1886, not of peoples; from 1886 on clearly weaker than CShapes.
 

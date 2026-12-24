@@ -5,6 +5,9 @@ import type { Pick } from './borders';
 import { formatDate, yearLabel } from './dates';
 import { nameList } from './names';
 
+/** name -> [years it appears or changes, last year, 1 for a state], from presence.json. */
+export type Presence = Record<string, [number[], number | null, 1?]>;
+
 export interface Chip {
   label: string;
   date: string; // parseDate()-able jump target
@@ -18,22 +21,23 @@ export interface Row {
 const yearOf = (iso: string) => Number(iso.slice(0, 4));
 
 /**
- * Tier A: the snapshots the name appears in. Tier B: the polity's names over time and the days its borders
+ * Tier A: the years a state's borders changed, or a people came onto the map. Tier B: the polity's names over time and the days its borders
  * changed (all CShapes features with the same country code). Tier C: nothing (present day only).
  */
 export function timelineFor(
   place: Place,
   pick: Pick,
-  presence: Record<string, number[]>,
+  presence: Presence,
   cshapes: FeatureCollection | null
 ): Row[] {
   const p = place.props;
   if (place.tier === 'A') {
-    const years = presence[p.NAME] ?? [];
+    const [years, , state] = presence[p.NAME] ?? [[]];
     if (years.length < 2) return [];
+    const now = years.filter((y) => y <= pick.year).pop();
     return [{
-      title: 'On the map',
-      chips: years.map((y) => ({ label: yearLabel(y), date: String(y), current: y === pick.snapshotYear })),
+      title: state ? `Border changes (${years.length - 1})` : 'On the map',
+      chips: years.map((y) => ({ label: yearLabel(y), date: String(y), current: y === now })),
     }];
   }
   if (place.tier !== 'B' || !cshapes) return [];

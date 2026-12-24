@@ -19,15 +19,15 @@ export function nameList(p: Record<string, any>): [string, string][] {
 }
 
 /**
- * Tier B label points for one day: only polities alive that day, named for that day, and one label per name
+ * Label points for one day (tier B) or year (tier A): only polities alive then, named for that day, and one label per name
  * (the largest territory's), so neighbouring colonies that share a name such as "French West Africa" get one label.
  */
-export function labelsOn(all: FeatureCollection, iso: string): FeatureCollection {
+export function labelsOn(all: FeatureCollection, now: string | number): FeatureCollection {
   const best = new Map<string, any>();
   for (const f of all.features) {
     const p = f.properties!;
-    if (p.start > iso || p.end < iso) continue;
-    const name = nameAt(p, iso);
+    if (p.start > now || p.end < now) continue;
+    const name = typeof now === 'number' ? p.NAME : nameAt(p, now);
     const cur = best.get(name);
     if (!cur || cur.properties.area < p.area) best.set(name, { ...f, properties: { ...p, _name: name } });
   }

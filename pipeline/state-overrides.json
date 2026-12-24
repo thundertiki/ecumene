@@ -1,0 +1,44 @@
+{
+  "_about": "Fixes for the snapshot shapes that states.mjs would leave standing in the gaps between Cliopatria's states. Years are astronomical (1 BC = 0). drop: name -> [from, to] (null = open) in which the shape is left out, because the state was gone, the label is wrong or it is not a polity. same: snapshot name -> Cliopatria's name for the same state, where neither the name nor the article shows it. keep: names Cliopatria also has, kept after its state ended because the people lived on. rename: name -> [[from, to, new name], ...].",
+  "drop": {
+    "city-states": [null, null],
+    "Egypt": [-3099, null],
+    "Kingdom of David and Solomon": [-929, null],
+    "Kingdom of Kassander": [-292, null],
+    "Italy": [null, null],
+    "Satavahanihara": [220, null],
+    "Kushan Principalities": [560, null],
+    "Shaskanka": [626, null],
+    "Western Gokturk Khaganate": [658, null],
+    "Huari Empire": [1100, null],
+    "Tiahuanaco Empire": [1200, null],
+    "Morocco": [1650, 1714],
+    "Golkonda": [1687, null],
+    "Luisiana": [1800, null],
+    "British Guiana": [1783, 1795],
+    "Oudh": [1856, null],
+    "England and Ireland": [null, null],
+    "Sweden": [null, null],
+    "Africa": [null, null],
+    "Hindu states": [null, null],
+    "Lake Vygozero": [null, null],
+    "Lake Segozerskoye": [null, null]
+  },
+  "same": {
+    "Adal": "Adal Sultanate", "Alwa": "Alodia", "Asante": "Ashanti Empire", "Avanti": "Janapada of Avanti", "Axum": "Kingdom of Axum",
+    "Berar": "Berar Sultanate", "Chauhans": "Chauhan Dynasty", "Congo": "Kingdom of Kongo", "Ifat": "Ifat Sultanate",
+    "Kanem": "Empire of Kanem", "Kanem-Bornu": "Empire of Kanem", "Kuru": "Janapada of Kuru", "Lunda": "Kingdom of Lunda",
+    "Mali": "Mali Empire", "Nabatean Kingdom": "Nabataeans", "Nan-Zhao": "Nanzhao", "Oyo": "Oyo Empire", "Palas": "Pala Empire",
+    "Phrygians": "Phrygia", "Pratiharas": "Gurjara-Pratihara Dynasty", "Saba": "Sabaeans", "Segu": "Bamana Empire",
+    "Songhai": "Songhai Empire", "Sultinate of Zanzibar": "Sultanate of Zanzibar", "Toltec Empire": "Toltec",
+    "Veracruz civilization": "Classic Veracruz Culture", "Vijayanagara": "Vijayanagara Empire", "Xia": "Xia Dynasty",
+    "Zanzibar": "Sultanate of Zanzibar", "Zapotec": "Zapotec Civilization", "Zulu": "Zululand"
+  },
+  "keep": ["Alans", "Scythians", "Kushites", "Tibetans", "Cyrenaica"],
+  "rename": {
+    "Canada": [[1815, 1866, "British North America"]],
+    "Luisiana": [[1783, 1799, "Spanish Louisiana"]],
+    "Irlanda": [[null, null, "Ireland"]]
+  },
+  "noSubject": ["Luisiana", "Travancore"]
+}

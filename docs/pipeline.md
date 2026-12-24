@@ -5,7 +5,8 @@ How `public/data/` is built. Read before running or changing a script in `pipeli
 Scripts in `pipeline/`, run in this order:
 1. `fetch.sh` downloads into `raw/` (git-ignored).
 2. `build.mjs` simplifies to `public/data/borders/` (each file: `borders` + one-per-polity `labels`) and adds 1886+
-   period names.
+   period names. The snapshots before 1886 go to a folder `a` in `raw/`. Then `state-titles.mjs` looks up the articles Cliopatria
+   links to, and `states.mjs` makes everything before 1886 (below). `states.mjs` needs `entities.json` from an earlier run.
 3. `name-fixes.mjs` gives a few great powers their dated names (USSR from 30 Dec 1922, not 1918), then `search.mjs` builds `search.json` for the search box (after both).
 4. `entities.mjs` + `entities-search.mjs` map names to Wikipedia.
 5. `eras.mjs` maps old-map names like "Egypt" to period articles by date (`pipeline/eras.json`); run before
@@ -14,7 +15,8 @@ Scripts in `pipeline/`, run in this order:
 7. `apply-overrides.mjs` applies `entity-overrides.json` and resolves new names.
 8. `fonts.mjs` fetches label glyphs into `public/fonts/`; `events.mjs` pulls Wikidata events into `events.json`,
    then `event-weights.mjs` adds how many Wikipedia language editions cover each (about 15 minutes, rate-limited).
-9. `rulers.mjs` pulls rulers and capitals from Wikidata into `rulers.json` (after `entities.mjs`).
+9. `rulers.mjs` pulls rulers and capitals from Wikidata into `rulers.json` (after `entities.mjs` and `states.mjs`). It asks
+   only about polities not asked before (`rulers-asked.json`); `--all` refreshes every one.
 10. `capitals.mjs` checks the hand-picked `capitals.txt` (city, years, name then, polity) against Wikidata and Wikipedia
     and writes `capitals.json`. A span whose years or name neither gives is left out and printed. The check is loose for
     years only Wikipedia has: the year must stand near the city's name. About three minutes the first time. New letters in
@@ -27,7 +29,20 @@ Scripts in `pipeline/`, run in this order:
     only when the icon changes.
 14. `artifact.mjs` packages the artifact.
 
+## Before 1886: `states.mjs`
+- States are Cliopatria's, by year, in files by era (`borders/s/`). Each shape has the years it shows in, so the app only
+  filters. Its shapes are coarse already and are not simplified. Names in brackets are an empire's total drawn again over
+  its parts: left out, but the parts share its colour and say "Part of".
+- Peoples: a shape of the latest snapshot shows while states cover at most 30% of it. If Cliopatria has the same polity
+  (by name, article or `same` in `state-overrides.json`), the snapshot's shape stops when Cliopatria's first begins, so no
+  dead state is left standing. `state-overrides.json` settles the rest: `drop`, `keep`, `rename`, `noSubject`.
+- Years are astronomical in the files (1 BC = 0); Cliopatria counts 1 BC as -1.
+- One ink per name for all of history, chosen here, so nobody changes colour between two files.
+- `old-names.json`: what a link shared before Cliopatria joined (it names a snapshot's place) opens now, by year.
+- `presence.json` (the card's timeline) and `states.json` (articles) come from here too.
+- After running it: `search.mjs`, `apply-overrides.mjs`, `summaries.mjs`, `rulers.mjs`, then `npm test`.
+
 `public/data/human.json` (early human sites and routes) is hand-written: keep dates hedged.
 `public/data/` is generated, but committed so the site builds without running the pipeline.
 npm shortcuts: `npm run data:fetch`, `data:build`, `data:entities`, `data:summaries`, `data:fonts`,
-`data:search`, `data:rulers`, `data:capitals`, `data:today`.
+`data:states`, `data:search`, `data:rulers`, `data:capitals`, `data:today`.

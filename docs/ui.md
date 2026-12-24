@@ -25,7 +25,10 @@ Read before changing the layout, the map's look or adding a control. Current cho
 ## Look ("night atlas", 2026-12-23, from a critique by Gemini Neon and one by Claude)
 - Dark sea, twelve muted inks for countries (`src/palette.ts`), ivory text, brass (`--accent`) only for what is chosen,
   active or the main action. Newsreader for headings and the date, DM Sans for the rest. Values: `:root` in `style.css`.
-- Map, bottom to top: sea, graticule, coast glow, land, countries, hill shading, lakes and rivers, borders, names,
+- Before 1886 peoples and cultures are drawn at 40% under the states, with thin lines and paler names that give way to
+  states' names, since their areas are rough. The words under the slider say both ("Borders in 1250 · peoples c. 1200").
+- Next change outlines the 12 largest changes before 1886, as many states are redrawn in the same year there.
+- Map, bottom to top: sea, graticule, coast glow, land, peoples (before 1886), countries, hill shading, lakes and rivers, borders, names,
   events, then what a tour adds. Relief and rivers load after the first map, and the map works without them.
 - Events: a handful of the best-known ones from far away (at most 12 for the whole globe up to zoom 2), more with
   each half zoom level, all of them from zoom 7. Before that, dots sit at least 34 px apart (`src/events.ts`). Best

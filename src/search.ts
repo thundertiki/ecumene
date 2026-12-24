@@ -1,8 +1,8 @@
 // Name search over public/data/search.json (built by pipeline/search.mjs). Works offline.
 import { yearLabel, formatDate } from './dates';
 
-/** [name, tier, key, from, to]: tier A has snapshot years (numbers), tier B has ISO days. */
-export type Row = [string, 'A' | 'B', string, number | string, number | string];
+/** [name, tier, key, from, to, state?]: tier A has years (numbers; a snapshot's, unless `state`), tier B has ISO days. */
+export type Row = [string, 'A' | 'B', string, number | string, number | string, 1?];
 
 export interface Result {
   name: string;
@@ -10,7 +10,7 @@ export interface Result {
   key: string;
   /** parseDate()-able jump target: the first moment this name appears. */
   date: string;
-  /** "1914–1918", "AD 800–AD 1000 (snapshots)" */
+  /** "1914–1918", "AD 800 – AD 1000 (approximate)" */
   span: string;
 }
 
@@ -22,10 +22,10 @@ function isoLabel(iso: string) {
   return formatDate({ y, m, d });
 }
 
-function toResult([name, tier, key, from, to]: Row): Result {
+function toResult([name, tier, key, from, to, state]: Row): Result {
   if (tier === 'A') {
     const a = Number(from), b = Number(to);
-    return { name, tier, key, date: String(a), span: a === b ? `${yearLabel(a)} (snapshot)` : `${yearLabel(a)} – ${yearLabel(b)} (snapshots)` };
+    return { name, tier, key, date: String(a), span: (a === b ? yearLabel(a) : `${yearLabel(a)} – ${yearLabel(b)}`) + (state ? '' : ' (approximate)') };
   }
   const f = String(from), t = String(to);
   return { name, tier, key, date: f, span: `${isoLabel(f)} – ${isoYear(t) >= 2019 ? 'now' : isoLabel(t)}` };

@@ -1,5 +1,6 @@
-// Turn pipeline/raw datasets into simplified TopoJSON under public/data/borders, plus a manifest.
-// Each output file has two objects: `borders` (polygons) and `labels` (one point per polity).
+// Turn pipeline/raw datasets into simplified TopoJSON under public/data/borders, plus a manifest. The snapshots before
+// 1886 (tier A) go to pipeline/raw/a instead: states.mjs combines them with Cliopatria's states and must run next.
+// Each file has two objects: `borders` (polygons) and `labels` (one point per polity).
 // Tier B also gets period names: CShapes uses modern names ("Russia (Soviet Union)" in 1914), so each CShapes
 // feature is matched to the historical-basemaps snapshot polygon it falls in, per snapshot.
 // Run after fetch.sh:  node pipeline/build.mjs
@@ -9,7 +10,7 @@ import { join } from 'node:path';
 
 const RAW = 'pipeline/raw';
 const OUT = 'public/data/borders';
-for (const t of ['a', 'b', 'c']) mkdirSync(join(OUT, t), { recursive: true });
+for (const d of [join(OUT, 'b'), join(OUT, 'c'), join(RAW, 'a')]) mkdirSync(d, { recursive: true });
 const kb = (f) => Math.round(statSync(f).size / 1024);
 const read = (f) => readFileSync(f, 'utf8');
 
@@ -56,20 +57,17 @@ const slices = readdirSync(join(RAW, 'hb'))
   .filter((s) => s.year < 1886)
   .sort((a, b) => a.year - b.year);
 
-// presence: polity name -> snapshot years it appears in (the card's timeline for tier A).
-const presence = {};
 for (const s of slices) {
   const fc = await geo(
     `-i in.json -filter 'NAME != null && NAME !== ""' -filter-fields NAME,SUBJECTO,PARTOF,BORDERPRECISION`,
     { 'in.json': read(hbFile(s.label)) }
   );
   const labels = await labelPoints(fc, (p) => p.NAME, (p) => ({ NAME: p.NAME, area: Math.round(p._area / 1e6) }));
-  const out = join(OUT, 'a', `${s.label}.json`);
+  const out = join(RAW, 'a', `${s.label}.json`);
   await writeTopo(out, fc, labels, '20%');
-  for (const f of labels.features) (presence[f.properties.NAME] ??= []).push(s.year);
   console.log('A', s.label, kb(out), 'KB');
 }
-writeFileSync('public/data/presence.json', JSON.stringify(presence));
+writeFileSync(join(RAW, 'a', 'index.json'), JSON.stringify(slices.map((s) => ({ year: s.year, file: `${s.label}.json` }))));
 
 // ---------- Tier B: CShapes 2.0 with period names ----------
 {
@@ -199,7 +197,6 @@ writeFileSync('public/data/presence.json', JSON.stringify(presence));
 const manifest = {
   tierB: { start: '1886-01-01', end: '2019-12-31', file: 'b/cshapes.json' },
   tierC: { file: 'c/ne.json' },
-  tierA: slices.map((s) => ({ year: s.year, file: `a/${s.label}.json` })),
 };
 writeFileSync(join(OUT, 'index.json'), JSON.stringify(manifest, null, 1));
-console.log('manifest:', manifest.tierA.length, 'tier A slices');
+console.log('now run states.mjs: it adds the dates before 1886');

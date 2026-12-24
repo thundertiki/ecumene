@@ -10,7 +10,8 @@ export const MAX_DAYS = 400;
 /**
  * Features in `next` (shown for `to`) that were not there at `from`.
  * Tier B: alive on `to.iso` but not on `from.iso` (a border change makes a new feature with a new start day).
- * Tier A: names absent from the previous snapshot. Different tiers, or a jump over MAX_DAYS: nothing.
+ * Tier A: the same by year, states only, largest change of area first and however many there are, for one year's step
+ * or a jump to the next change (`days` 0); before the first states, names absent from the previous snapshot. Different tiers, or a jump over MAX_DAYS: nothing.
  */
 export function changedFeatures(
   prev: FeatureCollection | null,
@@ -28,6 +29,17 @@ export function changedFeatures(
       const p = f.properties!;
       return p.start <= b && p.end >= b && !(p.start <= a && p.end >= a);
     });
+  } else if (from.at !== undefined && to.at !== undefined) {
+    const [a, b] = [from.at, to.at];
+    if (a === b || (days && Math.abs(b - a) > 1)) return [];
+    const alive = (all: FeatureCollection, y: number) => all.features.filter(({ properties: p }) => p!.snap === undefined && p!.start <= y && p!.end >= y);
+    // How much land each state had before. Many are redrawn in the same year: the largest changes come first, and a
+    // shape that is only traced a little differently is none.
+    const was = new Map(alive(prev, a).map((f) => [f.properties!.NAME, f.properties!.area as number]));
+    const by = (f: Feature) => Math.abs(f.properties!.area - (was.get(f.properties!.NAME) ?? 0));
+    return alive(next, b)
+      .filter((f) => !(f.properties!.start <= a && f.properties!.end >= a) && by(f) > f.properties!.area / 100)
+      .sort((x, y) => by(y) - by(x));
   } else {
     if (prev === next || from.snapshotYear === to.snapshotYear) return [];
     const before = new Set(prev.features.map((f) => f.properties!.NAME));

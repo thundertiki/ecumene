@@ -7,7 +7,8 @@ What a tour is, the rules for its text and what is still to build. Read before w
   the types and `validateTour` in `src/tours.ts`.
 - Step-through, no autoplay. Each section intro and item sets date and camera, and optionally highlight, bloc
   shading, treaty lines (`arrows`), front lines, marked places and flat view. Bloc membership follows the stop's date; neutrals are unshaded.
-- Polity refs: CShapes `gwcode` from 1886 to 2019, snapshot `NAME` before (the same convention as share links).
+- Polity refs: CShapes `gwcode` from 1886 to 2019, before that the name on the map (the same
+  convention as share links).
 - The tour closes on ✕, a date changed by hand, or a search, and must leave the map as it was (projection, shading,
   filters, padding). `#tour=<tour>/<stop>` links straight to a stop.
 
@@ -27,7 +28,7 @@ they are the real explanation, and individuals and diplomacy as the decisions ma
 the explanation directly; do not label it as a school ("Marxist") or attribute it to one group's view. No
 flourishes, no sentences that exist only to make a point, no focus on any one class unless it is the subject.
 Hedge figures ("about 700,000"), word disputed claims as claims ("Falkenhayn later claimed"), and say how precise
-the borders are wherever a date is shown (e.g. "Borders from a 400 AD snapshot").
+the borders are wherever a date is shown (e.g. "Borders in AD 400").
 
 Write all tour text to the standard of the agreed samples at the end of this doc.
 

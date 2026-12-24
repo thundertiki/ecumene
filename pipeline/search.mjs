@@ -1,14 +1,13 @@
-// Build public/data/search.json: one row per polity name, for the search box. Run after build.mjs.
-// Row: [name, tier, key, from, to]. Tier A: key = name, from/to = first/last snapshot year (numbers).
+// Build public/data/search.json: one row per polity name, for the search box. Run after states.mjs and name-fixes.mjs.
+// Row: [name, tier, key, from, to, state?]. Tier A: key = name, from/to = first/last year on the map before 1886 (numbers),
+// state = 1 when the years are Cliopatria's and not a snapshot's.
 // Tier B: key = CShapes gwcode, from/to = ISO days the name was in use (gwcode's runs merged per name).
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const rows = [];
 const presence = JSON.parse(readFileSync('public/data/presence.json', 'utf8'));
-for (const [name, years] of Object.entries(presence)) {
-  if (!name.trim()) continue;
-  rows.push([name, 'A', name, Math.min(...years), Math.max(...years)]);
-}
+for (const [name, [years, last, state]] of Object.entries(presence))
+  rows.push([name, 'A', name, years[0], last ?? years.at(-1), ...(state ? [1] : [])]);
 
 const topo = JSON.parse(readFileSync('public/data/borders/b/cshapes.json', 'utf8'));
 const MAX = 6;

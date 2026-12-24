@@ -7,7 +7,8 @@ app uses it for. Keep this table, `src/about.ts` and `AGENTS.md` ("Data tiers") 
 
 | Source | Licence | Used for | What the licence allows | Blocks selling? |
 |---|---|---|---|---|
-| [historical-basemaps](https://github.com/aourednik/historical-basemaps), André Ourednik and contributors | GPL-3.0 | Tier A borders for every date before 1886 (about 40 snapshots, 123,000 BC to 1880); also the period names (e.g. "Russian Empire") given to 1886+ polities | Use, change and sell, including commercially, as long as anything built from it is also released under GPL-3.0 with its source and credit | No, but the source must stay open |
+| [Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria) 0.2.2, Seshat Global History Databank ([Zenodo](https://zenodo.org/records/24518977), [paper](https://doi.org/10.1038/s41597-025-04516-9)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Tier A: the states of every year from 3400 BC to 1885, and which Wikipedia article each has. **Changed for this app:** totals of empires left out, dates cut at 1885, shapes stored less finely, colours added | Use, change and sell, with credit, a link to the licence and a note that it was changed | No |
+| [historical-basemaps](https://github.com/aourednik/historical-basemaps), André Ourednik and contributors | GPL-3.0 | Tier A: peoples and cultures where Cliopatria has no state, and every map before 3400 BC (about 40 snapshots, 123,000 BC to 1880), simplified, with a few names corrected; also the period names (e.g. "Russian Empire") given to 1886+ polities | Use, change and sell, including commercially, as long as anything built from it is also released under GPL-3.0 with its source and credit | No, but the source must stay open |
 | [CShapes 2.0](https://icr.ethz.ch/data/cshapes/), Schvitz, Girardin, Rüegger, Weidmann, Cederman & Gleditsch (2022) | CC BY-NC-SA 4.0 | Tier B borders, day-exact, 1886-01-01 to 2019-12-31; country codes for share links; border-change dates ("Next change", "what changed") | Copy and adapt with credit, for non-commercial use only, and share changes under the same licence | **Yes**: no ads, paid features, in-app purchases or paid downloads |
 | [Natural Earth](https://www.naturalearthdata.com/) admin-0 | Public domain | Tier C present-day borders (2020 on) and the grey land base | Anything, no credit needed | No |
 | Natural Earth rivers, lakes and shaded relief (SR_50M) | Public domain | Rivers, lakes and hill shading under the borders (present-day rivers on every date) | Anything, no credit needed | No |
@@ -20,13 +21,14 @@ app uses it for. Keep this table, `src/about.ts` and `AGENTS.md` ("Data tiers") 
 | [MapLibre GL JS](https://maplibre.org/) | BSD-3-Clause | Rendering the globe | Use and sell, keep the licence notice | No |
 
 Only CShapes blocks monetization. To sell the app or take ads, replace it (tier B would need other day-exact data, or
-fall back to tier A snapshots) and add Wikimedia image credits. The app's code is GPL-3.0 and stays open either way.
+fall back to Cliopatria's borders by year) and add Wikimedia image credits. The app's code is GPL-3.0 and stays open either way.
 
 ## Files in `public/data/`
 
 | Path | Built from |
 |---|---|
 | `borders/a/` | historical-basemaps, simplified |
+| `borders/s/` | Cliopatria (states) and historical-basemaps, simplified (peoples) |
 | `borders/b/` | CShapes, simplified, with period names added from historical-basemaps |
 | `borders/c/` | Natural Earth, simplified |
 | `physical.json`, `../relief/` | Natural Earth rivers and lakes, simplified; its shaded relief cut into tiles |
@@ -35,7 +37,8 @@ fall back to tier A snapshots) and add Wikimedia image credits. The app's code i
 | `capitals.json` | Wikidata; which cities, and years Wikidata lacks, by hand from Wikipedia (`pipeline/capitals.txt`) |
 | `today.json` | Wikidata events, CShapes 2.0 border changes (CC BY-NC-SA 4.0) |
 | `human.json` | hand-written |
-| `presence.json`, `search.json` | the border files above (which snapshots and dates each name appears in); `search.json` powers Search |
+| `presence.json`, `search.json`, `old-names.json` | the border files above (which dates each name appears in; what a name in an old share link stands for now); `search.json` powers Search |
+| `states.json` | Cliopatria's links to Wikipedia and Wikidata |
 | `tours/*.json` | hand-written tour text, front lines and place marks (GPL-3.0 with the app); facts checked against the linked Wikipedia articles, town coordinates from Wikipedia |
 | `wiki.json`, `entities.json`, `eras.json` | Wikipedia and Wikidata (titles, intro text, period articles like "Old Kingdom of Egypt" matched by date) |
 
