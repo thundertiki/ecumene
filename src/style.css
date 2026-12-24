@@ -313,3 +313,39 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* ---- What happened on this day, for a visitor without a link: in place of the hint, above the date bar ---- */
+#peek-today { display: none; align-items: stretch; }
+.opening:not(.touring) #peek-today { display: flex; }
+.opening:not(.touring) #peek-hint { display: none; }
+#today-open { flex: 1; min-width: 0; min-height: 52px; padding: 6px 4px 6px 14px; text-align: left; display: grid; align-content: center; gap: 1px; }
+#today-open span { font-size: 12.5px; color: var(--muted); }
+#today-open b { font: 600 17px/1.2 var(--serif); color: var(--text); }
+#today-close { min-width: 44px; padding: 0; color: var(--muted); }
+@media (min-width: 641px) {
+  .opening:not(.touring) .peek:not([hidden]) {
+    display: block; position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--timebar-h, 140px) + 8px); max-width: 420px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  }
+}
+@media (max-width: 640px) {
+  .opening:not(.touring) .peek { max-width: calc(100% - 2 * var(--edge)); }
+}
+
+/* ---- Month and day picker (hold the date) ---- */
+#date-input { -webkit-touch-callout: none; }
+#date-input:not(:focus) { -webkit-user-select: none; user-select: none; }
+#day-picker {
+  margin: auto auto calc(var(--timebar-h, 140px) + 8px); width: min(400px, calc(100% - 2 * var(--edge))); max-height: calc(100% - var(--timebar-h, 140px) - 24px);
+  overflow: auto; background: #111721; color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 14px;
+}
+#day-picker::backdrop { background: rgba(0, 0, 0, 0.25); } /* light: the map changes behind it */
+#day-picker h2 { margin: 0 44px 10px 0; font-size: 22px; line-height: 32px; }
+#day-picker .close { position: absolute; top: 6px; right: 6px; }
+.months, .days { display: grid; gap: 4px; }
+.months { grid-template-columns: repeat(6, 1fr); }
+.days { grid-template-columns: repeat(7, 1fr); margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.months button, .days button { min-width: 0; min-height: 44px; padding: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.days button { border-color: transparent; background: transparent; }
+.months button:disabled, .days button:disabled { opacity: 0.3; }
+.months .on, .days .on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }

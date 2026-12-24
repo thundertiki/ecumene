@@ -2,6 +2,7 @@
 import { $, showToast } from './dom';
 import { HDate, formatDate, parseDate, yearLabel } from './dates';
 import { ERAS, dateToPos, eraOf, eraRange, normalize, posToDate, step } from './timeline';
+import { DayPicker } from './day-picker';
 import type { View } from './view';
 
 export interface DateBarDeps {
@@ -58,6 +59,7 @@ export class DateBar {
       input.blur();
     });
     input.addEventListener('focus', () => input.select());
+    new DayPicker(input, { today, date: () => view.date, pick: (h) => (stopPlay(), setDate(h, { flash: true })) });
   }
 
   /** Show the view's date. `moving`: the slider set it, so leave the slider where it is. */

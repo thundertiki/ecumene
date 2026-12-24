@@ -32,6 +32,8 @@ fall back to tier A snapshots) and add Wikimedia image credits. The app's code i
 | `physical.json`, `../relief/` | Natural Earth rivers and lakes, simplified; its shaded relief cut into tiles |
 | `events.json` | Wikidata |
 | `rulers.json` | Wikidata (head of state, capital, with dates; `npm run data:rulers`) |
+| `capitals.json` | Wikidata; which cities, and years Wikidata lacks, by hand from Wikipedia (`pipeline/capitals.txt`) |
+| `today.json` | Wikidata events, CShapes 2.0 border changes (CC BY-NC-SA 4.0) |
 | `human.json` | hand-written |
 | `presence.json`, `search.json` | the border files above (which snapshots and dates each name appears in); `search.json` powers Search |
 | `tours/*.json` | hand-written tour text, front lines and place marks (GPL-3.0 with the app); facts checked against the linked Wikipedia articles, town coordinates from Wikipedia |

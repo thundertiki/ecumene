@@ -5,7 +5,7 @@ const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-await page.goto(URL);
+await page.goto(URL + '#1914-07-28');
 await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
 await page.evaluate(() => window.hg.setDate('1990-10-02'));
 await page.waitForTimeout(1500);

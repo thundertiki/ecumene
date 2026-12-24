@@ -9,6 +9,7 @@ import { HDate, formatDate, parseDate } from './dates';
 import { normalize } from './timeline';
 import { Manifest } from './borders';
 import { nameAt } from './names';
+import type { CapitalRow } from './capitals';
 import type { EventRow } from './events';
 import type { Row } from './search';
 import { Sheet } from './sheet';
@@ -20,6 +21,8 @@ import { Camera } from './camera';
 import { Cards } from './cards';
 import { DateBar } from './date-bar';
 import { Menu } from './menu';
+import { Opening } from './opening';
+import { openingFor } from './opening-day';
 import { Overlays } from './overlays';
 import { Playback } from './playback';
 import { SearchView } from './search-view';
@@ -33,7 +36,9 @@ const today: HDate = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDa
 
 async function main() {
   const json = (f: string) => fetch(`${DATA}/${f}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f))));
-  const [manifest, entities] = await Promise.all([json('borders/index.json') as Promise<Manifest>, json('entities.json')]);
+  const [manifest, entities, days] = await Promise.all([
+    json('borders/index.json') as Promise<Manifest>, json('entities.json'), json('today.json').catch(() => ({})),
+  ]);
   const globe = new Globe('map', DATA, new URL(`${import.meta.env.BASE_URL}fonts/`, location.href).href);
   const { map } = globe;
   const panel = new Panel(entities, (c, iso) => {
@@ -45,11 +50,15 @@ async function main() {
   const tourLink = parseTourHash(location.hash); // read before the first render rewrites the address
   const link = parseHash(location.hash);
   const camera = new Camera(map);
-  camera.start(link.cam);
+  // Without a link to a date or a tour: the day something happened on today's date.
+  const opening = link.date || tourLink ? undefined : openingFor(days, today);
+  camera.start(link.cam, opening?.at);
 
   const rows: Promise<Row[]> = json('search.json').catch(() => []);
   // Secondary data loads after the first map is up.
   let presence: Record<string, number[]> = {};
+  let capitals: CapitalRow[] = [];
+  json('capitals.json').then((rows) => globe.setCapitals((capitals = rows))).catch((e) => console.error('capitals', e));
   const events: Promise<EventRow[]> = Promise.all([json('presence.json'), json('events.json'), json('human.json')])
     .then(async ([p, ev, hu]) => {
       presence = p;
@@ -76,9 +85,9 @@ async function main() {
 
   const stopPlay = () => play.stop();
   const menu = new Menu();
-  const view = new View(globe, manifest, normalize(link.date ?? { y: 1914, m: 7, d: 28 }, today));
+  const view = new View(globe, manifest, normalize(link.date ?? opening?.date ?? { y: 1914, m: 7, d: 28 }, today));
   const tours = new TourControl({ globe, view, camera, sheet, today, json, stopPlay, closeMenu: menu.close, writeHash });
-  const cards = new Cards({ globe, panel, sheet, camera, view, tours, today, stopPlay, writeHash, presence: () => presence });
+  const cards = new Cards({ globe, panel, sheet, camera, view, tours, today, stopPlay, writeHash, presence: () => presence, capitals: () => capitals });
   const searchView = new SearchView({ rows, view, camera, cards, sheet, tours, today, stopPlay, closeMenu: menu.close });
   $('more-btn').addEventListener('click', () => searchView.close());
   const play = new Playback(view, today, () => {
@@ -93,11 +102,14 @@ async function main() {
   };
   const bar = new DateBar({ view, today, setDate, stopPlay });
   const overlays = new Overlays(globe, view, events);
+  overlays.first = opening?.kind === 'event' ? opening.key : undefined;
+  const strip = opening && new Opening(opening, { view, globe, cards, camera, events });
   view.onPrecision = (text) => bar.setPrecision(text);
   view.onDate = (moving) => {
     bar.sync(moving);
     writeHash();
     overlays.refresh(moving);
+    strip?.sync();
   };
 
   /** Keep the address a shareable link to this view: date, camera and the open polity card, or the tour's stop. */
@@ -149,6 +161,7 @@ async function main() {
     tourReady: () => tours.ready,
   };
   await view.show(view.date);
+  strip?.outline();
   globe.addPhysical(new URL(`${import.meta.env.BASE_URL}relief/`, location.href).href).catch((e) => console.warn('relief and rivers', e));
   // A tour link opens that tour at that stop; an unknown tour or stop starts normally.
   if (tourLink) {

@@ -11,7 +11,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed to load resource') && errors.push(m.text()));
 page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
 
-await page.goto(URL);
+await page.goto(URL + '#1914-07-28');
 await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
 
 const checks = [

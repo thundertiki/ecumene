@@ -18,13 +18,13 @@ export const eventWindow = (h: HDate) => (h.y < 1500 ? 25 : h.y < 1886 ? 5 : 1);
 /** A city's article is about the city, not its founding, so it counts for less than a battle's or a treaty's. */
 const importance = (e: EventRow) => (e[4] === 'city' ? e[8] / 5 : e[8]);
 
-/** The events around a date, best known first. */
-export function eventsAround(all: EventRow[], date: HDate): EventRow[] {
+/** The events around a date, best known first; `first`: the article of one to put before them all. */
+export function eventsAround(all: EventRow[], date: HDate, first?: string): EventRow[] {
   const [t, w] = [decimalYear(date), eventWindow(date)];
   // Equally known: nearest to the date first.
   return all
     .filter((e) => Math.abs(e[2] - t) <= w)
-    .sort((a, b) => importance(b) - importance(a) || Math.abs(a[2] - t) - Math.abs(b[2] - t));
+    .sort((a, b) => Number(b[6] === first) - Number(a[6] === first) || importance(b) - importance(a) || Math.abs(a[2] - t) - Math.abs(b[2] - t));
 }
 
 /** Screen distance in pixels between two places at zoom 0 (512 px around the equator), near enough for spacing. */

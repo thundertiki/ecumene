@@ -1,0 +1,342 @@
+# Historical capitals, hand-picked; pipeline/capitals.mjs checks every line against its source and adds the places.
+# City's Wikipedia article | from..to Name then = polity's Wikipedia article ; ...
+# Years AD unless marked BC; YYYY-MM-DD where the day matters (1886 on). No end: still the capital. `to` is the first
+# date it no longer was. `> X`: the polity to name, where the source is an article about the city. A span whose dates its source does not have is left out (and printed).
+
+# Egypt, Nubia, Ethiopia
+Memphis, Egypt | 2686BC..2181BC Memphis = Old Kingdom of Egypt
+Thebes, Egypt | 1550BC..1352BC Thebes = Egyptian Empire ; 1332BC..1279BC Thebes = Egyptian Empire
+Amarna | 1346BC..1332BC Akhetaten = Amarna > Egyptian Empire
+Pi-Ramesses | 1279BC..1213BC Pi-Ramesses = Egyptian Empire
+Alexandria | 305BC..30BC Alexandria = Ptolemaic Kingdom
+Fustat | 641..750 Fustat = Fustat > Egypt
+Cairo | 973..1171 Cairo = Fatimid Caliphate ; 1171..1250 Cairo = Ayyubid dynasty ; 1250..1517 Cairo = Mamluk Sultanate ; 1805..1914 Cairo = Khedivate of Egypt ; 1914..1922 Cairo = Sultanate of Egypt ; 1922..1953 Cairo = Kingdom of Egypt ; 1953.. Cairo = Egypt
+Napata | 750BC..590BC Napata = Kingdom of Kush
+Meroë | 590BC..350 Meroë = Kingdom of Kush
+Axum | 100..960 Aksum = Kingdom of Aksum
+Old Dongola | 500..1365 Dongola = Makuria
+Gondar | 1636..1889 Gondar = Ethiopian Empire
+Addis Ababa | 1889..1936 Addis Ababa = Ethiopian Empire ; 1941..1974 Addis Ababa = Ethiopian Empire ; 1974.. Addis Ababa = Ethiopia
+Khartoum | 1899..1956 Khartoum = Anglo-Egyptian Sudan ; 1956.. Khartoum = Sudan
+
+# Mesopotamia, Persia, the Levant
+Ur | 2112BC..2004BC Ur = Third Dynasty of Ur
+Babylon | 1894BC..1595BC Babylon = Old Babylonian Empire ; 626BC..539BC Babylon = Neo-Babylonian Empire ; 312BC..305BC Babylon = Seleucid Empire
+Assur | 2025BC..1233BC Assur = Assyria ; 1207BC..879BC Assur = Assyria
+Nimrud | 879BC..706BC Kalhu = Assyria
+Dur-Sharrukin | 706BC..705BC Dur-Sharrukin = Assyria
+Nineveh | 705BC..612BC Nineveh = Assyria
+Harran | 612BC..609BC Harran = Assyria ; 744..750 Harran = Umayyad Caliphate
+Hattusa | 1650BC..1180BC Hattusa = Hittites
+Tushpa | 832BC..590BC Tushpa = Urartu
+Sardis | 680BC..546BC Sardis = Lydia
+Samaria (ancient city) | 880BC..720BC Samaria = Kingdom of Israel (Samaria)
+Jerusalem | 930BC..587BC Jerusalem = Kingdom of Judah ; 1099..1187 Jerusalem = Kingdom of Jerusalem ; 1920..1948 Jerusalem = Mandatory Palestine
+Acre, Israel | 1191..1291 Acre = Kingdom of Jerusalem
+Petra | 312BC..106 Petra = Nabataean Kingdom
+Ecbatana | 678BC..550BC Ecbatana = Medes
+Pasargadae | 550BC..530BC Pasargadae = Pasargadae > Achaemenid Empire
+Persepolis | 515BC..330BC Persepolis = Persepolis > Achaemenid Empire
+Seleucia | 305BC..240BC Seleucia = Seleucid Empire
+Antioch | 240BC..63BC Antioch = Seleucid Empire ; 1098..1268 Antioch = Principality of Antioch
+Ctesiphon | 226..637 Ctesiphon = Sasanian Empire
+Medina | 632..656 Medina = Rashidun Caliphate
+Kufa | 656..661 Kufa = Rashidun Caliphate
+Damascus | 661..744 Damascus = Umayyad Caliphate ; 1920..1946 Damascus = Mandate for Syria and the Lebanon ; 1946.. Damascus = Syria
+Baghdad | 762..836 Baghdad = Abbasid Caliphate ; 892..1258 Baghdad = Abbasid Caliphate ; 1921..1932 Baghdad = Mandatory Iraq ; 1932.. Baghdad = Iraq
+Samarra | 836..892 Samarra = Abbasid Caliphate
+Nishapur | 1037..1043 Nishapur = Seljuk Empire
+Ray, Iran | 1043..1051 Ray = Seljuk Empire
+Isfahan | 1051..1118 Isfahan = Seljuk Empire ; 1598..1722 Isfahan = Safavid Iran
+Hamadan | 1118..1194 Hamadan = Seljuk Empire
+Merv | 1118..1153 Merv = Seljuk Empire
+Maragheh | 1258..1265 Maragheh = Ilkhanate
+Tabriz | 1265..1306 Tabriz = Ilkhanate ; 1501..1555 Tabriz = Safavid Iran
+Soltaniyeh | 1306..1335 Soltaniyeh = Ilkhanate
+Qazvin | 1555..1598 Qazvin = Safavid Iran
+Mashhad | 1736..1750 Mashhad = Afsharid Iran
+Shiraz | 1762..1794 Shiraz = Shiraz > Zand dynasty
+Tehran | 1789..1925 Tehran = Qajar Iran ; 1925..1979 Tehran = Pahlavi Iran ; 1979.. Tehran = Iran
+Diriyah | 1727..1818 Diriyah = First Saudi State
+Riyadh | 1824..1891 Riyadh = Second Saudi State ; 1902..1932 Riyadh = Riyadh > Nejd ; 1932.. Riyadh = Saudi Arabia
+Sanaa | 1918..1962 Sanaa = Kingdom of Yemen ; 1962..1990 Sanaa = Yemen Arab Republic ; 1990.. Sanaa = Yemen
+
+# Central Asia, Afghanistan
+Ghazni | 977..1163 Ghazni = Ghaznavids
+Bukhara | 892..999 Bukhara = Samanid Empire ; 1557..1785 Bukhara = Khanate of Bukhara ; 1785..1920 Bukhara = Emirate of Bukhara
+Samarkand | 1370..1405 Samarkand = Timurid Empire ; 1925..1930 Samarkand = Uzbek Soviet Socialist Republic
+Herat | 1405..1507 Herat = Timurid Empire
+Khiva | 1599..1920 Khiva = Khanate of Khiva
+Konye-Urgench | 1077..1212 Gurganj = Khwarazmian Empire
+Kandahar | 1709..1738 Kandahar = Hotak dynasty ; 1747..1776 Kandahar = Durrani Empire
+Kabul | 1776..1823 Kabul = Durrani Empire ; 1823..1926 Kabul = Emirate of Afghanistan ; 1926..1973 Kabul = Kingdom of Afghanistan ; 1973.. Kabul = Afghanistan
+Karakorum | 1235..1260 Karakorum = Mongol Empire
+Ordu-Baliq | 744..840 Ordu-Baliq = Uyghur Khaganate
+Ulaanbaatar | 1911..1924 Niislel Khüree = Bogd Khanate of Mongolia ; 1924..1992 Ulan Bator = Mongolian People's Republic ; 1992.. Ulaanbaatar = Mongolia
+Lhasa | 618..842 Lhasa = Tibetan Empire ; 1642..1951 Lhasa = Ganden Phodrang
+Tashkent | 1930..1991 Tashkent = Uzbek Soviet Socialist Republic ; 1991.. Tashkent = Uzbekistan
+
+# India and Sri Lanka
+Rajgir | 558BC..460BC Rajagriha = Rajgir > Magadha
+Pataliputra | 321BC..185BC Pataliputra = Maurya Empire ; 320..550 Pataliputra = Gupta Empire
+Taxila | 19..226 Taxila = Indo-Parthian Kingdom
+Kannauj | 606..647 Kannauj = Pushyabhuti dynasty ; 816..1036 Kannauj = Gurjara-Pratihara dynasty
+Kanchipuram | 275..897 Kanchipuram = Pallava dynasty
+Badami | 543..753 Vatapi = Chalukya dynasty
+Manyakheta | 818..982 Manyakheta = Rashtrakuta Empire
+Thanjavur | 985..1025 Thanjavur = Thanjavur > Chola Empire
+Gangaikonda Cholapuram | 1025..1279 Gangaikonda Cholapuram = Chola Empire
+Halebidu | 1062..1343 Dwarasamudra = Hoysala Kingdom
+Delhi | 1214..1327 Delhi = Delhi Sultanate ; 1334..1506 Delhi = Delhi Sultanate ; 1648..1857 Shahjahanabad = Old Delhi > Mughal Empire
+New Delhi | 1931..1947 New Delhi = British Raj ; 1947.. New Delhi = India
+Agra | 1506..1526 Agra = Delhi Sultanate ; 1526..1530 Agra = Mughal Empire ; 1560..1571 Agra = Mughal Empire ; 1598..1648 Agra = Mughal Empire
+Fatehpur Sikri | 1571..1585 Fatehpur Sikri = Mughal Empire
+Lahore | 1586..1598 Lahore = Mughal Empire ; 1802..1849 Lahore = Sikh Empire
+Vijayanagara | 1336..1565 Vijayanagara = Vijayanagara Empire
+Bidar | 1425..1527 Bidar = Bahmani Kingdom
+Raigad Fort | 1674..1689 Raigad = Maratha Empire
+Pune | 1728..1818 Poona = Pune > Maratha Empire
+Srirangapatna | 1610..1799 Seringapatam = Kingdom of Mysore
+Hyderabad | 1763..1948 Hyderabad = Hyderabad State
+Kolkata | 1772..1858 Calcutta = Company rule in India ; 1858..1911 Calcutta = British Raj
+Anuradhapura | 377BC..1017 Anuradhapura = Anuradhapura Kingdom
+Polonnaruwa | 1055..1232 Polonnaruwa = Kingdom of Polonnaruwa
+Kandy | 1592..1815 Kandy = Kingdom of Kandy
+Colombo | 1815..1948 Colombo = British Ceylon
+
+# China, Korea, Japan
+Yinxu | 1250BC..1046BC Yin = Yinxu > Shang dynasty
+Xianyang | 350BC..206BC Xianyang = Xianyang > Qin
+Chang'an | 202BC..9 Chang'an = Han dynasty ; 581..618 Daxing = Sui dynasty ; 618..904 Chang'an = Tang dynasty
+Luoyang | 25..190 Luoyang = Han dynasty ; 266..311 Luoyang = Jin dynasty (266–420) ; 494..534 Luoyang = Northern Wei
+Kaifeng | 960..1127 Bianjing = Song dynasty ; 1214..1233 Kaifeng = Jin dynasty (1115–1234)
+Hangzhou | 1138..1276 Lin'an = Song dynasty
+Shangjing Longquanfu | 756..785 Sanggyeong = Balhae
+Beijing | 1153..1214 Zhongdu = Jin dynasty (1115–1234) ; 1271..1368 Khanbaliq = Yuan dynasty ; 1421..1644 Beijing = Ming dynasty ; 1644..1912 Peking = Qing dynasty ; 1912..1928 Peking = Republic of China (1912–1949) ; 1949.. Beijing = China
+Nanjing | 317..420 Jiankang = Jin dynasty (266–420) ; 1368..1421 Nanjing = Ming dynasty ; 1853..1864 Tianjing = Taiping Heavenly Kingdom ; 1927..1937 Nanking = Republic of China (1912–1949) ; 1946..1949 Nanking = Republic of China (1912–1949)
+Chongqing | 1937..1946 Chungking = Republic of China (1912–1949)
+Shenyang | 1634..1644 Mukden = Shenyang > Qing dynasty
+Changchun | 1932..1945 Hsinking = Manchukuo
+Taipei | 1949.. Taipei = Taiwan
+Gyeongju | 57BC..935 Seorabeol = Silla
+Kaesong | 919..1392 Gaegyeong = Goryeo
+Seoul | 1394..1910 Hanyang = Joseon ; 1910..1945 Keijō = Korea under Japanese rule ; 1948.. Seoul = South Korea
+Pyongyang | 427..668 Pyongyang = Goguryeo ; 1948.. Pyongyang = North Korea
+Nara (city) | 710..784 Heijō-kyō = Heijō-kyō > Japan
+Kyoto | 794..1868 Kyoto = Kyoto > Japan
+Kamakura | 1185..1333 Kamakura = Kamakura shogunate
+Tokyo | 1603..1868 Edo = Tokugawa shogunate ; 1868..1947 Tokyo = Empire of Japan ; 1947.. Tokyo = Japan
+
+# South-East Asia
+Angkor | 944..1431 Yasodharapura = Khmer Empire
+Koh Ker | 928..944 Lingapura = Koh Ker > Khmer Empire
+Bagan | 849..1297 Pagan = Pagan Kingdom
+Mandalay | 1859..1885 Mandalay = Konbaung dynasty
+Pegu | 1539..1599 Pegu = First Toungoo Empire
+Yangon | 1948..2005 Rangoon = Yangon > Burma
+Sukhothai Historical Park | 1238..1438 Sukhothai = Sukhothai Kingdom
+Ayutthaya (city) | 1351..1767 Ayutthaya = Ayutthaya Kingdom
+Bangkok | 1782..1932 Bangkok = Rattanakosin Kingdom (1782–1932) ; 1932.. Bangkok = Thailand
+Hanoi | 1010..1397 Thăng Long = Hanoi > Đại Việt ; 1428..1789 Đông Kinh = Hanoi > Đại Việt ; 1902..1945 Hanoi = French Indochina ; 1945..1976 Hanoi = North Vietnam ; 1976.. Hanoi = Vietnam
+Huế | 1802..1945 Huế = Nguyễn dynasty
+Ho Chi Minh City | 1887..1902 Saigon = French Indochina ; 1955..1975 Saigon = South Vietnam
+Phnom Penh | 1865.. Phnom Penh = Phnom Penh > Cambodia
+Luang Prabang | 1353..1560 Luang Prabang = Lan Xang
+Vientiane | 1560..1707 Vientiane = Lan Xang ; 1953.. Vientiane = Laos
+Palembang | 671..1025 Palembang = Srivijaya
+Trowulan | 1293..1527 Trowulan = Majapahit
+Malacca City | 1400..1511 Malacca = Malacca Sultanate
+Jakarta | 1619..1942 Batavia = Batavia, Dutch East Indies > Dutch East Indies ; 1950.. Jakarta = Jakarta > Indonesia
+Yogyakarta | 1946..1949 Yogyakarta = Yogyakarta > Indonesia
+Manila | 1571..1898 Manila = Captaincy General of the Philippines ; 1946..1948 Manila = Manila > Philippines ; 1976.. Manila = Manila > Philippines
+
+# North and West Africa
+Carthage | 814BC..146BC Carthage = Ancient Carthage ; 439..534 Carthage = Vandal Kingdom
+Cirta | 202BC..46BC Cirta = Numidia
+Kairouan | 800..909 Kairouan = Aghlabid dynasty
+Mahdia | 921..948 Mahdia = Fatimid Caliphate
+Fez, Morocco | 1244..1465 Fez = Marinid Sultanate ; 1727..1912 Fez = Alawi dynasty > Morocco
+Marrakesh | 1070..1147 Marrakesh = Almoravid dynasty ; 1147..1269 Marrakesh = Almohad Caliphate ; 1549..1659 Marrakesh = Saadi Sultanate
+Meknes | 1672..1727 Meknes = Meknes > Morocco
+Rabat | 1912..1956 Rabat = French protectorate in Morocco ; 1956.. Rabat = Morocco
+Tunis | 1229..1574 Tunis = Hafsid dynasty ; 1705..1881 Tunis = Beylik of Tunis ; 1881..1956 Tunis = French protectorate of Tunisia ; 1956.. Tunis = Tunisia
+Algiers | 1516..1830 Algiers = Regency of Algiers ; 1830..1962 Algiers = French Algeria ; 1962.. Algiers = Algeria
+Tripoli, Libya | 1551..1912 Tripoli = Ottoman Tripolitania ; 1934..1943 Tripoli = Italian Libya ; 1951.. Tripoli = Libya
+Koumbi Saleh | 700..1240 Koumbi Saleh = Ghana Empire
+Gao | 1464..1591 Gao = Songhai Empire
+Ngazargamu | 1460..1809 Ngazargamu = Ngazargamu > Bornu Empire
+Sokoto | 1804..1903 Sokoto = Sokoto Caliphate
+Benin City | 1180..1897 Benin City = Kingdom of Benin
+Kumasi | 1701..1901 Kumasi = Ashanti Empire
+Abomey | 1600..1894 Abomey = Dahomey
+Saint-Louis, Senegal | 1895..1902 Saint-Louis = French West Africa
+Dakar | 1902..1958 Dakar = French West Africa ; 1960.. Dakar = Senegal
+Lagos | 1914..1960 Lagos = Colonial Nigeria ; 1960..1991 Lagos = Nigeria
+Accra | 1877..1957 Accra = Gold Coast (British colony) ; 1957.. Accra = Ghana
+Freetown | 1808..1961 Freetown = Sierra Leone Colony and Protectorate ; 1961.. Freetown = Sierra Leone
+Monrovia | 1847.. Monrovia = Liberia
+
+# Central, East and southern Africa
+Great Zimbabwe | 1220..1450 Great Zimbabwe = Kingdom of Zimbabwe
+M'banza-Kongo | 1390..1857 Mbanza Kongo = Kingdom of Kongo
+Boma, Democratic Republic of the Congo | 1886..1908 Boma = Congo Free State ; 1908..1923 Boma = Belgian Congo
+Kinshasa | 1923..1960 Léopoldville = Belgian Congo ; 1960..1966 Léopoldville = Kinshasa > Democratic Republic of the Congo ; 1966..1997 Kinshasa = Zaire > Congo (Zaire) ; 1997.. Kinshasa = Democratic Republic of the Congo
+Brazzaville | 1910..1958 Brazzaville = French Equatorial Africa ; 1960.. Brazzaville = Republic of the Congo
+Luanda | 1575..1975 Luanda = Portuguese Angola ; 1975.. Luanda = Angola
+Zanzibar City | 1856..1964 Zanzibar = Sultanate of Zanzibar
+Dar es Salaam | 1891..1916 Dar es Salaam = German East Africa ; 1922..1961 Dar es Salaam = Tanganyika Territory ; 1964..1996 Dar es Salaam = Dar es Salaam > Tanzania
+Nairobi | 1905..1920 Nairobi = East Africa Protectorate ; 1920..1963 Nairobi = Kenya Colony ; 1963.. Nairobi = Kenya
+Antananarivo | 1793..1897 Antananarivo = Merina Kingdom ; 1897..1958 Tananarive = French Madagascar ; 1960.. Antananarivo = Madagascar
+Maputo | 1898..1975 Lourenço Marques = Portuguese Mozambique ; 1976.. Maputo = Maputo > Mozambique
+Windhoek | 1891..1915 Windhuk = German South West Africa ; 1990.. Windhoek = Namibia
+Harare | 1923..1965 Salisbury = Southern Rhodesia ; 1965..1979 Salisbury = Rhodesia ; 1980..1982 Salisbury = Harare > Zimbabwe ; 1982.. Harare = Harare > Zimbabwe
+Cape Town | 1806..1910 Cape Town = Cape Colony ; 1910..1961 Cape Town = Union of South Africa ; 1961.. Cape Town = South Africa
+Pretoria | 1860..1902 Pretoria = South African Republic ; 1910..1961 Pretoria = Union of South Africa ; 1961.. Pretoria = South Africa
+Bloemfontein | 1854..1902 Bloemfontein = Orange Free State
+
+# Greece, Rome, the Balkans, Turkey
+Sparta | 900BC..192BC Sparta = Sparta
+Athens | 508BC..322BC Athens = Classical Athens ; 1834..1973 Athens = Kingdom of Greece ; 1974.. Athens = Greece
+Vergina | 808BC..399BC Aigai = Macedonia (ancient kingdom)
+Pella | 399BC..168BC Pella = Macedonia (ancient kingdom)
+Pergamon | 282BC..133BC Pergamon = Kingdom of Pergamon
+Syracuse, Sicily | 485BC..212BC Syracuse = Syracuse, Sicily
+Rome | 753BC..509BC Rome = Roman Kingdom ; 509BC..27BC Rome = Roman Republic ; 27BC..286 Rome = Roman Empire ; 756..1870 Rome = Papal States ; 1871..1946 Rome = Kingdom of Italy ; 1946.. Rome = Italy
+Milan | 286..402 Mediolanum = Milan > Western Roman Empire ; 1395..1797 Milan = Duchy of Milan ; 1805..1814 Milan = Kingdom of Italy (Napoleonic)
+Ravenna | 402..476 Ravenna = Western Roman Empire ; 493..540 Ravenna = Ostrogothic Kingdom ; 584..751 Ravenna = Exarchate of Ravenna
+Istanbul | 330..1204 Constantinople = Byzantine Empire ; 1204..1261 Constantinople = Latin Empire ; 1261..1453 Constantinople = Byzantine Empire ; 1453..1922 Constantinople = Ottoman Empire
+Nicaea | 1077..1097 Nicaea = Sultanate of Rum ; 1204..1261 Nicaea = Empire of Nicaea
+Konya | 1097..1308 Konya = Sultanate of Rum
+Trabzon | 1204..1461 Trebizond = Empire of Trebizond
+Bursa | 1335..1365 Bursa = Ottoman Empire
+Edirne | 1365..1453 Adrianople = Ottoman Empire
+Ankara | 1923..1930 Angora = Ankara > Turkey ; 1930.. Ankara = Turkey
+Pliska | 681..893 Pliska = First Bulgarian Empire
+Veliki Preslav | 893..968 Preslav = First Bulgarian Empire
+Ohrid | 992..1015 Ohrid = First Bulgarian Empire
+Veliko Tarnovo | 1185..1393 Tarnovo = Second Bulgarian Empire
+Sofia | 1879..1908 Sofia = Principality of Bulgaria ; 1908..1946 Sofia = Kingdom of Bulgaria ; 1946..1990 Sofia = People's Republic of Bulgaria ; 1990.. Sofia = Bulgaria
+Belgrade | 1841..1882 Belgrade = Principality of Serbia ; 1882..1918 Belgrade = Kingdom of Serbia ; 1918..1992 Belgrade = Yugoslavia ; 1992..2006 Belgrade = Serbia and Montenegro ; 2006.. Belgrade = Serbia
+Cetinje | 1852..1910 Cetinje = Principality of Montenegro ; 1910..1918 Cetinje = Kingdom of Montenegro
+Dubrovnik | 1358..1808 Ragusa = Republic of Ragusa
+Bucharest | 1862..1866 Bucharest = United Principalities of Moldavia and Wallachia ; 1881..1916 Bucharest = Kingdom of Romania ; 1918..1947 Bucharest = Kingdom of Romania ; 1947.. Bucharest = Romania
+Iași | 1564..1859 Iași = Moldavia ; 1916..1918 Iași = Kingdom of Romania
+Suceava | 1388..1564 Suceava = Moldavia
+
+# Italy, Spain, Portugal
+Venice | 810..1797 Venice = Republic of Venice
+Genoa | 1099..1797 Genoa = Republic of Genoa
+Florence | 1115..1532 Florence = Republic of Florence ; 1569..1860 Florence = Grand Duchy of Tuscany ; 1865..1871 Florence = Kingdom of Italy
+Turin | 1720..1798 Turin = Kingdom of Sardinia ; 1814..1861 Turin = Kingdom of Sardinia ; 1861..1865 Turin = Kingdom of Italy
+Naples | 1282..1816 Naples = Kingdom of Naples ; 1817..1861 Naples = Kingdom of the Two Sicilies
+Palermo | 831..1072 Palermo = Emirate of Sicily ; 1130..1266 Palermo = Kingdom of Sicily
+Toledo, Spain | 542..711 Toledo = Visigothic Kingdom ; 1525..1561 Toledo = Toledo, Spain > Spain
+Córdoba, Spain | 756..929 Córdoba = Emirate of Córdoba ; 929..1031 Córdoba = Caliphate of Córdoba
+Granada | 1238..1492 Granada = Emirate of Granada
+León, Spain | 910..1230 León = Kingdom of León
+Zaragoza | 1118..1707 Zaragoza = Kingdom of Aragon
+Valladolid | 1601..1606 Valladolid = Spanish Empire
+Madrid | 1561..1601 Madrid = Spanish Empire ; 1606..1931 Madrid = Spanish Empire ; 1931..1936 Madrid = Second Spanish Republic ; 1939..1975 Madrid = Francoist Spain ; 1975.. Madrid = Spain
+Coimbra | 1139..1255 Coimbra = Kingdom of Portugal
+Lisbon | 1255..1808 Lisbon = Kingdom of Portugal ; 1821..1910 Lisbon = Kingdom of Portugal ; 1910.. Lisbon = Portugal
+
+# France, the Low Countries, Germany, Austria
+Toulouse | 418..507 Tolosa = Visigothic Kingdom
+Tournai | 481..508 Tournai = Francia
+Paris | 508..768 Paris = Francia ; 987..1682 Paris = Kingdom of France ; 1789..1792 Paris = Kingdom of France ; 1792..1804 Paris = French First Republic ; 1804..1815 Paris = First French Empire ; 1815..1848 Paris = Kingdom of France ; 1848..1852 Paris = French Second Republic ; 1852..1870 Paris = Second French Empire ; 1870..1940 Paris = French Third Republic ; 1944.. Paris = France
+Versailles, Yvelines | 1682..1789 Versailles = Kingdom of France
+Vichy | 1940..1944 Vichy = Vichy France
+Dijon | 1032..1477 Dijon = Duchy of Burgundy
+Aachen | 792..814 Aachen = Aachen > Carolingian Empire
+The Hague | 1588..1795 The Hague = Dutch Republic
+Amsterdam | 1815.. Amsterdam = Netherlands
+Brussels | 1531..1797 Brussels = Habsburg Netherlands ; 1830.. Brussels = Belgium
+Berlin | 1701..1871 Berlin = Kingdom of Prussia ; 1871..1918 Berlin = German Empire ; 1918..1933 Berlin = Weimar Republic ; 1933..1945 Berlin = Nazi Germany ; 1949-10-07..1990-10-03 East Berlin = East Germany ; 1990-10-03.. Berlin = Germany
+Bonn | 1949-05-23..1990-10-03 Bonn = West Germany
+Dresden | 1547..1806 Dresden = Electorate of Saxony ; 1806..1918 Dresden = Kingdom of Saxony
+Munich | 1623..1806 Munich = Electorate of Bavaria ; 1806..1918 Munich = Kingdom of Bavaria
+Hanover | 1814..1866 Hanover = Kingdom of Hanover
+Stuttgart | 1806..1918 Stuttgart = Kingdom of Württemberg
+Königsberg | 1525..1701 Königsberg = Duchy of Prussia
+Vienna | 1526..1583 Vienna = Habsburg monarchy ; 1611..1804 Vienna = Habsburg monarchy ; 1804..1867 Vienna = Austrian Empire ; 1867..1918 Vienna = Austria-Hungary ; 1918..1938 Vienna = First Austrian Republic ; 1955.. Vienna = Austria
+Bern | 1848.. Bern = Switzerland
+
+# Britain, Ireland, the north
+Winchester | 927..1100 Winchester = Kingdom of England
+London | 1100..1707 London = Kingdom of England ; 1707..1801 London = Kingdom of Great Britain ; 1801.. London = United Kingdom
+Edinburgh | 1452..1707 Edinburgh = Kingdom of Scotland
+Dublin | 1542..1801 Dublin = Kingdom of Ireland ; 1922..1937 Dublin = Irish Free State ; 1937.. Dublin = Republic of Ireland
+Copenhagen | 1443..1523 Copenhagen = Kalmar Union ; 1536..1814 Copenhagen = Denmark–Norway ; 1814.. Copenhagen = Denmark–Norway > Denmark
+Stockholm | 1523..1611 Stockholm = Sweden ; 1611..1721 Stockholm = Swedish Empire ; 1721.. Stockholm = Sweden
+Bergen | 1217..1299 Bergen = Bergen > Norway
+Oslo | 1300..1397 Oslo = Oslo > Norway ; 1814..1877 Christiania = Oslo > Norway ; 1877..1925 Kristiania = Oslo > Norway ; 1925.. Oslo = Oslo > Norway
+Turku | 1809..1812 Åbo = Grand Duchy of Finland
+Helsinki | 1812..1917 Helsingfors = Grand Duchy of Finland ; 1917.. Helsinki = Finland
+
+# Hungary, Bohemia, Poland, the Baltic, Russia, the Caucasus
+Prague | 1198..1346 Prague = Kingdom of Bohemia ; 1346..1437 Prague = Holy Roman Empire ; 1583..1611 Prague = Holy Roman Empire ; 1918..1938 Prague = Czechoslovakia ; 1945..1992 Prague = Czechoslovakia ; 1993.. Prague = Czech Republic
+Esztergom | 1001..1256 Esztergom = Kingdom of Hungary
+Visegrád | 1323..1408 Visegrád = Kingdom of Hungary
+Budapest | 1408..1526 Buda = Kingdom of Hungary ; 1867..1873 Buda = Austria-Hungary ; 1873..1918 Budapest = Austria-Hungary ; 1920..1946 Budapest = Kingdom of Hungary (1920–1946) ; 1949..1989 Budapest = Hungarian People's Republic ; 1989.. Budapest = Hungary
+Bratislava | 1536..1783 Pressburg = Bratislava > Kingdom of Hungary ; 1939..1945 Bratislava = Slovak Republic (1939–1945) ; 1993.. Bratislava = Slovakia
+Gniezno | 966..1038 Gniezno = Gniezno > Poland
+Kraków | 1038..1596 Kraków = Kraków > Poland ; 1815..1846 Kraków = Free City of Cracow
+Warsaw | 1596..1795 Warsaw = Polish–Lithuanian Commonwealth ; 1807..1815 Warsaw = Duchy of Warsaw ; 1815..1915 Warsaw = Congress Poland ; 1918..1939 Warsaw = Second Polish Republic ; 1945..1989 Warsaw = Polish People's Republic ; 1989.. Warsaw = Poland
+Vilnius | 1323..1795 Vilnius = Grand Duchy of Lithuania ; 1990.. Vilnius = Lithuania
+Kaunas | 1920..1940 Kaunas = Kaunas > Lithuania
+Riga | 1918..1940 Riga = Latvia ; 1991.. Riga = Latvia
+Tallinn | 1918..1940 Tallinn = Estonia ; 1991.. Tallinn = Estonia
+Kyiv | 882..1240 Kyiv = Kievan Rus' ; 1934..1991 Kiev = Ukrainian Soviet Socialist Republic ; 1991.. Kyiv = Ukraine
+Kharkiv | 1919..1934 Kharkov = Ukrainian Soviet Socialist Republic
+Halych | 1199..1272 Halych = Kingdom of Galicia–Volhynia
+Veliky Novgorod | 1136..1478 Novgorod = Novgorod Republic
+Vladimir, Russia | 1157..1389 Vladimir = Vladimir-Suzdal
+Kazan | 1438..1552 Kazan = Khanate of Kazan
+Sarai (city) | 1240..1395 Sarai = Sarai (city) > Golden Horde
+Bakhchysarai | 1532..1783 Bakhchysarai = Bakhchysarai > Crimean Khanate
+Moscow | 1263..1547 Moscow = Principality of Moscow ; 1547..1712 Moscow = Tsardom of Russia ; 1728..1730 Moscow = Russian Empire ; 1918-03-12..1922-12-30 Moscow = Russian Soviet Federative Socialist Republic ; 1922-12-30..1991-12-26 Moscow = Soviet Union ; 1991-12-26.. Moscow = Russia
+Saint Petersburg | 1712..1721 Saint Petersburg = Tsardom of Russia ; 1721..1728 Saint Petersburg = Russian Empire ; 1730..1914-09-01 Saint Petersburg = Russian Empire ; 1914-09-01..1917-09-14 Petrograd = Russian Empire ; 1917-09-14..1918-03-12 Petrograd = Saint Petersburg > Russia
+Mtskheta | 302BC..523 Mtskheta = Kingdom of Iberia
+Kutaisi | 1008..1122 Kutaisi = Kingdom of Georgia
+Tbilisi | 1122..1490 Tiflis = Kingdom of Georgia ; 1918..1921 Tiflis = Democratic Republic of Georgia ; 1921..1936 Tiflis = Georgian Soviet Socialist Republic ; 1936..1991 Tbilisi = Georgian Soviet Socialist Republic ; 1991.. Tbilisi = Georgia (country)
+Ani | 961..1045 Ani = Bagratid Armenia
+Yerevan | 1918..1920 Erivan = First Republic of Armenia ; 1920..1991 Yerevan = Armenian Soviet Socialist Republic ; 1991.. Yerevan = Armenia
+Baku | 1920..1991 Baku = Azerbaijan Soviet Socialist Republic ; 1991.. Baku = Azerbaijan
+
+# The Americas and the Pacific
+Tikal | 200..900 Tikal = Tikal
+Calakmul | 636..736 Calakmul = Calakmul > Kaan kingdom
+Teotihuacan | 100..550 Teotihuacan = Teotihuacan
+Tula (Mesoamerican site) | 900..1150 Tollan = Tula (Mesoamerican site) > Toltecs
+Chan Chan | 900..1470 Chan Chan = Chimor
+Tiwanaku | 600..1000 Tiwanaku = Tiwanaku Empire
+Mexico City | 1325..1521 Tenochtitlan = Tenochtitlan > Aztec Empire ; 1521..1821 Mexico City = New Spain ; 1821..1823 Mexico City = First Mexican Empire ; 1824.. Mexico City = Mexico
+Cusco | 1438..1533 Cusco = Inca Empire
+Lima | 1542..1821 Lima = Viceroyalty of Peru ; 1821.. Lima = Peru
+Quebec City | 1608..1763 Quebec = New France
+Ottawa | 1867.. Ottawa = Canada
+Philadelphia | 1790..1800 Philadelphia = Philadelphia > United States
+Washington, D.C. | 1800.. Washington = Washington, D.C. > United States
+Richmond, Virginia | 1861..1865 Richmond = Confederate States of America
+Austin, Texas | 1839..1846 Austin = Republic of Texas
+Havana | 1552.. Havana = Cuba
+Santo Domingo | 1844..1936 Santo Domingo = Santo Domingo > Dominican Republic ; 1936..1961 Ciudad Trujillo = Santo Domingo > Dominican Republic ; 1961.. Santo Domingo = Santo Domingo > Dominican Republic
+Port-au-Prince | 1804.. Port-au-Prince = Haiti
+Antigua Guatemala | 1543..1773 Santiago de Guatemala = Antigua Guatemala > Guatemala
+Guatemala City | 1776..1821 Guatemala City = Guatemala City > Guatemala ; 1847.. Guatemala City = Guatemala
+Bogotá | 1717..1819 Santafé = Viceroyalty of New Granada ; 1819..1831 Bogotá = Gran Colombia ; 1886.. Bogotá = Colombia
+Caracas | 1777..1811 Caracas = Captaincy General of Venezuela ; 1830.. Caracas = Venezuela
+Quito | 1830.. Quito = Ecuador
+Sucre | 1825..1899 Sucre = Bolivia
+La Paz | 1899.. La Paz = Bolivia
+Santiago | 1541..1818 Santiago = Captaincy General of Chile ; 1818.. Santiago = Chile
+Asunción | 1811.. Asunción = Paraguay
+Montevideo | 1828.. Montevideo = Uruguay
+Buenos Aires | 1776..1810 Buenos Aires = Viceroyalty of the Río de la Plata ; 1810..1831 Buenos Aires = United Provinces of the Río de la Plata ; 1861.. Buenos Aires = Argentina
+Salvador, Bahia | 1549..1763 Salvador = Salvador, Bahia > Colonial Brazil
+Rio de Janeiro | 1763..1808 Rio de Janeiro = Rio de Janeiro > Brazil ; 1808..1821 Rio de Janeiro = Kingdom of Portugal ; 1822..1889 Rio de Janeiro = Empire of Brazil ; 1889..1960 Rio de Janeiro = Rio de Janeiro > Brazil
+Brasília | 1960.. Brasília = Brasília > Brazil
+Honolulu | 1845..1893 Honolulu = Hawaiian Kingdom
+Wellington | 1865.. Wellington = New Zealand
+Melbourne | 1901..1927 Melbourne = Melbourne > Australia
+Canberra | 1927.. Canberra = Canberra > Australia

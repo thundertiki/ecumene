@@ -13,6 +13,11 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - **During a tour** the heading, progress line and Back / Next stay put and only the text scrolls. On phones the date
   bar and the Events button go, the sheet takes half the screen at every stop, and with the text swiped away a strip
   with ◀ title ▶ remains. On wide screens the date bar shrinks to the date and the slider. Arrow keys step.
+- Without a link to a date the app opens on this day of the year in the past (`src/opening.ts`), turned to the place, with
+  a strip above the date bar saying what happened. Tapping it opens the card; another date or ✕ puts the usual hint back.
+  Links and tours open as they were.
+- Holding the date with a finger opens a month and day picker (`src/day-picker.ts`): days from 1886, months from 1500. A
+  month applies at once, with the map visible above it; a day also closes it.
 - No "Layers" menu: each overlay gets its own map button (so far, Events). Bring a menu back only if there are more
   than about three. Early-human sites have no toggle and show for dates before AD 1500.
 - Labels: sentence case, no terminal punctuation.
@@ -26,6 +31,8 @@ Read before changing the layout, the map's look or adding a control. Current cho
   each half zoom level, all of them from zoom 7. Before that, dots sit at least 34 px apart (`src/events.ts`). Best
   known = most Wikipedia language editions; a city counts for a fifth, as its article is not about its founding. Names
   show where there is room, the best known first.
+- Capitals: small ivory dots from zoom 3, always on (no button), hidden while a tour marks its own places. Country names
+  win over theirs, and a tap needs to be closer than for an event, so small countries stay tappable.
 - No blur behind panels (`backdrop-filter`): it costs frames over the map on mid-range phones.
 - Alliances cover the normal colours completely (blue, red, grey for neutral), or the colours underneath show through.
 - In `globe.ts`, never switch a paint property between a number and an expression that reads feature-state: MapLibre
@@ -35,5 +42,6 @@ Read before changing the layout, the map's look or adding a control. Current cho
 `npm run check:pages` (all `tests/*-check.mjs`; they also run before each deploy).
 
 ## Open
+- Nothing on screen says the date can be held. If that is too hidden: a small calendar button beside the date.
 - If long-press for speed is too hidden, the fallback is a small "1x" label under the play button.
 - Sheet heights, and how smooth the relief and rivers are, are to be judged on a real phone.

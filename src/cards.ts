@@ -1,9 +1,10 @@
-// The card for whatever was tapped, found or linked to: a polity, an event or an early-human site.
+// The card for whatever was tapped, found or linked to: a polity, an event, a capital or an early-human site.
 import { $ } from './dom';
 import type { Camera } from './camera';
 import type { Globe, Hit } from './globe';
 import { HDate, parseDate } from './dates';
 import { normalize } from './timeline';
+import { type CapitalRow, capitalCard } from './capitals';
 import { timelineFor } from './history';
 import { placeKey } from './links';
 import type { Panel } from './panel';
@@ -23,6 +24,8 @@ export interface CardDeps {
   today: HDate;
   stopPlay(): void;
   writeHash(): void;
+  /** The capitals (capitals.json), empty until loaded. */
+  capitals(): CapitalRow[];
   /** Years each polity is on the map (presence.json), empty until it has loaded. */
   presence(): Record<string, number[]>;
 }
@@ -101,6 +104,10 @@ export class Cards {
     if (hit.kind === 'event') {
       const p = hit.props;
       return panel.showInfo(p.label, [`${TYPE[p.type] ?? 'Event'} · ${p.when}`], p.desc, p.title);
+    }
+    if (hit.kind === 'capital') {
+      const c = capitalCard(this.d.capitals()[hit.props.city], hit.props.span);
+      return panel.showInfo(c.name, c.meta, c.text, c.title);
     }
     if (hit.kind === 'site') {
       const p = hit.props;

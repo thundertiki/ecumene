@@ -12,6 +12,7 @@ mkdirSync(OUT, { recursive: true });
 
 const codepoints = new Set();
 const add = (s) => { if (s) for (const ch of String(s)) codepoints.add(ch.codePointAt(0)); };
+for (const c of JSON.parse(readFileSync('public/data/capitals.json', 'utf8'))) for (const s of c[4]) add(s[2]);
 const files = [...readdirSync(join(B, 'a')).map((f) => join(B, 'a', f)), join(B, 'b', 'cshapes.json'), join(B, 'c', 'ne.json')];
 for (const f of files) {
   const t = JSON.parse(readFileSync(f, 'utf8'));

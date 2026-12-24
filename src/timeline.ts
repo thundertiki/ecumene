@@ -6,8 +6,8 @@ import { HDate, dayIndex, fromDayIndex } from './dates';
 export const MIN_YEAR = -299999; // 300,000 BC
 export const YEAR_START = -2999; // 3000 BC: single-year steps from here
 export const SLIDER_MAX = 1_000_000;
-const MONTH_START = 1500;
-const DAY_START = 1886; // CShapes day-exact borders start here
+export const MONTH_START = 1500;
+export const DAY_START = 1886; // CShapes day-exact borders start here
 
 interface Segment {
   f0: number; // track fraction where the segment starts

@@ -15,13 +15,19 @@ Scripts in `pipeline/`, run in this order:
 8. `fonts.mjs` fetches label glyphs into `public/fonts/`; `events.mjs` pulls Wikidata events into `events.json`,
    then `event-weights.mjs` adds how many Wikipedia language editions cover each (about 15 minutes, rate-limited).
 9. `rulers.mjs` pulls rulers and capitals from Wikidata into `rulers.json` (after `entities.mjs`).
-10. `physical.mjs` makes `physical.json` (rivers and lakes) and `relief.py` makes `public/relief/` (hill shading
+10. `capitals.mjs` checks the hand-picked `capitals.txt` (city, years, name then, polity) against Wikidata and Wikipedia
+    and writes `capitals.json`. A span whose years or name neither gives is left out and printed. The check is loose for
+    years only Wikipedia has: the year must stand near the city's name. About three minutes the first time. New letters in
+    a name: run `fonts.mjs` after it.
+11. `today.mjs` picks the opening date for each day of the year from `events.json` and the CShapes borders into
+    `today.json` (after `event-weights.mjs` and `name-fixes.mjs`).
+12. `physical.mjs` makes `physical.json` (rivers and lakes) and `relief.py` makes `public/relief/` (hill shading
     tiles; Python with numpy, and ImageMagick). Independent of the others; run only when their look changes.
-11. `icon.mjs` draws the app icon and Android's start screen, every size, from the map data and `src/palette.ts`; run
+13. `icon.mjs` draws the app icon and Android's start screen, every size, from the map data and `src/palette.ts`; run
     only when the icon changes.
-12. `artifact.mjs` packages the artifact.
+14. `artifact.mjs` packages the artifact.
 
 `public/data/human.json` (early human sites and routes) is hand-written: keep dates hedged.
 `public/data/` is generated, but committed so the site builds without running the pipeline.
 npm shortcuts: `npm run data:fetch`, `data:build`, `data:entities`, `data:summaries`, `data:fonts`,
-`data:search`, `data:rulers`.
+`data:search`, `data:rulers`, `data:capitals`, `data:today`.

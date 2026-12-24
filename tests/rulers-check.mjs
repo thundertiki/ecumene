@@ -5,7 +5,7 @@ const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-await page.goto(URL);
+await page.goto(URL + '#1914-07-28');
 await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
 // [date, name, CShapes gwcode, expected text]: head of state on that date (Wulff, not Merkel, who is head of government)
 const cases = [['2010-05-01', 'Germany', '260', 'Wulff'], ['2010-05-01', 'France', '220', 'Sarkozy']];

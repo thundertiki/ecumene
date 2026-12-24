@@ -12,7 +12,7 @@ async function open(width, setup) {
   const page = await browser.newPage({ viewport: { width, height: 800 } });
   page.on('pageerror', (e) => errors.push(e.message));
   if (setup) await page.addInitScript(setup);
-  await page.goto(URL);
+  await page.goto(URL + '#1914-07-28'); // without a date the opening follows the calendar (today-check.mjs)
   await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
   return page;
 }

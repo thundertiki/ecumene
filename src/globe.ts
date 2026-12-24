@@ -9,6 +9,7 @@ import { labelsOn } from './names';
 import type { Arrow, Front } from './tours';
 import { assignInks, touchingKeys } from './palette';
 import { type EventRow, showFrom, stepFor } from './events';
+import { type CapitalRow, capitalSpans } from './capitals';
 
 /** Common shape for a border feature, whatever dataset it came from. Raw props kept for date lookups. */
 export interface Place {
@@ -20,6 +21,7 @@ export interface Place {
 export type Hit =
   | { kind: 'place'; place: Place }
   | { kind: 'event'; props: Record<string, any> }
+  | { kind: 'capital'; props: { city: number; span: number } }
   | { kind: 'site'; props: Record<string, any> };
 
 function colorKey(tier: Tier, p: Record<string, any>): string {
@@ -89,6 +91,8 @@ const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const DARK = 'rgba(8, 13, 21, 0.88)';
 const BRASS = '#f0c467';
 const DOT_OPACITY = 0.95;
+/** Capitals show from here: closer than the whole globe, about a continent on a phone. */
+export const CAPITALS_FROM = 3;
 
 const point = (coordinates: number[], properties: object) => ({ type: 'Feature', geometry: { type: 'Point', coordinates }, properties }) as Feature;
 
@@ -225,6 +229,25 @@ export class Globe {
         'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'area'], 0]],
       },
       paint: { 'text-color': '#f2ece1', 'text-halo-color': DARK, 'text-halo-width': 1.4, 'text-halo-blur': 0.4 },
+    });
+
+    // Capitals, under every other overlay: names that do not fit beside a country's name are left out.
+    this.map.addSource('capitals', { type: 'geojson', data: empty });
+    this.map.addLayer({
+      id: 'capitals', type: 'circle', source: 'capitals', minzoom: CAPITALS_FROM, filter: OFF,
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 2.2, 6, 3.6],
+        'circle-color': '#f2ece1', 'circle-stroke-color': '#0b1018', 'circle-stroke-width': 1.4,
+      },
+    });
+    this.map.addLayer({
+      id: 'capitals-label', type: 'symbol', source: 'capitals', minzoom: CAPITALS_FROM, filter: OFF,
+      layout: {
+        'symbol-sort-key': ['-', 0, ['get', 'weight']],
+        'text-field': ['get', 'name'], 'text-font': ['OpenSansSemibold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3, 10.5, 6, 12.5],
+        'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.55, 'text-justify': 'auto',
+      },
+      paint: { 'text-color': '#d9d3c7', 'text-halo-color': DARK, 'text-halo-width': 1.4 },
     });
 
     // Overlays: early-human routes and sites (appear once their date is reached), then dated events.
@@ -419,7 +442,7 @@ export class Globe {
     (this.map.getSource('tour-arrows') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
   }
 
-  /** The places and front lines of a tour stop; nothing given clears them. Event dots fade while a tour marks places. */
+  /** The places and front lines of a tour stop; nothing given clears them. Meanwhile event dots fade and capitals go. */
   async setMarks(m: Marks | null) {
     await this.ready;
     const points: Feature[] = [
@@ -433,7 +456,7 @@ export class Globe {
     });
     const faded = Boolean(m);
     for (const p of ['circle-opacity', 'circle-stroke-opacity']) this.map.setPaintProperty('events', p, faded ? 0.4 : DOT_OPACITY);
-    this.map.setLayoutProperty('events-label', 'visibility', faded ? 'none' : 'visible');
+    for (const id of ['events-label', 'capitals', 'capitals-label']) this.map.setLayoutProperty(id, 'visibility', faded ? 'none' : 'visible');
   }
 
   /** Taps on a treaty line or its label call `cb` with the arrow id (before any polity pick). */
@@ -459,12 +482,12 @@ export class Globe {
     this.setFlat(false);
   }
 
-  /** Hide the overlay dots while the date is dragged or played (setEvents and showHuman bring them back). */
+  /** Hide the overlay dots while the date is dragged or played (setEvents, showHuman and showCapitals bring them back). */
   async hideOverlays() {
     await this.ready;
     this.eventsOn = false;
     this.filterEvents();
-    for (const id of ['human-sites', 'human-sites-label', 'human-routes']) this.map.setFilter(id, OFF);
+    for (const id of ['human-sites', 'human-sites-label', 'human-routes', 'capitals', 'capitals-label']) this.map.setFilter(id, OFF);
   }
 
   private eventsOn = false;
@@ -488,6 +511,21 @@ export class Globe {
   private filterEvents() {
     const filter: FilterSpecification = this.eventsOn ? ['<=', ['get', 'from'], this.eventStep] : OFF;
     for (const id of ['events', 'events-label']) this.map.setFilter(id, filter);
+  }
+
+  /** Load the capitals once: one point for each stretch of years under one name. */
+  async setCapitals(rows: CapitalRow[]) {
+    await this.ready;
+    (this.map.getSource('capitals') as GeoJSONSource).setData({
+      type: 'FeatureCollection',
+      features: rows.flatMap((r, city) => capitalSpans(r).map((s, span) => point([r[0], r[1]], { ...s, city, span, weight: r[2] }))),
+    });
+  }
+
+  /** The capitals of a date (its `ordinal`). */
+  async showCapitals(at: number) {
+    await this.ready;
+    for (const id of ['capitals', 'capitals-label']) this.map.setFilter(id, ['all', ['<=', ['get', 'from'], at], ['>=', ['get', 'to'], at]]);
   }
 
   /** Load the early-human sites and routes once. */
@@ -569,7 +607,10 @@ export class Globe {
   }
   private selected: number | string | undefined;
 
-  /** Taps: an event or early-human site wins over the country underneath (with a finger-sized hit box). */
+  /**
+   * Taps: an event or early-human site wins over the country underneath (with a finger-sized hit box). A capital has a
+   * smaller one, or small countries could not be tapped.
+   */
   onPick(cb: (hit: Hit | null, at: { lngLat: maplibregl.LngLat; point: maplibregl.Point }) => void, tierNow: () => Tier) {
     this.map.on('click', (e) => {
       const r = 12;
@@ -586,11 +627,18 @@ export class Globe {
         this.select(undefined);
         return cb({ kind: over.layer.id === 'events' ? 'event' : 'site', props: over.properties }, at);
       }
+      const c = 7;
+      const close: [maplibregl.PointLike, maplibregl.PointLike] = [[e.point.x - c, e.point.y - c], [e.point.x + c, e.point.y + c]];
+      const capital = this.map.queryRenderedFeatures(close, { layers: ['capitals', 'capitals-label'] })[0];
+      if (capital) {
+        this.select(undefined);
+        return cb({ kind: 'capital', props: capital.properties as { city: number; span: number } }, at);
+      }
       const f = this.map.queryRenderedFeatures(e.point, { layers: ['borders-fill'] })[0];
       this.select(f?.id);
       cb(f ? { kind: 'place', place: { tier: tierNow(), props: f.properties } } : null, at);
     });
-    for (const id of ['borders-fill', 'events', 'human-sites']) {
+    for (const id of ['borders-fill', 'events', 'human-sites', 'capitals']) {
       this.map.on('mouseenter', id, () => (this.map.getCanvas().style.cursor = 'pointer'));
       this.map.on('mouseleave', id, () => (this.map.getCanvas().style.cursor = ''));
     }

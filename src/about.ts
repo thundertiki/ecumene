@@ -27,6 +27,11 @@ present-day borders. Ancient borders are approximate.</p>
   <li>Battles, sieges, treaties and the founding of large cities come from Wikidata (CC0), shown within a few years
     of the chosen date (25 years before 1500, 5 before 1886, 1 after). From far away only the best-known ones show, by
     how many languages have a Wikipedia article about them; zoom in for the rest.</li>
+  <li>White dots, once you zoom in, are about 300 capitals under the name they had then. The list is hand-picked; the
+    names and years come from Wikidata and Wikipedia, and one whose years were not found there is left out. So a missing
+    capital does not mean there was none.</li>
+  <li>Without a link to a date, the app opens on a day when something happened on today's date: a battle, siege, treaty or
+    founding, or a change of borders since 1886.</li>
 </ul>
 <h3>Names and summaries</h3>
 <ul>

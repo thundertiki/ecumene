@@ -18,6 +18,8 @@ Project state and Ben's next actions: Beacon project "Ecumene".
     goes through `show()`), `camera.ts` (the only module that moves the map), `tour-control.ts`, `cards.ts`,
     `date-bar.ts`, `playback.ts`, `search-view.ts`, `overlays.ts`, `menu.ts`. Shared: `dom.ts`, `links.ts`.
   - `history.ts`: the card's timeline chips. `events.ts`: which event dots show at which zoom.
+  - `opening-day.ts`, `opening.ts`: the date a visitor without a link starts on. `day-picker.ts`: hold the date.
+    `capitals.ts`: capitals under their names of the time.
   - `palette.ts`: twelve inks; neighbours never share one, great powers keep theirs across datasets.
   - `borders.ts`: picks the tier for a date. `globe.ts`: map and layers. `panel.ts`: tap card. `about.ts`: credits.
   - Tours: hand-written `public/data/tours/<id>.json` + `index.json`; `tours.ts` (types, checks, `#tour=` links),

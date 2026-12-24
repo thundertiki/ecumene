@@ -18,8 +18,9 @@ export class Camera {
 
   constructor(private map: MLMap) {}
 
-  /** The opening view: a link's camera, or the whole globe. */
-  start(cam?: { center: [number, number]; zoom: number }) {
+  /** The opening view: a link's camera, or the whole globe, turned to a place if there is one to see. */
+  start(cam?: { center: [number, number]; zoom: number }, face?: [number, number]) {
+    if (!cam && face) this.map.jumpTo({ center: [face[0], Math.max(-35, Math.min(45, face[1]))] });
     this.map.jumpTo({ padding: paddingFor('peek', 0), ...(cam ?? { zoom: this.homeZoom() }) });
   }
 

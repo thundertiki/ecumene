@@ -43,6 +43,10 @@
     </aside>
     <div id="peek" class="peek">
       <div id="peek-hint">Tap a country, or <button id="peek-tours" class="link">take a tour</button></div>
+      <div id="peek-today">
+        <button id="today-open" class="ghost"></button>
+        <button id="today-close" class="ghost" aria-label="Hide">✕</button>
+      </div>
       <div id="peek-tour" hidden>
         <button id="peek-prev" class="ghost" aria-label="Previous stop">◀</button>
         <button id="peek-open" class="ghost" aria-label="Show the text"></button>
@@ -52,12 +56,14 @@
 
     <button id="events-btn" class="map-btn" aria-pressed="true" aria-label="Show battles, treaties and cities" title="Battles, treaties and cities"><span class="dot ev"></span>Events</button>
 
+    <dialog id="day-picker" aria-labelledby="day-title"></dialog>
+
     <footer class="timebar">
       <div class="row">
         <button id="play" aria-label="Play through time" title="Play through time">▶</button>
         <button id="prev" aria-label="Back one step">‹</button>
         <form id="date-form">
-          <input id="date-input" aria-label="Date" autocomplete="off" spellcheck="false" />
+          <input id="date-input" aria-label="Date" aria-description="Hold for months and days" autocomplete="off" spellcheck="false" />
         </form>
         <button id="next" aria-label="Forward one step">›</button>
         <button id="next-change" class="hi" aria-label="Next change" title="Jump to the next date the borders change"><span class="lbl">Next change </span>▸|</button>

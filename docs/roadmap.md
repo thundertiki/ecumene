@@ -8,12 +8,6 @@ What the app does better than others found: day-exact borders 1886-2019, offline
 holds it back: a newcomer meets a map with no story, and before 1886 the map jumps between 44 snapshots. The plan
 follows from that.
 
-## 0.8: worth exploring without a tour
-- [ ] **Cities as dated points:** about 200 historical capitals with the names used then, from mid zoom.
-- [ ] **Today in history:** open on a date with something to see (a border change or event on this day). A newcomer now
-      always gets 28 July 1914.
-- [ ] **Fine date scrub on phones:** long-press the date for a month and day picker.
-
 ## 0.9: more stories
 - [ ] Tour: European empires 1886-1975. It reuses the colony shading built for World War I.
 - [ ] Give the Rome, Mongol and USSR tours places and pins like World War I's.

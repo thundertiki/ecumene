@@ -6,7 +6,7 @@ export interface HDate {
   d?: number;
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Year label as people write it: "500 BC", "AD 43", "1914". */
 export function yearLabel(y: number): string {
@@ -75,4 +75,10 @@ function valid(h: HDate): HDate | null {
     if (h.d < 1 || h.d > dim) return null;
   }
   return h;
+}
+
+/** Days in a month (Gregorian), up to today in the current one. */
+export function daysIn(y: number, m: number, today: HDate): number {
+  if (y === today.y && m === today.m) return today.d!;
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
 }

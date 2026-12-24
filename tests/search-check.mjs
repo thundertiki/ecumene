@@ -5,7 +5,7 @@ const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-await page.goto(URL);
+await page.goto(URL + '#1914-07-28');
 await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
 let fail = 0;
 for (const [q, title, dateLike] of [['roman empire', 'Roman Empire', '0'], ['ussr', 'USSR', '19'], ['german democratic', 'German', '19']]) {

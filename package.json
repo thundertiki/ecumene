@@ -14,6 +14,8 @@
     "data:entities": "node pipeline/entities.mjs && node pipeline/entities-search.mjs",
     "build:artifact": "vite build --mode artifact && node pipeline/artifact.mjs",
     "data:rulers": "node pipeline/rulers.mjs",
+    "data:capitals": "node pipeline/capitals.mjs",
+    "data:today": "node pipeline/today.mjs",
     "data:search": "node pipeline/search.mjs",
     "data:fonts": "node pipeline/fonts.mjs",
     "data:summaries": "node pipeline/summaries.mjs",

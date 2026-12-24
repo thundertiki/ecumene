@@ -21,7 +21,7 @@ function serviceWorker(): Plugin {
       for (const p of walk('public').sort()) hash.update(relative('public', p)).update(readFileSync(p));
       const built = Object.keys(bundle).filter((f) => !f.endsWith('.map'));
       for (const f of built.sort()) hash.update(f);
-      const shell = ['./', ...built, 'manifest.webmanifest', 'icons/icon-192.png', 'data/borders/index.json', 'data/entities.json'];
+      const shell = ['./', ...built, 'manifest.webmanifest', 'icons/icon-192.png', 'data/borders/index.json', 'data/entities.json', 'data/today.json'];
       const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
       const src = readFileSync('src/sw.js', 'utf8')
         .replace('__CACHE__', `hg-${version}-${hash.digest('hex').slice(0, 10)}`)
