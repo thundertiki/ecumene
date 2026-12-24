@@ -181,18 +181,22 @@ if (wanted('links')) {
 if (wanted('real')) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', (e) => errors.push(`race: ${e.message}`));
-  // The 400 AD snapshot answers slowly; the 300 AD one is already loaded when we step back to it.
-  await page.route('**/borders/a/400.json', async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.continue(); });
-  await page.goto(URL + '#tour=rome/tetrarchy');
-  await page.waitForFunction(() => window.hg?.tour()?.stop === 'tetrarchy' && window.hg.globe.map.loaded(), null, { timeout: 60000 });
+  // The file from AD 500 on answers slowly; the one with AD 439 is already loaded when we step back to it.
+  await page.route('**/borders/s/500.json', async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.continue(); });
+  await page.goto(URL + '#tour=rome/vandals');
+  await page.waitForFunction(() => window.hg?.tour()?.stop === 'vandals' && window.hg.globe.map.loaded(), null, { timeout: 60000 });
   await idle(page);
-  await page.click('.tour-nav button[aria-label="Next stop"]'); // to 400 AD (slow)
+  await page.click('.tour-nav button[aria-label="Next stop"]'); // to AD 500 (slow)
   await page.waitForTimeout(100);
-  await page.click('.tour-nav button[aria-label="Previous stop"]'); // back to 300 AD (cached)
-  await page.waitForTimeout(2500);
-  const shown = await page.evaluate(() => ({ file: window.hg.globe.shownFile, want: window.hg.pick().file, hl: window.hg.globe.hlIds.length }));
-  check(shown.file.endsWith(shown.want), `quick ▶ ◀ across snapshots leaves the right borders (${shown.file} vs ${shown.want})`);
-  check(shown.hl === 4, `and the stop's highlight survives (${shown.hl})`);
+  await page.click('.tour-nav button[aria-label="Previous stop"]'); // back to AD 439 (cached)
+  await page.waitForFunction(() => window.hg.tour()?.stop === 'vandals' && window.hg.tourReady(), null, { timeout: 60000 }).catch(() => {});
+  await page.waitForTimeout(2500); // longer than the slow file takes
+  const shown = await page.evaluate(() => {
+    const { globe, pick } = window.hg;
+    return { file: globe.shownFile, want: pick().file, hl: globe.hlIds.map((id) => globe.current.features[id].properties.NAME).join() };
+  });
+  check(shown.file.endsWith(shown.want) && shown.want === 's/1.json', `quick ▶ ◀ across files leaves the right borders (${shown.file} vs ${shown.want})`);
+  check(shown.hl === 'Vandal Kingdom', `and the stop's highlight survives (${shown.hl})`);
   await page.close();
 }
 for (const [width, how] of wanted('real') ? [[390, 'link'], [390, 'list']] : []) {
