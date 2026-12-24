@@ -6,7 +6,8 @@ import type { Topology } from 'topojson-specification';
 import type { FeatureCollection, Feature } from 'geojson';
 import type { Pick, Tier } from './borders';
 import { labelsOn } from './names';
-import type { Arrow } from './tours';
+import type { Arrow, Front } from './tours';
+import { assignInks, touchingKeys } from './palette';
 
 /** Common shape for a border feature, whatever dataset it came from. Raw props kept for date lookups. */
 export interface Place {
@@ -19,17 +20,6 @@ export type Hit =
   | { kind: 'place'; place: Place }
   | { kind: 'event'; props: Record<string, any> }
   | { kind: 'site'; props: Record<string, any> };
-
-/** Stable muted colour per polity: hue, saturation and lightness all vary, so neighbours rarely match. */
-function colorFor(key: string): string {
-  let h = 2166136261;
-  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
-  h >>>= 0;
-  const hue = h % 360;
-  const sat = 30 + ((h >>> 9) % 25);
-  const light = 42 + ((h >>> 17) % 20);
-  return `hsl(${hue}, ${sat}%, ${light}%)`;
-}
 
 function colorKey(tier: Tier, p: Record<string, any>): string {
   if (tier === 'A') return p.SUBJECTO || p.NAME;
@@ -54,9 +44,11 @@ function load(url: string, tier: Tier): Promise<Layers> {
       .then((topo) => {
         const borders = feature(topo, topo.objects.borders) as unknown as FeatureCollection;
         const labels = feature(topo, topo.objects.labels) as unknown as FeatureCollection;
+        const keyOf = (p: Record<string, any>) => String(colorKey(tier, p));
+        const inks = assignInks(borders.features.map((f) => keyOf(f.properties ?? {})), touchingKeys(topo, keyOf));
         borders.features.forEach((f: Feature, i) => {
           f.id = i;
-          f.properties = { ...f.properties, _c: colorFor(colorKey(tier, f.properties || {})) };
+          f.properties = { ...f.properties, _c: inks.get(keyOf(f.properties ?? {})) };
         });
         // Tier A and C labels are already one per polity; tier B gets its names per day in show().
         for (const f of labels.features) f.properties = { ...f.properties, _name: f.properties?.NAME ?? f.properties?.name };
@@ -68,6 +60,16 @@ function load(url: string, tier: Tier): Promise<Layers> {
   return cache.get(url)!;
 }
 
+const NEUTRAL = '#39414d';
+
+let blank: Promise<ArrayBuffer> | null = null;
+function blankTile(): Promise<ArrayBuffer> {
+  return (blank ??= new Promise((res) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    c.toBlob((b) => res(b!.arrayBuffer()));
+  }));
+}
 
 // Glyph ranges ship as base64 JSON (some hosts won't serve .pbf); this protocol decodes them for MapLibre.
 let fontsBase = '';
@@ -80,6 +82,52 @@ maplibregl.addProtocol('hgfont', async (params) => {
   for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
   return { data: data.buffer };
 });
+
+const OFF: FilterSpecification = ['boolean', false];
+const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
+const DARK = 'rgba(8, 13, 21, 0.88)';
+const BRASS = '#f0c467';
+/** Event dots: small and faint from far away, so a year full of battles does not bury the map. */
+const DOT_OPACITY = ['interpolate', ['linear'], ['zoom'], 1, 0.55, 4, 0.8, 6, 1] as any;
+
+/** Meridians and parallels every 15 degrees. */
+function graticule(): FeatureCollection {
+  const line = (coordinates: number[][]) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: {} }) as Feature;
+  const range = (a: number, b: number, step: number) => Array.from({ length: Math.floor((b - a) / step) + 1 }, (_, i) => a + i * step);
+  return {
+    type: 'FeatureCollection',
+    features: [
+      ...range(-180, 165, 15).map((x) => line(range(-75, 75, 5).map((y) => [x, y]))),
+      ...range(-75, 75, 15).map((y) => line(range(-180, 180, 5).map((x) => [x, y]))),
+    ],
+  };
+}
+
+/** A treaty line bows away from the straight line between its ends, so lines that share a capital fan apart. */
+function arc(from: [number, number], to: [number, number], bow: number): number[][] {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const mid = [(from[0] + to[0]) / 2 - dy * bow, (from[1] + to[1]) / 2 + dx * bow];
+  return Array.from({ length: 33 }, (_, i) => {
+    const t = i / 32;
+    return [0, 1].map((k) => (1 - t) ** 2 * from[k] + 2 * t * (1 - t) * mid[k] + t ** 2 * to[k]);
+  });
+}
+
+/** Round a hand-drawn line's corners (Chaikin, twice): it is approximate, and sharp angles look like measurements. */
+function smooth(line: number[][]): number[][] {
+  for (let n = 0; n < 2; n++) {
+    const out = [line[0]];
+    for (let i = 0; i < line.length - 1; i++) {
+      const [a, b] = [line[i], line[i + 1]];
+      out.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]);
+    }
+    line = [...out, line[line.length - 1]];
+  }
+  return line;
+}
+
+/** What a tour stop marks on the map: the place it is about, towns for orientation, and front lines. */
+export interface Marks { pin?: { name: string; at: [number, number] }; towns: { name: string; at: [number, number] }[]; fronts: Front[] }
 
 export class Globe {
   map: MLMap;
@@ -97,9 +145,12 @@ export class Globe {
         projection: { type: 'globe' },
         // Glyphs ship with the app (pipeline/fonts.mjs) so it works where other hosts are blocked.
         glyphs: 'hgfont://{fontstack}/{range}',
-        sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0] },
+        sky: {
+          'sky-color': '#0c1829', 'horizon-color': '#1f3b5c', 'sky-horizon-blend': 0.4,
+          'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.5, 4.5, 0.4, 6.5, 0],
+        },
         sources: {},
-        layers: [{ id: 'ocean', type: 'background', paint: { 'background-color': '#16304d' } }],
+        layers: [{ id: 'ocean', type: 'background', paint: { 'background-color': '#122a45' } }],
       },
       center: [20, 30],
       zoom: 1.6,
@@ -110,58 +161,68 @@ export class Globe {
   }
 
   private async addBase() {
-    const empty: FeatureCollection = { type: 'FeatureCollection', features: [] };
+    const empty = EMPTY;
     const land = await load(`${this.dataRoot}/borders/c/ne.json`, 'C');
+    this.map.addSource('graticule', { type: 'geojson', data: graticule() });
+    this.map.addLayer({ id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': '#8aa4c2', 'line-opacity': 0.12, 'line-width': 0.7 } });
     this.map.addSource('land', { type: 'geojson', data: land.borders });
-    this.map.addLayer({ id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#3a3f45' } });
+    // A soft pale edge in the water, as on printed atlases, then the land over it.
+    this.map.addLayer({
+      id: 'coast', type: 'line', source: 'land', layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#6f9cc4', 'line-opacity': 0.22, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 2.5, 6, 9], 'line-blur': ['interpolate', ['linear'], ['zoom'], 1, 2, 6, 7] },
+    });
+    this.map.addLayer({ id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#343b45' } });
     this.map.addSource('borders', { type: 'geojson', data: empty });
     this.map.addSource('labels', { type: 'geojson', data: empty });
     this.map.addLayer({
       id: 'borders-fill', type: 'fill', source: 'borders',
-      paint: {
-        'fill-color': ['get', '_c'],
-        'fill-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 0.95, 0.72],
-      },
+      paint: { 'fill-color': ['get', '_c'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 1, 0.86] },
     });
     // Tours: alliance shading by bloc (feature-state `bloc` holds the colour).
     this.map.addLayer({
       id: 'borders-bloc', type: 'fill', source: 'borders',
-      paint: {
-        'fill-color': ['coalesce', ['feature-state', 'bloc'], '#000000'],
-        'fill-opacity': ['case', ['to-boolean', ['feature-state', 'bloc']], 0.62, 0],
-      },
+      paint: { 'fill-color': ['coalesce', ['feature-state', 'bloc'], NEUTRAL], 'fill-opacity': 0 },
+    });
+    // Lakes, rivers and hill shading are added here by addPhysical() once the first map is up.
+    this.map.addLayer({
+      id: 'borders-line', type: 'line', source: 'borders', layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#0d141e', 'line-opacity': 0.85, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 6, 1.5, 8, 2.2] },
+    });
+    // Tours: lasting brass outline of the polities a stop is about, over a soft glow.
+    const hl = (opacity: number) => ['case', ['boolean', ['feature-state', 'hl'], false], opacity, 0] as any;
+    this.map.addLayer({
+      id: 'borders-hl-glow', type: 'line', source: 'borders', layout: { 'line-join': 'round' },
+      paint: { 'line-color': BRASS, 'line-width': 7, 'line-blur': 5, 'line-opacity': hl(0.4) },
     });
     this.map.addLayer({
-      id: 'borders-line', type: 'line', source: 'borders',
-      paint: { 'line-color': '#10151c', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 6, 1.4] },
-    });
-    // Tours: lasting gold outline of the polities a stop is about.
-    this.map.addLayer({
-      id: 'borders-hl', type: 'line', source: 'borders',
-      layout: { 'line-join': 'round' },
-      paint: { 'line-color': '#ffd36a', 'line-width': 3, 'line-opacity': ['case', ['boolean', ['feature-state', 'hl'], false], 1, 0] },
+      id: 'borders-hl', type: 'line', source: 'borders', layout: { 'line-join': 'round' },
+      paint: { 'line-color': BRASS, 'line-width': 1.7, 'line-opacity': hl(0.95) },
     });
     // Brief outline of polities that changed since the previous date (feature-state flash).
     this.map.addLayer({
       id: 'borders-flash', type: 'line', source: 'borders',
       layout: { 'line-join': 'round' },
       paint: {
-        'line-color': '#ffd36a', 'line-width': 3.5,
+        'line-color': BRASS, 'line-width': 3,
         'line-opacity': ['case', ['boolean', ['feature-state', 'flash'], false], 1, 0],
         'line-opacity-transition': { duration: 500, delay: 0 },
       },
     });
+    const size = (small: number, big: number) =>
+      ['interpolate', ['linear'], ['coalesce', ['get', 'area'], 0], 100000, small, 6000000, big] as any;
     this.map.addLayer({
       id: 'labels', type: 'symbol', source: 'labels',
       layout: {
         'text-field': ['get', '_name'],
         'text-font': ['OpenSansSemibold'],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 1, 10, 5, 14],
+        // Larger territories get larger names, as in an atlas.
+        'text-size': ['interpolate', ['linear'], ['zoom'], 1, size(9, 11.5), 5, size(12.5, 17)],
+        'text-letter-spacing': 0.03,
         'text-max-width': 8,
         // When labels collide, larger territories keep theirs (lower sort key is placed first).
         'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'area'], 0]],
       },
-      paint: { 'text-color': '#f4f1ea', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.2 },
+      paint: { 'text-color': '#f2ece1', 'text-halo-color': DARK, 'text-halo-width': 1.4, 'text-halo-blur': 0.4 },
     });
 
     // Overlays: early-human routes and sites (appear once their date is reached), then dated events.
@@ -190,13 +251,14 @@ export class Globe {
     this.map.addLayer({
       id: 'events', type: 'circle', source: 'events', filter: ['boolean', false],
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.5, 5, 6],
-        'circle-color': ['match', ['get', 'type'], 'battle', '#e2574c', 'siege', '#f08a4b', 'treaty', '#e3b45c', '#6fb3ff'],
-        'circle-stroke-color': '#0b1320', 'circle-stroke-width': 1.2,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.8, 3, 3, 6, 6],
+        'circle-color': ['match', ['get', 'type'], 'battle', '#e2675c', 'siege', '#e9934f', 'treaty', '#e3b45c', '#7ab4e8'],
+        'circle-opacity': DOT_OPACITY, 'circle-stroke-opacity': DOT_OPACITY,
+        'circle-stroke-color': '#0b1018', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 5, 1.2],
       },
     });
     this.map.addLayer({
-      id: 'events-label', type: 'symbol', source: 'events', minzoom: 4, filter: ['boolean', false],
+      id: 'events-label', type: 'symbol', source: 'events', minzoom: 4.8, filter: ['boolean', false],
       layout: {
         'text-field': ['get', 'label'], 'text-font': ['OpenSansSemibold'], 'text-size': 11,
         'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 10, 'text-optional': true,
@@ -206,22 +268,108 @@ export class Globe {
     // Polity names stay readable above the dots.
     this.map.moveLayer('labels');
 
-    // Tours: treaty lines between capitals, a dot at each end and the treaty name at the middle.
+    // Tours: front lines, then treaty lines between capitals, then the places a stop names.
+    this.map.addSource('tour-fronts', { type: 'geojson', data: empty });
+    this.map.addLayer({
+      id: 'tour-fronts-case', type: 'line', source: 'tour-fronts', layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': DARK, 'line-width': 7 },
+    });
+    this.map.addLayer({
+      id: 'tour-fronts', type: 'line', source: 'tour-fronts', layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: { 'line-color': '#fff1d0', 'line-width': 3 },
+    });
     this.map.addSource('tour-arrows', { type: 'geojson', data: empty });
     this.map.addLayer({
+      id: 'tour-arrows-case', type: 'line', source: 'tour-arrows', filter: ['==', ['geometry-type'], 'LineString'],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': DARK, 'line-width': 5.5, 'line-opacity': 0.75 },
+    });
+    this.map.addLayer({
       id: 'tour-arrows', type: 'line', source: 'tour-arrows', filter: ['==', ['geometry-type'], 'LineString'],
-      layout: { 'line-cap': 'round' },
-      paint: { 'line-color': '#f4f1ea', 'line-width': 2.5, 'line-opacity': 0.9, 'line-dasharray': [2, 1] },
+      paint: { 'line-color': BRASS, 'line-width': 2.4, 'line-dasharray': [4, 2] },
     });
     this.map.addLayer({
       id: 'tour-arrows-end', type: 'circle', source: 'tour-arrows', filter: ['==', ['get', 'role'], 'end'],
-      paint: { 'circle-radius': 4.5, 'circle-color': '#f4f1ea', 'circle-stroke-color': '#0b1320', 'circle-stroke-width': 1.5 },
+      paint: { 'circle-radius': 4, 'circle-color': '#11161f', 'circle-stroke-color': BRASS, 'circle-stroke-width': 2 },
     });
     this.map.addLayer({
       id: 'tour-arrows-label', type: 'symbol', source: 'tour-arrows', filter: ['==', ['get', 'role'], 'mid'],
-      layout: { 'text-field': ['get', 'label'], 'text-font': ['OpenSansSemibold'], 'text-size': 12, 'text-max-width': 9, 'text-allow-overlap': true },
-      paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.85)', 'text-halo-width': 1.5 },
+      layout: {
+        'text-field': ['get', 'label'], 'text-font': ['OpenSansSemibold'], 'text-size': 12, 'text-max-width': 10,
+        'text-variable-anchor': ['center', 'bottom', 'top', 'left', 'right'], 'text-radial-offset': 0.6,
+      },
+      paint: { 'text-color': '#ffe6b0', 'text-halo-color': 'rgba(8, 13, 21, 0.95)', 'text-halo-width': 2 },
     });
+    this.map.addSource('tour-places', { type: 'geojson', data: empty });
+    const role = (r: string): FilterSpecification => ['==', ['get', 'role'], r];
+    this.map.addLayer({
+      id: 'tour-towns', type: 'circle', source: 'tour-places', filter: role('town'),
+      paint: { 'circle-radius': 3, 'circle-color': '#11161f', 'circle-stroke-color': '#f2ece1', 'circle-stroke-width': 1.5 },
+    });
+    this.map.addLayer({
+      id: 'tour-towns-label', type: 'symbol', source: 'tour-places', filter: role('town'),
+      layout: {
+        'text-field': ['get', 'name'], 'text-font': ['OpenSansSemibold'], 'text-size': 11.5, 'text-optional': true,
+        'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.7, 'text-justify': 'auto',
+      },
+      paint: { 'text-color': '#e2dccf', 'text-halo-color': DARK, 'text-halo-width': 1.5 },
+    });
+    this.map.addLayer({
+      id: 'tour-pin-halo', type: 'circle', source: 'tour-places', filter: role('pin'),
+      paint: { 'circle-radius': 17, 'circle-color': BRASS, 'circle-opacity': 0.28 },
+    });
+    this.map.addLayer({
+      id: 'tour-pin', type: 'circle', source: 'tour-places', filter: role('pin'),
+      paint: { 'circle-radius': 6.5, 'circle-color': BRASS, 'circle-stroke-color': '#11161f', 'circle-stroke-width': 2.5 },
+    });
+    this.map.addLayer({
+      id: 'tour-pin-label', type: 'symbol', source: 'tour-places', filter: role('pin'),
+      layout: {
+        'text-field': ['get', 'name'], 'text-font': ['OpenSansSemibold'], 'text-size': 15,
+        'text-variable-anchor': ['bottom', 'top', 'left', 'right'], 'text-radial-offset': 1,
+      },
+      paint: { 'text-color': '#fff4e0', 'text-halo-color': 'rgba(8, 13, 21, 0.95)', 'text-halo-width': 2 },
+    });
+  }
+
+  /**
+   * Hill shading, lakes and rivers, under the border lines. Decoration: loaded after the first map, and the map
+   * works without them.
+   */
+  async addPhysical(reliefRoot: string) {
+    await this.ready;
+    const [topo, tiles] = await Promise.all(
+      [`${this.dataRoot}/physical.json`, `${reliefRoot}tiles.json`].map((u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(u)))))
+    );
+    const have = new Set<string>(tiles);
+    // Sea tiles are not shipped; answer them with an empty picture instead of a failed request.
+    maplibregl.addProtocol('hgrelief', async (params, abort) => {
+      const key = params.url.replace('hgrelief://', '');
+      if (!have.has(key)) return { data: await blankTile() };
+      const r = await fetch(`${reliefRoot}${key}.webp`, { signal: abort.signal });
+      if (!r.ok) throw new Error(`relief ${key}: ${r.status}`);
+      return { data: await r.arrayBuffer() };
+    });
+    const before = 'borders-line';
+    this.map.addSource('relief', { type: 'raster', tiles: ['hgrelief://{z}/{x}-{y}'], tileSize: 512, maxzoom: 3 });
+    this.map.addLayer({
+      id: 'relief', type: 'raster', source: 'relief',
+      paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.45, 4, 0.6, 6, 0.45, 7.5, 0.25], 'raster-fade-duration': 200 },
+    }, before);
+    this.map.addSource('lakes', { type: 'geojson', data: feature(topo, topo.objects.lakes) as any });
+    this.map.addLayer({ id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#122a45' } }, before);
+    this.map.addSource('rivers', { type: 'geojson', data: feature(topo, topo.objects.rivers) as any });
+    // Bigger rivers (low rank) from further out.
+    for (const [id, ranks, minzoom] of [['rivers', [0, 4], 2.6], ['rivers-mid', [5, 7], 4], ['rivers-small', [8, 12], 5.4]] as const) {
+      this.map.addLayer({
+        id, type: 'line', source: 'rivers', minzoom, filter: ['all', ['>=', ['get', 'r'], ranks[0]], ['<=', ['get', 'r'], ranks[1]]],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': '#1b3d61',
+          'line-opacity': ['interpolate', ['linear'], ['zoom'], minzoom, 0, minzoom + 0.8, 0.85],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 7, ranks[0] < 5 ? 3 : 2],
+        },
+      }, before);
+    }
   }
 
   private showSeq = 0;
@@ -233,10 +381,9 @@ export class Globe {
 
   /** Shade features by bloc: feature id -> colour. An empty map clears the shading. */
   setBlocs(colours: Map<number | string, string>) {
-    // While blocs are shown, everyone else is dimmed to grey so the blocs stand out from the normal colours.
-    const on = colours.size > 0;
-    this.map.setPaintProperty('borders-bloc', 'fill-color', ['coalesce', ['feature-state', 'bloc'], '#2b3038']);
-    this.map.setPaintProperty('borders-bloc', 'fill-opacity', on ? ['case', ['to-boolean', ['feature-state', 'bloc']], 0.88, 0.7] : 0);
+    // While blocs are shown they cover the normal colours: members in their bloc's colour, everyone else grey. Only
+    // ever a plain number here: swapping it for an expression while tiles load throws inside MapLibre.
+    this.map.setPaintProperty('borders-bloc', 'fill-opacity', colours.size ? 1 : 0);
     for (const id of this.blocIds) this.map.setFeatureState({ source: 'borders', id }, { bloc: null });
     this.blocIds = [...colours.keys()];
     for (const [id, c] of colours) this.map.setFeatureState({ source: 'borders', id }, { bloc: c });
@@ -253,14 +400,31 @@ export class Globe {
   async setArrows(arrows: Arrow[]) {
     await this.ready;
     const features: Feature[] = [];
-    for (const a of arrows) {
-      const n = 32;
-      const line = Array.from({ length: n + 1 }, (_, i) => [a.from[0] + ((a.to[0] - a.from[0]) * i) / n, a.from[1] + ((a.to[1] - a.from[1]) * i) / n]);
+    const point = (coordinates: number[], properties: object) => ({ type: 'Feature', geometry: { type: 'Point', coordinates }, properties }) as Feature;
+    arrows.forEach((a, i) => {
+      const line = arc(a.from, a.to, i % 2 ? 0.16 : -0.16);
       features.push({ type: 'Feature', id: features.length, geometry: { type: 'LineString', coordinates: line }, properties: { arrow: a.id, role: 'line' } });
-      for (const p of [a.from, a.to]) features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: p }, properties: { arrow: a.id, role: 'end' } });
-      features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: line[n / 2] }, properties: { arrow: a.id, role: 'mid', label: a.label } });
-    }
+      for (const p of [a.from, a.to]) features.push(point(p, { arrow: a.id, role: 'end' }));
+      features.push(point(line[[16, 12, 20][i % 3]], { arrow: a.id, role: 'mid', label: a.label }));
+    });
     (this.map.getSource('tour-arrows') as GeoJSONSource).setData({ type: 'FeatureCollection', features });
+  }
+
+  /** The places and front lines of a tour stop; nothing given clears them. Event dots fade while a tour marks places. */
+  async setMarks(m: Marks | null) {
+    await this.ready;
+    const points: Feature[] = [
+      ...(m?.pin ? [{ role: 'pin', ...m.pin }] : []),
+      ...(m?.towns ?? []).map((t) => ({ role: 'town', ...t })),
+    ].map(({ at, ...properties }) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: at }, properties }));
+    (this.map.getSource('tour-places') as GeoJSONSource).setData({ type: 'FeatureCollection', features: points });
+    (this.map.getSource('tour-fronts') as GeoJSONSource).setData({
+      type: 'FeatureCollection',
+      features: (m?.fronts ?? []).map((f) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: smooth(f.line) }, properties: { id: f.id } })),
+    });
+    const faded = Boolean(m);
+    for (const p of ['circle-opacity', 'circle-stroke-opacity']) this.map.setPaintProperty('events', p, faded ? 0.4 : DOT_OPACITY);
+    this.map.setLayoutProperty('events-label', 'visibility', faded ? 'none' : 'visible');
   }
 
   /** Taps on a treaty line or its label call `cb` with the arrow id (before any polity pick). */
@@ -282,14 +446,14 @@ export class Globe {
     this.setBlocs(new Map());
     this.setHighlight([]);
     void this.setArrows([]);
+    void this.setMarks(null);
     this.setFlat(false);
   }
 
   /** Hide the overlay dots while the date is dragged or played (updateOverlays brings them back). */
   async hideOverlays() {
     await this.ready;
-    const off: FilterSpecification = ['boolean', false];
-    for (const id of ['events', 'events-label', 'human-sites', 'human-sites-label', 'human-routes']) this.map.setFilter(id, off);
+    for (const id of ['events', 'events-label', 'human-sites', 'human-sites-label', 'human-routes']) this.map.setFilter(id, OFF);
   }
 
   /** Load overlay data (events and the early-human layer) once. */
@@ -319,9 +483,8 @@ export class Globe {
    */
   async updateOverlays(t: number, window: number, show: { events: boolean; human: boolean }) {
     await this.ready;
-    const off: FilterSpecification = ['boolean', false];
-    const ev: FilterSpecification = show.events ? ['all', ['>=', ['get', 't'], t - window], ['<=', ['get', 't'], t + window]] : off;
-    const hu: FilterSpecification = show.human && t < 1500 ? ['<=', ['get', 't'], t] : off;
+    const ev: FilterSpecification = show.events ? ['all', ['>=', ['get', 't'], t - window], ['<=', ['get', 't'], t + window]] : OFF;
+    const hu: FilterSpecification = show.human && t < 1500 ? ['<=', ['get', 't'], t] : OFF;
     this.map.setFilter('events', ev);
     this.map.setFilter('events-label', ev);
     for (const id of ['human-sites', 'human-sites-label', 'human-routes']) this.map.setFilter(id, hu);
@@ -347,7 +510,7 @@ export class Globe {
     const filter: FilterSpecification | null = pick.iso
       ? ['all', ['<=', ['get', 'start'], pick.iso], ['>=', ['get', 'end'], pick.iso]]
       : null;
-    for (const id of ['borders-fill', 'borders-bloc', 'borders-line', 'borders-hl']) this.map.setFilter(id, filter);
+    for (const id of ['borders-fill', 'borders-bloc', 'borders-line', 'borders-hl-glow', 'borders-hl']) this.map.setFilter(id, filter);
     const labels = pick.iso ? labelsOn(layers.labels, pick.iso) : layers.labels;
     if (labels !== this.shownLabels) {
       (this.map.getSource('labels') as GeoJSONSource).setData(labels);
@@ -360,17 +523,6 @@ export class Globe {
     return this.current?.features.find(
       (x) => String(x.properties?.gwcode) === code && x.properties?.start <= iso && x.properties?.end >= iso
     )?.properties ?? undefined;
-  }
-
-  /** Pan so a tapped spot is not hidden under the info card (phone sheet below, or desktop card at right). */
-  revealAbove(at: { lngLat: maplibregl.LngLat; point: maplibregl.Point }, card: DOMRect) {
-    const phone = card.width > window.innerWidth * 0.8;
-    const hidden = phone ? at.point.y > card.top - 24 : at.point.x > card.left - 24 && at.point.y < card.bottom;
-    if (!hidden) return;
-    const padding = phone
-      ? { top: 60, bottom: window.innerHeight - card.top + 12, left: 0, right: 0 }
-      : { top: 0, bottom: 0, left: 0, right: window.innerWidth - card.left + 12 };
-    this.map.easeTo({ center: at.lngLat, padding, duration: 500 });
   }
 
   /** Outline these features for a moment (ids from the current borders). */

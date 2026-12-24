@@ -41,6 +41,7 @@ export default defineConfig(({ mode }) =>
           outDir: 'dist-artifact',
           emptyOutDir: true,
           chunkSizeWarningLimit: 2000,
+          assetsInlineLimit: 100_000, // the two fonts go into app.css: fixed file names leave room for one asset per type
           rollupOptions: { output: { entryFileNames: 'app.js', assetFileNames: 'app[extname]', inlineDynamicImports: true } },
         },
       }

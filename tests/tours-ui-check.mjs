@@ -1,11 +1,11 @@
 // Headless check of guided tours against a running dev server (npm run dev -- --port 5174).
 // TOUR (default "sample", served from tests/fixtures) names the tour. The bloc checks need a tour with blocs.
-import { chromium } from 'playwright-core';
+import { launch } from './browser.mjs';
 import { readFileSync } from 'node:fs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
 const TOUR = process.env.TOUR || 'sample';
 const SHOTS = process.env.SHOTS; // optional folder for screenshots
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await launch();
 const errors = [];
 let fail = 0;
 const check = (ok, msg) => { if (!ok) fail++; console.log(ok ? 'PASS' : 'FAIL', msg); };
@@ -45,8 +45,7 @@ const mapState = (page) => page.evaluate(() => {
 for (const width of [390, 1280]) {
   const page = await open(width);
   const tag = `${width}px:`;
-  await page.click('#more-btn');
-  check(await page.isVisible('#tours-btn'), `${tag} menu has Tours`);
+  check(await page.isVisible('#tours-btn'), `${tag} the top bar has Tours`);
   await page.click('#tours-btn');
   await page.waitForSelector('.tour-row');
   check(await page.locator('.tour-row').count() >= 1, `${tag} Tours opens the list`);
@@ -80,6 +79,28 @@ for (const width of [390, 1280]) {
   check((ms.proj === 'mercator') === want.flat, `${tag} flat view follows the stop (${ms.proj})`);
   check((ms.blocs > 0) === want.blocs, `${tag} bloc shading follows the stop (${ms.blocs})`);
   check((ms.hl > 0) === (want.hl > 0), `${tag} highlight follows the stop (${ms.hl})`);
+
+  // Back and Next never scroll out of sight, and on a phone the date bar makes room for the tour.
+  const fit = await page.evaluate(() => {
+    const r = document.querySelector('.tour-nav button[aria-label="Next stop"]').getBoundingClientRect();
+    const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { next: at?.getAttribute('aria-label') === 'Next stop', bar: document.querySelector('.timebar').offsetHeight };
+  });
+  check(fit.next, `${tag} Next is on screen without scrolling`);
+  check(width > 640 || fit.bar === 0, `${tag} the date bar is hidden during a tour on a phone (${fit.bar})`);
+  if (width <= 640) {
+    // Text swiped away: the strip that is left still steps through the tour.
+    await page.evaluate(() => { document.getElementById('panel').hidden = true; });
+    const was = await tourState(page);
+    await page.click('#peek-next');
+    await page.waitForFunction((id) => window.hg.tour().stop !== id, was.stop);
+    check(await page.isHidden('#panel'), `${tag} stepping from the strip keeps the text closed`);
+    await page.click('#peek-prev');
+    await page.waitForFunction((id) => window.hg.tour().stop === id, was.stop);
+    await page.click('#peek-open');
+    check(await page.isVisible('.tour-nav'), `${tag} the strip reopens the text`);
+    await idle(page);
+  }
 
   // Walk on until a stop with blocs, so exiting has something to clear.
   for (let i = 0; i < 6 && !(await mapState(page)).blocs; i++) {
@@ -126,7 +147,6 @@ for (const width of [390, 1280]) {
   check(/^#-?\d/.test(await page.evaluate(() => location.hash)), `${tag} the normal link is back`);
 
   // Moving the slider during a tour ends it.
-  await page.click('#more-btn');
   await page.click('#tours-btn');
   await page.waitForSelector('.tour-row');
   await page.locator('.tour-row').nth(row).click();
@@ -178,7 +198,6 @@ for (const [width, how] of [[390, 'link'], [390, 'list']]) {
   await page.goto(URL + (how === 'link' ? '#tour=rome/east-west' : ''));
   await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 30000 });
   if (how === 'list') {
-    await page.click('#more-btn');
     await page.click('#tours-btn');
     await page.waitForSelector('.tour-row');
     await page.locator('.tour-row').first().click(); // Rome: its first stop is the section intro
@@ -190,7 +209,8 @@ for (const [width, how] of [[390, 'link'], [390, 'list']]) {
     const t = await fetch(`data/tours/${st.id}.json`).then((r) => r.json());
     const s = t.sections.flatMap((x) => [x, ...x.items]).find((x) => x.id === st.stop);
     const c = window.hg.globe.map.getCenter();
-    return { want: s.camera, got: [c.lng, c.lat], zoom: window.hg.globe.map.getZoom() };
+    const { zoomFor } = await import('/src/tours.ts');
+    return { want: { ...s.camera, zoom: zoomFor(s.camera.zoom, innerWidth <= 640) }, got: [c.lng, c.lat], zoom: window.hg.globe.map.getZoom() };
   });
   const near = Math.abs(cam.got[0] - cam.want.center[0]) < 1.5 && Math.abs(cam.got[1] - cam.want.center[1]) < 1.5 && Math.abs(cam.zoom - cam.want.zoom) < 0.3;
   check(near, `${width}px (${how}): the camera reaches the stop (${cam.got.map((n) => n.toFixed(1))} z${cam.zoom.toFixed(1)} vs ${cam.want.center} z${cam.want.zoom})`);

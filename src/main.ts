@@ -10,13 +10,14 @@ import { nameAt } from './names';
 import { timelineFor } from './history';
 import { Result, Row, search } from './search';
 import { changedFeatures } from './changes';
-import { Sheet, sheetPadding } from './sheet';
-import { type Tour, type TourIndexEntry, validateTour, stops, findStop, blocsAt, parseTourHash, tourHash } from './tours';
+import { Sheet, sheetPadding, type SheetState } from './sheet';
+import { type Tour, type TourIndexEntry, validateTour, stops, findStop, blocLookup, zoomFor, parseTourHash, tourHash } from './tours';
 import { TourPanel } from './tour-panel';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
 /** Share links always point at the public web app, whichever version (artifact, installer) made them. */
 const SITE = 'https://thundertiki.github.io/history-globe/';
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const now = new Date();
 const today: HDate = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
 
@@ -25,19 +26,19 @@ const slider = $<HTMLInputElement>('slider');
 const input = $<HTMLInputElement>('date-input');
 const precision = $('precision');
 const toast = $('toast');
-const PEEK_TEXT = $('peek').textContent ?? '';
 
-// Keep the info card above the date bar, whose height depends on the device's font size and safe area.
+// Keep the info card above the date bar, whose height depends on the device's font size and safe area. The bar is
+// hidden on phones during a tour; the card then goes down to the edge.
 const timebar = document.querySelector<HTMLElement>('.timebar')!;
-new ResizeObserver(() => {
-  const r = timebar.getBoundingClientRect();
-  document.documentElement.style.setProperty('--timebar-h', `${Math.ceil(window.innerHeight - r.top)}px`);
-}).observe(timebar);
+const barSpace = () => (timebar.offsetHeight ? Math.ceil(window.innerHeight - timebar.getBoundingClientRect().top) : 0);
+new ResizeObserver(() => document.documentElement.style.setProperty('--timebar-h', `${barSpace()}px`)).observe(timebar);
 
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
 function showToast(msg: string) {
   toast.textContent = msg;
   toast.hidden = false;
-  setTimeout(() => (toast.hidden = true), 4000);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (toast.hidden = true), 4000);
 }
 
 function hashOf(h: HDate): string {
@@ -89,6 +90,8 @@ try {
   /* storage unavailable */
 }
 
+const samePadding = (a: object, b: object) => (['top', 'bottom', 'left', 'right'] as const).every((k) => Math.abs((a as any)[k] - (b as any)[k]) < 1);
+
 async function main() {
   const json = (f: string) => fetch(`${DATA}/${f}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f))));
   const [manifest, entities] = await Promise.all([json('borders/index.json') as Promise<Manifest>, json('entities.json')]);
@@ -102,13 +105,13 @@ async function main() {
   // The bottom sheet (phones) and the right-hand card (wide screens) are the same element. While it is open on
   // a phone the map is padded by its height and zoomed out a little, so the globe stays centred in what is visible.
   const phone = window.matchMedia('(max-width: 640px)');
+  const paddingFor = (state: SheetState, height: number) => sheetPadding(state, height, phone.matches, barSpace(), $('panel').offsetWidth + 16);
   let sheetZoom: { before: number; applied: number } | null = null;
   let sheetCentre: [number, number] | undefined; // tapped spot to bring into view when the sheet opens
   let tourState: { tour: Tour; stop: string } | null = null; // the open tour and the stop the map shows
   // While a stop's camera flight runs, sheet height changes only record the padding (applied when it lands).
   let tourFlight: { pad: ReturnType<typeof sheetPadding> | null } | null = null;
   const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour') }, (state, height) => {
-    const pad = sheetPadding(state, height, phone.matches);
     const map = globe.map;
     document.body.classList.toggle('sheet-full', state === 'full');
     if (state === 'peek') {
@@ -118,8 +121,13 @@ async function main() {
       writeHash();
     }
     syncTourChrome();
+    const pad = paddingFor(state, height); // after the line above: a tour hides the date bar on phones
     if (state === 'peek' || !phone.matches) {
-      if (!sheetZoom && !map.getPadding().bottom) return;
+      if (tourFlight) {
+        tourFlight.pad = pad;
+        return;
+      }
+      if (!sheetZoom && samePadding(pad, map.getPadding())) return;
       // Put the zoom back only if the person has not zoomed since the sheet opened.
       const back = sheetZoom && Math.abs(map.getZoom() - sheetZoom.applied) < 0.05 ? { zoom: sheetZoom.before } : {};
       sheetZoom = null;
@@ -137,6 +145,12 @@ async function main() {
     map.easeTo({ padding: pad, ...(opening && { zoom: sheetZoom.applied }), ...(sheetCentre && { center: sheetCentre }), duration: 300 });
     sheetCentre = undefined;
   });
+  /** The zoom at which the whole globe just fits the space above the date bar (slightly over the edges on phones). */
+  function homeZoom(): number {
+    const across = Math.min(window.innerWidth * (phone.matches ? 1.12 : 0.9), window.innerHeight - barSpace() - 90);
+    const lat = (globe.map.getCenter().lat * Math.PI) / 180;
+    return Math.max(0.6, Math.log2((across * Math.PI * Math.cos(lat)) / 512));
+  }
   const searchRows: Promise<Row[]> = json('search.json').catch(() => []);
 
   // Secondary data loads after the first map is up.
@@ -150,7 +164,7 @@ async function main() {
 
   const tourLink = parseTourHash(location.hash); // read before the first render rewrites the address
   const link = parseHash(location.hash);
-  if (link.cam) globe.map.jumpTo(link.cam);
+  globe.map.jumpTo({ padding: paddingFor('peek', 0), ...(link.cam ?? { zoom: homeZoom() }) });
   let date: HDate = link.date ?? { y: 1914, m: 7, d: 28 };
   date = normalize(date, today);
   let pick = pickBorders(date, manifest);
@@ -159,7 +173,6 @@ async function main() {
 
   let prevView: { date: HDate; pick: Pick; features: any } | null = null; // what was on the map before this render
 
-  /** `flash`: outline the polities that changed since the previous date (stepping, not dragging or playing). */
   /** Dots follow the date; while the slider is moving they hide and return once it settles (no flicker). */
   let overlayTimer: ReturnType<typeof setTimeout> | undefined;
   function refreshOverlays(moving: boolean) {
@@ -170,7 +183,10 @@ async function main() {
     overlayTimer = setTimeout(apply, 250);
   }
 
-  /** Resolves true when this render is still the latest one (its borders are the ones shown). */
+  /**
+   * Draw the borders for `date`. `flash`: outline the polities that changed since the previous date (stepping, not
+   * dragging or playing). Resolves true when this render is still the latest one (its borders are the ones shown).
+   */
   async function render(fromSlider = false, flash = false, force = false): Promise<boolean> {
     const before = prevView;
     pick = pickBorders(date, manifest);
@@ -179,6 +195,7 @@ async function main() {
     precision.textContent = precisionText(pick, date);
     showEra(eraOf(date));
     if (!fromSlider) slider.value = String(dateToPos(date, today));
+    fillTrack();
     writeHash();
     const seq = ++renderSeq;
     refreshOverlays(fromSlider);
@@ -319,6 +336,7 @@ async function main() {
     globe.select(undefined);
     render(false, true, true);
   });
+  const fillTrack = () => slider.style.setProperty('--at', `${((Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min))) * 100}%`);
   slider.addEventListener('input', () => {
     stopPlay();
     setDate(posToDate(Number(slider.value), today), true);
@@ -335,7 +353,13 @@ async function main() {
   });
   input.addEventListener('focus', () => input.select());
   window.addEventListener('keydown', (e) => {
-    if (document.activeElement === input) return;
+    const el = document.activeElement;
+    if (el === input || el instanceof HTMLInputElement) return;
+    // During a tour the plain arrow keys step through it (unless the map has the focus: there they pan).
+    if (tourState && !e.shiftKey && el !== globe.map.getCanvas() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      return stepTour(e.key === 'ArrowLeft' ? -1 : 1);
+    }
     if (e.key === 'ArrowLeft' && e.shiftKey) $('prev').click();
     if (e.key === 'ArrowRight' && e.shiftKey) $('next').click();
     if (e.key === ' ' && document.activeElement === document.body) { e.preventDefault(); $('play').click(); }
@@ -497,7 +521,7 @@ async function main() {
     globe.select(f.id);
     const c = centreOf(f.geometry);
     if (c) {
-      globe.map.jumpTo({ center: c, zoom: Math.max(2.5, Math.min(globe.map.getZoom(), 4)), padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+      globe.map.jumpTo({ center: c, zoom: Math.max(2.5, Math.min(globe.map.getZoom(), 4)), padding: paddingFor('peek', 0) });
     }
     await showHit({ kind: 'place', place: { tier: pick.tier, props: f.properties! } });
   }
@@ -559,25 +583,38 @@ async function main() {
   };
 
   // ---- Tours ----
-  const peekEl = $('peek');
   const backBtn = $('back-to-tour');
+  const stepTour = (by: number) => {
+    if (!tourState) return;
+    const all = stops(tourState.tour);
+    const next = all[(findStop(tourState.tour, tourState.stop)?.index ?? 0) + by];
+    if (next) applyStop(tourState.tour, next.id, 'stop', sheet.state === 'peek');
+  };
   /** The bits outside the tour view that follow the tour: the Back button on cards and the peek hint. */
   function syncTourChrome() {
     // The sheet can call this before the lines above run (function declarations are hoisted).
     const backBtn = $('back-to-tour');
-    const peekEl = $('peek');
     backBtn.hidden = !(tourState && sheet.viewName === 'card');
-    peekEl.classList.toggle('tour', Boolean(tourState));
-    peekEl.textContent = tourState ? `▲ Tour: ${tourState.tour.title}` : PEEK_TEXT;
+    document.body.classList.toggle('touring', Boolean(tourState));
+    $('peek-hint').hidden = Boolean(tourState);
+    $('peek-tour').hidden = !tourState;
+    if (!tourState) return;
+    const { stop, index } = findStop(tourState.tour, tourState.stop)!;
+    $('peek-open').textContent = `▲ ${stop.title}`;
+    $<HTMLButtonElement>('peek-prev').disabled = index === 0;
+    $<HTMLButtonElement>('peek-next').disabled = index === stops(tourState.tour).length - 1;
   }
   function reopenTour() {
     if (!tourState) return;
     sheet.view('tour');
     sheet.set('half');
-    tp.showStop(tourState.tour, tourState.stop, precisionText(pick, date));
+    tp.showStop(tourState.tour, tourState.stop, mapNote());
     syncTourChrome();
   }
-  peekEl.addEventListener('click', reopenTour);
+  $('peek-open').addEventListener('click', reopenTour);
+  $('peek-prev').addEventListener('click', () => stepTour(-1));
+  $('peek-next').addEventListener('click', () => stepTour(1));
+  $('peek-tours').addEventListener('click', () => $('tours-btn').click());
   backBtn.addEventListener('click', reopenTour);
 
   let tourIndex: Promise<TourIndexEntry[]> | null = null;
@@ -599,15 +636,23 @@ async function main() {
     return t as Tour;
   }
 
+  /** What the map shows for a stop: its date (which can differ from the event's) and how exact the borders are. */
+  const mapNote = () => {
+    const p = precisionText(pick, date);
+    return `Map: ${pick.tier === 'B' ? `${formatDate(date)}, ` : ''}${p[0].toLowerCase()}${p.slice(1)}`;
+  };
+
   /** Show a stop: date, camera, flat view, then (for the latest render only) highlight, blocs and treaty lines. */
-  async function applyStop(t: Tour, id: string, show: 'stop' | 'tour' = 'stop') {
+  async function applyStop(t: Tour, id: string, show: 'stop' | 'tour' = 'stop', keepClosed = false) {
     const found = findStop(t, id);
     if (!found) return;
     const s = found.stop;
     stopPlay();
     tourState = { tour: t, stop: id };
+    syncTourChrome(); // hides the date bar on phones, before the sheet is measured
     globe.select(undefined);
-    if (sheet.viewName !== 'tour' || sheet.state === 'peek') {
+    if (keepClosed) sheet.view('tour');
+    else if (sheet.viewName !== 'tour' || sheet.state === 'peek') {
       sheet.view('tour');
       sheet.set('half');
     }
@@ -623,29 +668,38 @@ async function main() {
     tourFlight = flight;
     await new Promise<void>((r) => requestAnimationFrame(() => r()));
     if (tourState?.tour !== t || tourState.stop !== id) return;
-    const padding = sheetPadding(sheet.state, $('panel').offsetHeight, phone.matches);
-    globe.map.flyTo({ center: c.center, zoom: c.zoom, bearing: c.bearing ?? 0, pitch: c.pitch ?? 0, padding, duration: 1200 });
+    const padding = paddingFor(sheet.state, $('panel').offsetHeight);
+    globe.map.flyTo({ center: c.center, zoom: zoomFor(c.zoom, phone.matches), bearing: c.bearing ?? 0, pitch: c.pitch ?? 0, padding, duration: reducedMotion.matches ? 0 : 1200 });
     globe.map.once('moveend', () => {
       if (tourFlight !== flight) return;
       tourFlight = null;
-      if (flight.pad && JSON.stringify(flight.pad) !== JSON.stringify(globe.map.getPadding())) {
+      if (flight.pad && !samePadding(flight.pad, globe.map.getPadding())) {
         globe.map.easeTo({ padding: flight.pad, duration: 300 });
       }
     });
     // Stops say what to outline; the automatic "what changed" outline and toast only add noise here.
     const latest = await render(false, false);
     if (!latest || tourState?.tour !== t || tourState.stop !== id) return;
-    tp.setPrecision(precisionText(pick, date));
+    tp.setPrecision(mapNote());
     const idsOf = (refs: string[]) => refs.map((r) => findPlace(r)?.id).filter((x): x is number | string => x !== undefined);
     globe.setHighlight(idsOf(s.highlight ?? []));
     const colours = new Map<number | string, string>();
     if (s.blocs && t.blocs) {
-      for (const [ref, b] of blocsAt(t.blocs, s.date)) {
-        const fid = findPlace(ref)?.id;
-        if (fid !== undefined) colours.set(fid, b.color);
+      const blocOf = blocLookup(t, s.date);
+      for (const f of globe.current?.features ?? []) {
+        const p = f.properties!;
+        if (pick.iso && (p.start > pick.iso || p.end < pick.iso)) continue;
+        const b = blocOf(pick.tier === 'B' ? String(p.gwcode) : placeKey({ tier: pick.tier, props: p }), p.owner && String(p.owner));
+        if (b) colours.set(f.id!, b.color);
       }
     }
     globe.setBlocs(colours);
+    const place = (name: string) => ({ name, at: t.places![name] });
+    void globe.setMarks({
+      pin: s.pin ? place(s.pin) : undefined,
+      towns: (s.towns ?? []).map(place),
+      fronts: (t.fronts ?? []).filter((x) => s.fronts?.includes(x.id)),
+    });
     await globe.setArrows((s.arrows ?? []).flatMap((a) => t.arrows?.filter((x) => x.id === a) ?? []));
     writeHash();
   }
@@ -654,9 +708,11 @@ async function main() {
   function exitTour() {
     if (!tourState) return;
     tourState = null;
+    tourFlight = null;
     globe.clearTour();
     syncTourChrome();
     if (sheet.viewName === 'tour' && sheet.state !== 'peek') sheet.set('peek');
+    else globe.map.easeTo({ padding: paddingFor(sheet.state, $('panel').offsetHeight), duration: 300 }); // the date bar is back
     writeHash();
   }
 
@@ -679,6 +735,7 @@ async function main() {
   $('tours-btn').addEventListener('click', async () => {
     stopPlay();
     exitTour();
+    setMenu(false);
     globe.select(undefined);
     sheet.view('tour');
     sheet.set('half');
@@ -696,6 +753,7 @@ async function main() {
     tour: () => (tourState ? { id: tourState.tour.id, stop: tourState.stop } : null),
   };
   await render();
+  globe.addPhysical(new URL(`${import.meta.env.BASE_URL}relief/`, location.href).href).catch((e) => console.warn('relief and rivers', e));
   // A tour link opens that tour at that stop; an unknown tour or stop starts normally.
   if (tourLink) {
     const t = await loadTour(tourLink.tour);

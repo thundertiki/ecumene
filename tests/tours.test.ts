@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateTour, stops, findStop, blocsAt, parseTourHash, tourHash, wikiUrl, type Tour, type Bloc } from '../src/tours';
+import { validateTour, stops, findStop, blocsAt, blocLookup, zoomFor, parseTourHash, tourHash, wikiUrl, type Tour, type Bloc } from '../src/tours';
 
 const cam = { center: [0, 45] as [number, number], zoom: 3 };
 const item = (id: string, extra: Record<string, unknown> = {}) => ({ id, kind: 'text', title: id, date: '1914-07-28', camera: cam, text: 'x', ...extra });
@@ -52,6 +52,31 @@ describe('tours', () => {
     expect(blocsAt(blocs, '1915-05-23').get('325')?.id).toBe('e');
     expect(blocsAt(blocs, '1918-03-02').has('365')).toBe(true);
     expect(blocsAt(blocs, '1918-03-03').has('365')).toBe(false);
+  });
+
+  it('shades colonies with the power that ruled them, unless the tour lists them itself', () => {
+    const t = tour([], {
+      neutral: ['700'],
+      blocs: [{ id: 'e', name: 'E', color: '#fff', members: [{ ref: '200', from: '1914-08-04' }, { ref: '41', from: '1918-07-12' }, { ref: '2', from: '1917-04-06' }] }],
+    });
+    const at = blocLookup(t, '1917-06-01');
+    expect(at('750', '200')?.id).toBe('e'); // British Raj
+    expect(at('700', '200')).toBeUndefined(); // Afghanistan: a protectorate that stayed neutral
+    expect(at('41', '2')).toBeUndefined(); // Haiti: occupied by the US, joined later
+    expect(blocLookup(t, '1918-08-01')('41', '2')?.id).toBe('e');
+    expect(blocLookup(t, '1914-08-01')('750', '200')).toBeUndefined();
+  });
+
+  it('reports unknown places and fronts', () => {
+    const p = validateTour(tour([section('s1', [item('a', { pin: 'Nowhere', fronts: ['x'] })])]));
+    expect(p).toHaveLength(2);
+  });
+
+  it('steps back on phones only, not past the whole globe', () => {
+    expect(zoomFor(6.8, false)).toBe(6.8);
+    expect(zoomFor(6.8, true)).toBeCloseTo(6);
+    expect(zoomFor(1.9, true)).toBeCloseTo(1.2);
+    expect(zoomFor(1, true)).toBe(1);
   });
 
   it('parses and writes tour links', () => {

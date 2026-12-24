@@ -1,10 +1,10 @@
 // Headless smoke check against a running dev server (npm run dev -- --port 5174).
 // Uses the installed Microsoft Edge, so no browser download. Usage: node tests/e2e-check.mjs [shotDir]
-import { chromium } from 'playwright-core';
+import { launch } from './browser.mjs';
 
 const URL = process.env.HG_URL || 'http://localhost:5174/';
 const shotDir = process.argv[2];
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -16,7 +16,7 @@ await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout:
 
 const checks = [
   ['500 BC', ['Achaemenid Empire']],
-  ['1914-01-01', ['Austro-Hungarian Empire', 'German Empire', 'Russian Empire', 'French West Africa']],
+  ['1914-01-01', ['Austria-Hungary', 'German Empire', 'Russian Empire', 'French West Africa']],
   ['1990-10-02', ['German Democratic Republic', 'West Germany', 'USSR']],
   ['1990-10-03', ['Germany']],
   ['2026-11-03', ['Germany', 'France']],
@@ -33,8 +33,12 @@ for (const [d, want] of checks) {
     // Whole-viewport queryRenderedFeatures is unreliable on the globe projection; query the source with the
     // same filter the layers use instead.
     // Labels source holds exactly one point per polity name shown that day.
-    const all = m.querySourceFeatures('labels').map((f) => f.properties._name);
-    const names = new Set(all);
+    // On a busy machine the new names arrive after the borders: read until they are there, 10 s at most.
+    let names;
+    for (const t1 = Date.now(); ; await new Promise((res) => setTimeout(res, 200))) {
+      names = new Set(m.querySourceFeatures('labels').map((f) => f.properties._name));
+      if (want.every((w) => names.has(w)) || Date.now() - t1 > 10000) break;
+    }
     return {
       label: document.getElementById('date-input').value,
       prec: document.getElementById('precision').textContent,

@@ -4,8 +4,14 @@ import { parseDate, ordinal } from './dates';
 
 export interface Camera { center: [number, number]; zoom: number; bearing?: number; pitch?: number }
 
-/** What a stop does to the map. `blocs: true` shades the tour's blocs at `date`; `arrows` are ids from the tour. */
-export interface MapState { date: string; camera: Camera; view?: 'flat'; highlight?: string[]; blocs?: boolean; arrows?: string[] }
+/**
+ * What a stop does to the map. `blocs: true` shades the tour's blocs at `date`; `arrows` and `fronts` are ids from the
+ * tour; `pin` (the place the stop is about) and `towns` (for orientation) are names from the tour's `places`.
+ */
+export interface MapState {
+  date: string; camera: Camera; view?: 'flat'; highlight?: string[]; blocs?: boolean; arrows?: string[];
+  fronts?: string[]; pin?: string; towns?: string[];
+}
 
 export type ItemKind = 'event' | 'battle' | 'player' | 'alliances' | 'text';
 
@@ -19,7 +25,14 @@ export interface Bloc { id: string; name: string; color: string; members: { ref:
 
 export interface Arrow { id: string; from: [number, number]; to: [number, number]; label: string; text: string; wiki?: string }
 
-export interface Tour { id: string; title: string; years: string; summary: string; blocs?: Bloc[]; arrows?: Arrow[]; sections: Section[] }
+/** A front line, drawn by hand through the places it passed: always approximate, and `label` says so. */
+export interface Front { id: string; label: string; line: [number, number][] }
+
+/** `neutral`: refs never shaded with the power that ruled them (a protectorate that stayed out of the war). */
+export interface Tour {
+  id: string; title: string; years: string; summary: string; blocs?: Bloc[]; neutral?: string[]; arrows?: Arrow[];
+  places?: Record<string, [number, number]>; fronts?: Front[]; sections: Section[];
+}
 
 export interface TourIndexEntry { id: string; title: string; years: string; summary: string; items: number }
 
@@ -39,6 +52,11 @@ export function validateTour(raw: unknown): string[] {
     if (!isLngLat(a.from) || !isLngLat(a.to)) out.push(`arrow ${a.id}: from/to must be [lng, lat]`);
     if (!a.label || !a.text) out.push(`arrow ${a.id}: missing label or text`);
   }
+  const frontIds = new Set((t.fronts ?? []).map((f) => f.id));
+  for (const f of t.fronts ?? []) {
+    if (!f.label || !Array.isArray(f.line) || f.line.length < 2 || !f.line.every(isLngLat)) out.push(`front ${f.id}: needs a label and a line of [lng, lat]`);
+  }
+  for (const [name, at] of Object.entries(t.places ?? {})) if (!isLngLat(at)) out.push(`place ${name}: must be [lng, lat]`);
   for (const b of t.blocs ?? []) {
     if (!b.id || !b.name || !b.color || !Array.isArray(b.members)) out.push(`bloc ${b.id}: missing id, name, color or members`);
     for (const m of b.members ?? []) {
@@ -54,6 +72,8 @@ export function validateTour(raw: unknown): string[] {
     if (!s.camera || !isLngLat(s.camera.center) || !Number.isFinite(s.camera.zoom)) out.push(`${what} ${id}: bad camera`);
     if (s.view !== undefined && s.view !== 'flat') out.push(`${what} ${id}: view must be "flat"`);
     for (const a of s.arrows ?? []) if (!arrowIds.has(a)) out.push(`${what} ${id}: unknown arrow "${a}"`);
+    for (const f of s.fronts ?? []) if (!frontIds.has(f)) out.push(`${what} ${id}: unknown front "${f}"`);
+    for (const p of [...(s.pin ? [s.pin] : []), ...(s.towns ?? [])]) if (!t.places?.[p]) out.push(`${what} ${id}: unknown place "${p}"`);
     if (s.blocs && !t.blocs?.length) out.push(`${what} ${id}: blocs: true but the tour has no blocs`);
   };
   for (const s of t.sections) {
@@ -81,6 +101,9 @@ export function findStop(t: Tour, id: string): { stop: Section | Item; index: nu
   return index < 0 ? undefined : { stop: all[index], index };
 }
 
+/** Cameras are written for a wide screen. A phone is about half as wide, so it steps back, but never past the whole globe. */
+export const zoomFor = (zoom: number, phone: boolean) => (phone ? Math.max(Math.min(zoom, 1.2), zoom - 0.8) : zoom);
+
 export const isSection = (s: Section | Item): s is Section => 'items' in s;
 
 /** Which bloc each polity ref belongs to on `date` (members active from `from`, until the day before `to`). */
@@ -93,6 +116,16 @@ export function blocsAt(blocs: Bloc[], date: string): Map<string, Bloc> {
     }
   }
   return out;
+}
+
+/**
+ * The bloc a border feature is shaded with on `date`: its own membership, else that of the power that ruled it
+ * (colonies, protectorates). A polity the tour lists itself, in a bloc or as neutral, follows only its own dates.
+ */
+export function blocLookup(t: Tour, date: string): (ref: string, owner?: string) => Bloc | undefined {
+  const active = blocsAt(t.blocs ?? [], date);
+  const listed = new Set([...(t.neutral ?? []), ...(t.blocs ?? []).flatMap((b) => b.members.map((m) => m.ref))]);
+  return (ref, owner) => active.get(ref) ?? (owner && !listed.has(ref) ? active.get(owner) : undefined);
 }
 
 /** `#tour=<tour>/<item>` (the item is optional). Anything else is not a tour link. */

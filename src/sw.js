@@ -25,7 +25,11 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          if (res.ok) caches.open(CACHE).then((c) => c.put(scoped('./'), res.clone()));
+          // Copy it now: once the page has read the answer it cannot be copied any more.
+          if (res.ok) {
+            const copy = res.clone();
+            e.waitUntil(caches.open(CACHE).then((c) => c.put(scoped('./'), copy)));
+          }
           return res;
         })
         .catch(() => caches.match(scoped('./')))

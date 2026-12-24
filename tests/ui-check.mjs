@@ -1,7 +1,7 @@
 // Headless check of the top bar, menu and overlay toggles against a running dev server (npm run dev -- --port 5174).
-import { chromium } from 'playwright-core';
+import { launch } from './browser.mjs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await launch();
 const errors = [];
 let fail = 0;
 const check = (ok, msg) => { if (!ok) fail++; console.log(ok ? 'PASS' : 'FAIL', msg); };
@@ -55,13 +55,15 @@ async function open(width, setup) {
 // ---- Bottom sheet (390 px) ----
 {
   const page = await open(390);
+  // Padding is measured above the date bar, which the map always leaves free.
   const info = () => page.evaluate(() => {
+    const bar = () => Math.ceil(innerHeight - document.querySelector('.timebar').getBoundingClientRect().top);
     const el = document.getElementById('panel');
     const m = window.hg.globe.map;
     const c = m.project(m.getCenter());
     return {
       state: el.hidden ? 'peek' : el.dataset.sheet, height: el.offsetHeight, top: el.getBoundingClientRect().top,
-      pad: m.getPadding().bottom, zoom: m.getZoom(), cy: c.y, lng: m.getCenter().lng, lat: m.getCenter().lat,
+      pad: m.getPadding().bottom - bar(), zoom: m.getZoom(), cy: c.y, lng: m.getCenter().lng, lat: m.getCenter().lat,
       view: document.getElementById('view-search').hidden ? 'card' : 'search',
     };
   });
@@ -69,7 +71,7 @@ async function open(width, setup) {
   // Map animations are slow under software rendering: wait for padding to match the sheet (or be zero).
   const caughtUp = (open) => page.waitForFunction((open) => {
     const el = document.getElementById('panel');
-    const pad = window.hg.globe.map.getPadding().bottom;
+    const pad = window.hg.globe.map.getPadding().bottom - Math.ceil(innerHeight - document.querySelector('.timebar').getBoundingClientRect().top);
     return open ? Math.abs(pad - el.offsetHeight) <= 6 : pad === 0;
   }, open, { timeout: 8000 }).catch(() => {});
   const peekEl = await page.evaluate(() => { const p = document.getElementById('peek'); return p && !p.hidden && /Tap a country/.test(p.textContent) && p.offsetHeight > 0; });
@@ -103,6 +105,7 @@ async function open(width, setup) {
   await page.evaluate(() => window.hg.goTo({ name: 'France', tier: 'B', key: '220', date: '1914-07-28', span: '' }));
   await settle();
   await page.evaluate(() => window.hg.setDate('1920-01-01'));
+  await caughtUp(false);
   await settle();
   k = await info();
   check(k.state === 'peek' && k.pad === 0, `date change clears the sheet and padding (${k.state}, ${k.pad})`);
@@ -183,10 +186,10 @@ async function open(width, setup) {
       grab: getComputedStyle(el.querySelector('.grab')).display,
       peek: getComputedStyle(document.getElementById('peek')).display,
       right: el.getBoundingClientRect().left > window.innerWidth / 2,
-      pad: window.hg.globe.map.getPadding().bottom,
+      pad: window.hg.globe.map.getPadding().right - (window.innerWidth - el.getBoundingClientRect().left),
     };
   });
-  check(d.grab === 'none' && d.peek === 'none' && d.right && d.pad === 0, `desktop: right panel, no handle, no peek, no padding (${JSON.stringify(d)})`);
+  check(d.grab === 'none' && d.peek === 'none' && d.right && Math.abs(d.pad) <= 2, `desktop: right panel, no handle, no peek, map centred left of the panel (${JSON.stringify(d)})`);
   await page.close();
 }
 

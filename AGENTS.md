@@ -13,6 +13,7 @@ Project state and Ben's next actions: Beacon project "History Globe".
   - `timeline.ts`: non-linear slider (deep time 1,000/100-year steps from 300,000 BC, years from 3000 BC, months
     from 1500, days from 1886).
   - `history.ts`: the card's timeline chips. Overlays (events, early humans) live in `globe.ts`.
+  - `palette.ts`: twelve inks; neighbours never share one, great powers keep theirs across datasets.
   - `borders.ts`: picks the tier for a date. `globe.ts`: map and layers. `panel.ts`: tap card. `about.ts`: credits.
   - Tours: hand-written `public/data/tours/<id>.json` + `index.json`; `tours.ts` (types, checks, `#tour=` links),
     `tour-panel.ts` (sheet view), `applyStop`/`exitTour` in `main.ts`. Text rules and checks: `docs/tours.md`.
@@ -28,8 +29,9 @@ Project state and Ben's next actions: Beacon project "History Globe".
   The Windows installer is built on the Windows PC; the Android APK builds on `hub` or the PC
   (same debug signing key on both).
 - `npm test` (Vitest unit tests), `npm run dev`, `npm run build`.
-- `node tests/e2e-check.mjs [shotDir]` runs headless Edge against the dev server on port 5174 (the other
-  `tests/*-check.mjs` likewise).
+- `node tests/e2e-check.mjs [shotDir]` runs a headless browser (Edge on Windows, Chromium on Linux:
+  `tests/browser.mjs`) against the dev server on port 5174; the other `tests/*-check.mjs` likewise, one to three
+  minutes each on `hub`, at most two at once.
 - Installers (output in `release/`, git-ignored): `npm run dist:win` (Electron, NSIS x64, unsigned) and
   `npm run dist:android` (Capacitor, debug-signed APK; JDK 21 + Android SDK paths in git-ignored
   `pipeline/android-build.local.json`).

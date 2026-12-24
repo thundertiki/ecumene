@@ -12,11 +12,11 @@ present-day borders. Ancient borders are approximate.</p>
   <li><a href="https://icr.ethz.ch/data/cshapes/" target="_blank" rel="noopener">CShapes 2.0</a>,
     Schvitz et al. (2022), ETH Zürich (CC BY-NC-SA 4.0): borders 1886–2019. Simplified for this app.</li>
   <li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> (public domain):
-    present-day borders and land.</li>
+    present-day borders and land, rivers, lakes and hill shading (today's, on every date).</li>
   <li><a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> summaries (CC BY-SA 4.0) and
     <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0).</li>
   <li>Map rendering: <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a>; labels in
-    Open Sans (Apache-2.0).</li>
+    Open Sans (Apache-2.0); text in DM Sans and Newsreader (SIL OFL 1.1).</li>
 </ul>
 <h3>Deep time and layers</h3>
 <ul>
@@ -37,8 +37,8 @@ present-day borders. Ancient borders are approximate.</p>
 </ul>
 <h3>Tours</h3>
 <ul>
-  <li>Guided tours (menu → Tours) are written for this app; their facts are checked against the linked Wikipedia
-    articles. Each stop shows how precise its borders are, as everywhere else.</li>
+  <li>Guided tours are written for this app; their facts are checked against the linked Wikipedia articles. Each stop
+    shows how precise its borders are, as everywhere else. Front lines are drawn by hand and are approximate.</li>
 </ul>
 <p>Free and open source (GPL-3.0). Non-commercial.
   <a href="https://ko-fi.com/J2Y62A9SV0" target="_blank" rel="noopener">Support on Ko-fi</a> (a voluntary tip; nothing is locked behind it).</p>

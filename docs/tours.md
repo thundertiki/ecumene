@@ -6,7 +6,7 @@ What a tour is, the rules for its text and what is still to build. Read before w
 - One hand-written `public/data/tours/<id>.json` per tour, listed in `public/data/tours/index.json`; the schema is
   the types and `validateTour` in `src/tours.ts`.
 - Step-through, no autoplay. Each section intro and item sets date and camera, and optionally highlight, bloc
-  shading, treaty lines (`arrows`) and flat view. Bloc membership follows the stop's date; neutrals are unshaded.
+  shading, treaty lines (`arrows`), front lines, marked places and flat view. Bloc membership follows the stop's date; neutrals are unshaded.
 - Polity refs: CShapes `gwcode` from 1886 to 2019, snapshot `NAME` before (the same convention as share links).
 - The tour closes on ✕, a date changed by hand, or a search, and must leave the map as it was (projection, shading,
   filters, padding). `#tour=<tour>/<stop>` links straight to a stop.
@@ -35,35 +35,38 @@ Write all tour text to the standard of the agreed samples at the end of this doc
 `npm run check:tours` (data: refs exist on the map at each stop's date) and `node tests/tours-ui-check.mjs` (uses
 `tests/fixtures/sample-tour.json`).
 
-## World War I tour (not built)
-- Title "World War I", 1886-1923. Sections: Causes (alliances, imperial rivalry, naval race, Balkans; map dates
-  from 1886, earlier causes in text only), 1914, Stalemate 1915-16, 1917, 1918, The peace and new borders 1919-23.
-- 40 to 60 items is a target, not a floor: quality and accuracy win; no fewer than about 30, never padded.
-- About 15 to 20 curated major battles, referencing `events.json` article titles. Flat view for Western Front items.
-- Blocs: Entente / Allies and Central Powers, with join and leave dates (e.g. Italy and Bulgaria 1915, Romania
-  1916, the US 1917, Russia leaves 1918; verify each). At least one `alliances` item per period where membership
-  changed.
-- Treaty lines: Dual Alliance 1879, Triple Alliance 1882, Franco-Russian 1894, Entente Cordiale 1904,
-  Anglo-Russian 1907, others where useful.
-- Use the sample texts below verbatim for their items.
+## World War I tour (released in 0.7.0, 57 stops, 1879-1923)
+- Six sections: causes, 1914, 1915-16, 1917, 1918, the peace. Each stop where a state joins or leaves is `alliances`.
+- `blocs`: every state that declared war, by date (Wikipedia, "Declarations of war during World War I"); `to` is the
+  day after an armistice was signed. Colonies follow the power that ruled them (`blocLookup`); `neutral` lists the
+  protectorates that stayed out (Afghanistan, Bhutan).
+- `places`: coordinates from each town's Wikipedia article, names as used then. A stop's `pin` is what it is about,
+  `towns` are for orientation.
+- `fronts`: joined by hand through the places the articles name (Western Front and Eastern Front, Race to the Sea,
+  Hindenburg Line), so each label says "approximate". No line is drawn for 1918, since no article used gives one.
+- The map differs from the text at some stops, and the text says so (Brest-Litovsk).
 
 Later: European empires 1886-1975 and WWII. Not planned: a tour editor, translations, autoplay.
 
 ## Agreed sample text
-**The outbreak of WWI** — By 1914 the great powers had divided most of Africa and Asia between them. Germany's
-industry had overtaken Britain's, but its empire was small, and its attempts to expand, in Morocco in 1905 and
-1911 and in a naval race with Britain, pushed Britain closer to France and Russia. Austria-Hungary, ruling a dozen
-nationalities, saw Serbia's support for South Slav nationalism as a threat to its existence. When a Bosnian Serb
-student killed Archduke Franz Ferdinand on 28 June, Vienna saw a chance to crush Serbia, and Kaiser Wilhelm
-promised Germany's backing on 5 July. Russia mobilised to support Serbia. Germany's war plan assumed a two-front
-war and called for defeating France quickly, through Belgium, before Russia's larger but slower army was ready.
-So once Russia mobilised, Germany declared war on Russia and France within days, and Britain entered when Belgium
-was invaded.
+On 2026-12-21 Ben had the outbreak and Franco-Russian samples reworded to match Wikipedia (dates and 'eleven nationalities'); Verdun is as first agreed.
+
+**The outbreak of WWI** — By 1914 the great powers had divided most of Africa and much of Asia between them. By some
+measures, such as steel output, Germany's industry had overtaken Britain's, but its empire was small, and its attempts
+to expand, in Morocco in 1905 and 1911 and in a naval race with Britain, are seen by some historians as having pushed
+Britain closer to France and Russia. Austria-Hungary, ruling eleven officially recognised nationalities, saw Serbia's
+support for South Slav nationalism as a threat to its existence. When a Bosnian Serb student killed Archduke Franz
+Ferdinand on 28 June, Vienna saw a chance to crush Serbia, and Kaiser Wilhelm promised Germany's backing on 5 July.
+Russia began preparing for war on 25 July and ordered general mobilisation on 30 July to support Serbia. Germany's war
+plan assumed a two-front war and called for defeating France quickly, through Belgium, before Russia's larger but
+slower army was ready. So once Russia mobilised, Germany declared war on Russia and France within days, and Britain
+declared war on 4 August after Germany invaded Belgium and ignored its ultimatum.
 
 **Franco-Russian Alliance (1894)** — After losing to Germany in 1871, France was isolated. In 1890 Germany let its
-secret treaty with Russia lapse, leaving Russia without a partner too. Despite having opposite political systems,
-a republic and an autocracy, the two agreed in 1894 that each would fight if Germany attacked the other. French
-loans to Russia helped tie the alliance together. It meant Germany now faced the prospect of a war on two fronts.
+secret treaty with Russia lapse, leaving Russia without a partner too. Despite having opposite political systems, a
+republic and an autocracy, the two formalised an alliance in agreements from 1891 to 1894, in which each promised
+military aid if Germany attacked the other. French loans to Russia helped tie the alliance together. It meant Germany
+now faced the prospect of a war on two fronts.
 
 **Verdun (21 Feb - 18 Dec 1916)** — Germany attacked the fortress city of Verdun, which France would defend at
 almost any cost. Falkenhayn later claimed his aim was to wear down the French army rather than capture the city.

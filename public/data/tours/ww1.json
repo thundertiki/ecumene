@@ -1,0 +1,2149 @@
+{
+ "id": "ww1",
+ "title": "World War I",
+ "years": "1879–1923",
+ "summary": "The alliances and rivalries behind the war, the main fronts and battles, and the borders the peace treaties drew.",
+ "blocs": [
+  {
+   "id": "entente",
+   "name": "Entente / Allies",
+   "color": "#4a7fb5",
+   "members": [
+    {
+     "ref": "340",
+     "from": "1914-07-28"
+    },
+    {
+     "ref": "365",
+     "from": "1914-08-01",
+     "to": "1918-03-03"
+    },
+    {
+     "ref": "220",
+     "from": "1914-08-03"
+    },
+    {
+     "ref": "211",
+     "from": "1914-08-04"
+    },
+    {
+     "ref": "200",
+     "from": "1914-08-04"
+    },
+    {
+     "ref": "20",
+     "from": "1914-08-04"
+    },
+    {
+     "ref": "900",
+     "from": "1914-08-04"
+    },
+    {
+     "ref": "920",
+     "from": "1914-08-04"
+    },
+    {
+     "ref": "560",
+     "from": "1914-08-04"
+    },
+    {
+     "ref": "341",
+     "from": "1914-08-05"
+    },
+    {
+     "ref": "740",
+     "from": "1914-08-23"
+    },
+    {
+     "ref": "325",
+     "from": "1915-05-23"
+    },
+    {
+     "ref": "235",
+     "from": "1916-03-09"
+    },
+    {
+     "ref": "360",
+     "from": "1916-08-27",
+     "to": "1917-12-09"
+    },
+    {
+     "ref": "360",
+     "from": "1918-11-10"
+    },
+    {
+     "ref": "2",
+     "from": "1917-04-06"
+    },
+    {
+     "ref": "40",
+     "from": "1917-04-07"
+    },
+    {
+     "ref": "95",
+     "from": "1917-04-07"
+    },
+    {
+     "ref": "350",
+     "from": "1917-06-27"
+    },
+    {
+     "ref": "800",
+     "from": "1917-07-22"
+    },
+    {
+     "ref": "450",
+     "from": "1917-08-04"
+    },
+    {
+     "ref": "710",
+     "from": "1917-08-14"
+    },
+    {
+     "ref": "140",
+     "from": "1917-10-26"
+    },
+    {
+     "ref": "90",
+     "from": "1918-04-23"
+    },
+    {
+     "ref": "93",
+     "from": "1918-05-06"
+    },
+    {
+     "ref": "94",
+     "from": "1918-05-23"
+    },
+    {
+     "ref": "41",
+     "from": "1918-07-12"
+    },
+    {
+     "ref": "91",
+     "from": "1918-07-19"
+    }
+   ]
+  },
+  {
+   "id": "central",
+   "name": "Central Powers",
+   "color": "#b5524a",
+   "members": [
+    {
+     "ref": "300",
+     "from": "1914-07-28",
+     "to": "1918-11-04"
+    },
+    {
+     "ref": "255",
+     "from": "1914-08-01",
+     "to": "1918-11-12"
+    },
+    {
+     "ref": "640",
+     "from": "1914-10-29",
+     "to": "1918-10-31"
+    },
+    {
+     "ref": "355",
+     "from": "1915-10-14",
+     "to": "1918-09-30"
+    }
+   ]
+  }
+ ],
+ "neutral": [
+  "700",
+  "760"
+ ],
+ "arrows": [
+  {
+   "id": "dual",
+   "from": [
+    13.4,
+    52.5
+   ],
+   "to": [
+    16.4,
+    48.2
+   ],
+   "label": "Dual Alliance, 1879",
+   "text": "Germany and Austria-Hungary promise each other help if Russia attacks either.",
+   "wiki": "Dual Alliance (1879)"
+  },
+  {
+   "id": "triple",
+   "from": [
+    12.5,
+    41.9
+   ],
+   "to": [
+    13.4,
+    52.5
+   ],
+   "label": "Triple Alliance, 1882",
+   "text": "Italy joins Germany and Austria-Hungary in a defensive treaty of mutual support.",
+   "wiki": "Triple Alliance (1882)"
+  },
+  {
+   "id": "franco-russian",
+   "from": [
+    2.35,
+    48.86
+   ],
+   "to": [
+    30.3,
+    59.9
+   ],
+   "label": "Franco-Russian Alliance, 1894",
+   "text": "France and Russia promise each other military aid if Germany attacks.",
+   "wiki": "Franco-Russian Alliance"
+  },
+  {
+   "id": "cordiale",
+   "from": [
+    -0.13,
+    51.5
+   ],
+   "to": [
+    2.35,
+    48.86
+   ],
+   "label": "Entente Cordiale, 1904",
+   "text": "Britain and France settle colonial disputes, chiefly over Egypt and Morocco.",
+   "wiki": "Entente Cordiale"
+  },
+  {
+   "id": "anglo-russian",
+   "from": [
+    -0.13,
+    51.5
+   ],
+   "to": [
+    30.3,
+    59.9
+   ],
+   "label": "Anglo-Russian Convention, 1907",
+   "text": "Britain and Russia settle rivalries in Persia, Afghanistan and Tibet.",
+   "wiki": "Anglo-Russian Convention"
+  }
+ ],
+ "places": {
+  "Paris": [
+   2.352,
+   48.857
+  ],
+  "London": [
+   -0.128,
+   51.507
+  ],
+  "Berlin": [
+   13.405,
+   52.52
+  ],
+  "Vienna": [
+   16.372,
+   48.208
+  ],
+  "Rome": [
+   12.483,
+   41.893
+  ],
+  "Brussels": [
+   4.353,
+   50.847
+  ],
+  "Belgrade": [
+   20.457,
+   44.818
+  ],
+  "Budapest": [
+   19.051,
+   47.492
+  ],
+  "Prague": [
+   14.421,
+   50.087
+  ],
+  "Warsaw": [
+   21.011,
+   52.23
+  ],
+  "Moscow": [
+   37.618,
+   55.756
+  ],
+  "Bucharest": [
+   26.104,
+   44.432
+  ],
+  "Constantinople": [
+   28.955,
+   41.014
+  ],
+  "Petrograd": [
+   30.309,
+   59.938
+  ],
+  "Salonika": [
+   22.936,
+   40.64
+  ],
+  "Verdun": [
+   5.388,
+   49.162
+  ],
+  "Reims": [
+   4.035,
+   49.263
+  ],
+  "Soissons": [
+   3.324,
+   49.382
+  ],
+  "Amiens": [
+   2.299,
+   49.892
+  ],
+  "Arras": [
+   2.78,
+   50.292
+  ],
+  "Albert": [
+   2.653,
+   50.003
+  ],
+  "Compiègne": [
+   2.823,
+   49.415
+  ],
+  "Ypres": [
+   2.885,
+   50.851
+  ],
+  "Nieuwpoort": [
+   2.75,
+   51.117
+  ],
+  "Liège": [
+   5.571,
+   50.64
+  ],
+  "Mons": [
+   3.953,
+   50.455
+  ],
+  "Cambrai": [
+   3.236,
+   50.177
+  ],
+  "St Quentin": [
+   3.286,
+   49.849
+  ],
+  "Tangier": [
+   -5.804,
+   35.777
+  ],
+  "Agadir": [
+   -9.583,
+   30.421
+  ],
+  "Sarajevo": [
+   18.413,
+   43.856
+  ],
+  "Cer Mountain": [
+   19.494,
+   44.603
+  ],
+  "Tannenberg": [
+   20.133,
+   53.5
+  ],
+  "Gorlice": [
+   21.16,
+   49.655
+  ],
+  "Riga": [
+   24.106,
+   56.949
+  ],
+  "Pinsk": [
+   26.103,
+   52.115
+  ],
+  "Lutsk": [
+   25.336,
+   50.75
+  ],
+  "Czernowitz": [
+   25.933,
+   48.3
+  ],
+  "Caporetto": [
+   13.578,
+   46.246
+  ],
+  "Gallipoli": [
+   26.45,
+   40.35
+  ],
+  "Jerusalem": [
+   35.226,
+   31.779
+  ],
+  "Damascus": [
+   36.309,
+   33.513
+  ],
+  "Baghdad": [
+   44.366,
+   33.315
+  ],
+  "Mecca": [
+   39.823,
+   21.422
+  ],
+  "Tsingtao": [
+   120.383,
+   36.067
+  ],
+  "Dar es Salaam": [
+   39.28,
+   -6.816
+  ],
+  "Lomé": [
+   1.215,
+   6.131
+  ],
+  "Windhoek": [
+   17.084,
+   -22.57
+  ],
+  "Brest-Litovsk": [
+   23.657,
+   52.135
+  ],
+  "Versailles": [
+   2.135,
+   48.805
+  ],
+  "Geneva": [
+   6.147,
+   46.202
+  ],
+  "San Remo": [
+   7.775,
+   43.818
+  ],
+  "Smyrna": [
+   27.139,
+   38.419
+  ],
+  "Ankara": [
+   32.855,
+   39.929
+  ],
+  "Essen": [
+   7.013,
+   51.451
+  ],
+  "Lausanne": [
+   6.633,
+   46.52
+  ],
+  "Dubno": [
+   25.735,
+   50.393
+  ],
+  "Passchendaele": [
+   3.02,
+   50.9
+  ],
+  "Jutland": [
+   6.0,
+   56.7
+  ],
+  "Leuven": [
+   4.7,
+   50.88
+  ],
+  "Trieste": [
+   13.77,
+   45.65
+  ],
+  "Danzig": [
+   18.65,
+   54.35
+  ],
+  "Vilna": [
+   25.28,
+   54.69
+  ],
+  "Kiev": [
+   30.52,
+   50.45
+  ],
+  "Corfu": [
+   19.92,
+   39.62
+  ],
+  "River Marne": [
+   3.4,
+   49.04
+  ]
+ },
+ "fronts": [
+  {
+   "id": "west-1914",
+   "label": "Front line, end of 1914 (approximate)",
+   "line": [
+    [
+     2.75,
+     51.117
+    ],
+    [
+     2.865,
+     51.033
+    ],
+    [
+     2.95,
+     50.86
+    ],
+    [
+     2.93,
+     50.69
+    ],
+    [
+     2.78,
+     50.54
+    ],
+    [
+     2.81,
+     50.43
+    ],
+    [
+     2.83,
+     50.29
+    ],
+    [
+     2.7,
+     50.03
+    ],
+    [
+     2.76,
+     49.7
+    ],
+    [
+     2.93,
+     49.56
+    ],
+    [
+     3.33,
+     49.42
+    ],
+    [
+     3.788,
+     49.441
+    ],
+    [
+     4.035,
+     49.263
+    ],
+    [
+     4.532,
+     49.18
+    ],
+    [
+     5.035,
+     49.25
+    ],
+    [
+     5.39,
+     49.29
+    ],
+    [
+     5.595,
+     49.066
+    ],
+    [
+     5.544,
+     48.889
+    ],
+    [
+     6.055,
+     48.905
+    ],
+    [
+     6.65,
+     48.62
+    ],
+    [
+     6.894,
+     48.498
+    ],
+    [
+     7.03,
+     48.28
+    ],
+    [
+     7.13,
+     48.04
+    ],
+    [
+     7.161,
+     47.861
+    ],
+    [
+     7.17,
+     47.62
+    ],
+    [
+     7.167,
+     47.502
+    ]
+   ]
+  },
+  {
+   "id": "west-1917",
+   "label": "Front line and Hindenburg Line, spring 1917 (approximate)",
+   "line": [
+    [
+     2.75,
+     51.117
+    ],
+    [
+     2.865,
+     51.033
+    ],
+    [
+     2.95,
+     50.86
+    ],
+    [
+     2.93,
+     50.69
+    ],
+    [
+     2.78,
+     50.54
+    ],
+    [
+     2.81,
+     50.43
+    ],
+    [
+     2.87,
+     50.27
+    ],
+    [
+     2.929,
+     50.193
+    ],
+    [
+     3.087,
+     50.112
+    ],
+    [
+     3.22,
+     50.0
+    ],
+    [
+     3.26,
+     49.85
+    ],
+    [
+     3.366,
+     49.663
+    ],
+    [
+     3.43,
+     49.46
+    ],
+    [
+     3.66,
+     49.44
+    ],
+    [
+     3.788,
+     49.441
+    ],
+    [
+     4.035,
+     49.263
+    ],
+    [
+     4.532,
+     49.18
+    ],
+    [
+     5.035,
+     49.25
+    ],
+    [
+     5.39,
+     49.29
+    ],
+    [
+     5.595,
+     49.066
+    ],
+    [
+     5.544,
+     48.889
+    ],
+    [
+     6.055,
+     48.905
+    ],
+    [
+     6.65,
+     48.62
+    ],
+    [
+     6.894,
+     48.498
+    ],
+    [
+     7.03,
+     48.28
+    ],
+    [
+     7.13,
+     48.04
+    ],
+    [
+     7.161,
+     47.861
+    ],
+    [
+     7.17,
+     47.62
+    ],
+    [
+     7.167,
+     47.502
+    ]
+   ]
+  },
+  {
+   "id": "east-1915",
+   "label": "Front line, end of 1915 (approximate)",
+   "line": [
+    [
+     24.106,
+     56.949
+    ],
+    [
+     25.878,
+     56.499
+    ],
+    [
+     26.536,
+     55.875
+    ],
+    [
+     26.017,
+     53.133
+    ],
+    [
+     26.103,
+     52.115
+    ],
+    [
+     25.735,
+     50.393
+    ],
+    [
+     25.6,
+     49.567
+    ],
+    [
+     25.933,
+     48.3
+    ]
+   ]
+  }
+ ],
+ "sections": [
+  {
+   "id": "ww1-causes",
+   "title": "Causes: alliances and rivalries",
+   "intro": "After Germany unified in 1871, Europe's great powers formed two sets of agreements. Some were defensive alliances and others settled disputes over colonies, and parts of several were secret. They were shaped by rivalry over colonies, trade, naval power and the future of the Balkans.\n\nThe map's day-by-day borders begin in 1886, so earlier events are shown on the borders of 1890.",
+   "date": "1890-01-01",
+   "camera": {
+    "center": [
+     15,
+     50
+    ],
+    "zoom": 3.4
+   },
+   "items": [
+    {
+     "id": "dual-alliance",
+     "kind": "alliances",
+     "title": "Dual Alliance (1879)",
+     "when": "Oct 1879",
+     "text": "Germany's chancellor, Bismarck, wanted to keep France isolated after 1871 and to stay on good terms with both Russia and Austria-Hungary. In October 1879, after tension with Russia, he signed a defensive treaty with Austria-Hungary. Each promised to help if Russia attacked the other, and to stay neutral if another power did.\n\nIt became the core of what were later called the Central Powers, and lasted until 1918.",
+     "date": "1890-01-01",
+     "camera": {
+      "center": [
+       15,
+       50
+      ],
+      "zoom": 3.4
+     },
+     "arrows": [
+      "dual"
+     ],
+     "highlight": [
+      "255",
+      "300"
+     ],
+     "wiki": "Dual Alliance (1879)",
+     "towns": [
+      "Berlin",
+      "Vienna"
+     ]
+    },
+    {
+     "id": "triple-alliance",
+     "kind": "alliances",
+     "title": "Triple Alliance (1882)",
+     "when": "May 1882",
+     "text": "Italy had hoped to colonise Tunisia, and was angered when France took it in 1881. Looking for support against France, it joined Germany and Austria-Hungary in a defensive treaty in May 1882, which was renewed several times.\n\nItaly's commitment weakened over the years. In 1902 it reached an understanding with France that each would stay neutral if the other was attacked. In 1914 it held that Austria-Hungary had started the war, so the treaty did not apply, and stayed out.",
+     "date": "1890-01-01",
+     "camera": {
+      "center": [
+       15,
+       50
+      ],
+      "zoom": 3.4
+     },
+     "arrows": [
+      "dual",
+      "triple"
+     ],
+     "highlight": [
+      "325"
+     ],
+     "wiki": "Triple Alliance (1882)",
+     "towns": [
+      "Berlin",
+      "Vienna",
+      "Rome"
+     ]
+    },
+    {
+     "id": "franco-russian",
+     "kind": "alliances",
+     "title": "Franco-Russian Alliance (1894)",
+     "when": "1894",
+     "text": "After losing to Germany in 1871, France was isolated. In 1890 Germany let its secret treaty with Russia lapse, leaving Russia without a partner too. Despite having opposite political systems, a republic and an autocracy, the two formalised an alliance in agreements from 1891 to 1894, in which each promised military aid if Germany attacked the other. French loans to Russia helped tie the alliance together. It meant Germany now faced the prospect of a war on two fronts.",
+     "date": "1894-06-01",
+     "camera": {
+      "center": [
+       15,
+       50
+      ],
+      "zoom": 3.4
+     },
+     "arrows": [
+      "franco-russian"
+     ],
+     "highlight": [
+      "220",
+      "365"
+     ],
+     "wiki": "Franco-Russian Alliance",
+     "towns": [
+      "Paris"
+     ]
+    },
+    {
+     "id": "naval-race",
+     "kind": "event",
+     "title": "The naval race",
+     "when": "1898–1912",
+     "text": "Germany passed Naval Laws in 1898 and 1900 to build a large battle fleet. Britain depended on its navy to protect its trade, its food imports and its overseas empire, and its naval leaders increasingly saw a growing German fleet in the North Sea as a threat. In 1906 it launched HMS Dreadnought, a battleship that the yearbook Jane's Fighting Ships rated as equal to two or three older ones, and Germany began building ships of the same type.\n\nIn talks in 1912 Germany offered to accept British naval superiority in exchange for a promise of British neutrality in a war Germany had not started. They failed. Historians disagree about how far the naval race pushed Britain towards France and Russia.",
+     "date": "1906-12-01",
+     "camera": {
+      "center": [
+       5,
+       54
+      ],
+      "zoom": 4.2
+     },
+     "highlight": [
+      "200",
+      "255"
+     ],
+     "wiki": "Anglo-German naval arms race",
+     "towns": [
+      "London",
+      "Berlin"
+     ]
+    },
+    {
+     "id": "entente",
+     "kind": "alliances",
+     "title": "Entente Cordiale (1904)",
+     "when": "8 Apr 1904",
+     "text": "Britain had long avoided permanent alliances, and its main colonial disputes were with France and Russia. In 1904 it and France settled their disputes: Britain accepted French influence in Morocco, and France accepted British predominance in Egypt.\n\nThe agreement was not a military alliance, but it began a closer relationship that Germany's actions in Morocco then strengthened.",
+     "date": "1904-04-08",
+     "camera": {
+      "center": [
+       15,
+       50
+      ],
+      "zoom": 3.4
+     },
+     "arrows": [
+      "cordiale"
+     ],
+     "highlight": [
+      "200",
+      "220"
+     ],
+     "wiki": "Entente Cordiale",
+     "towns": [
+      "London",
+      "Paris"
+     ]
+    },
+    {
+     "id": "anglo-russian",
+     "kind": "alliances",
+     "title": "Anglo-Russian Convention (1907)",
+     "when": "31 Aug 1907",
+     "text": "Britain and Russia had competed for influence in Persia, Afghanistan and Tibet for decades. In 1907 they divided Persia into zones of influence, with a neutral zone between, Russia accepted Afghanistan as within Britain's sphere, and both agreed to deal with Tibet only through China.\n\nTogether with the Franco-Russian alliance and the Entente Cordiale, this linked Britain, France and Russia in what became known as the Triple Entente. It was a set of understandings rather than a single treaty of alliance.",
+     "date": "1907-08-31",
+     "camera": {
+      "center": [
+       15,
+       50
+      ],
+      "zoom": 3.4
+     },
+     "arrows": [
+      "cordiale",
+      "anglo-russian",
+      "franco-russian"
+     ],
+     "highlight": [
+      "200",
+      "220",
+      "365"
+     ],
+     "wiki": "Anglo-Russian Convention",
+     "towns": [
+      "London",
+      "Paris"
+     ]
+    },
+    {
+     "id": "morocco",
+     "kind": "event",
+     "title": "The Moroccan crises",
+     "when": "1905 and 1911",
+     "text": "Germany challenged France's growing influence in Morocco twice. In 1905 Kaiser Wilhelm visited Tangier and declared his support for the sultan's sovereignty. In 1911, after France sent troops into the interior, Germany sent the gunboat Panther to Agadir and demanded compensation for accepting French control. Both times Britain backed France. France kept its position, and in 1911 gave Germany part of the French Congo in return.\n\nInstead of dividing Britain and France, the crises brought them closer, and relations between Germany and Britain grew worse.",
+     "date": "1911-07-01",
+     "camera": {
+      "center": [
+       -4,
+       36
+      ],
+      "zoom": 3.8
+     },
+     "highlight": [
+      "600"
+     ],
+     "wiki": "Agadir Crisis",
+     "pin": "Agadir",
+     "towns": [
+      "Tangier"
+     ]
+    },
+    {
+     "id": "balkans",
+     "kind": "event",
+     "title": "The Balkans, 1908–1913",
+     "when": "1908–13",
+     "text": "Ottoman power in the Balkans was shrinking, and Austria-Hungary and Russia each hoped to gain influence there. In 1908 Austria-Hungary formally annexed Bosnia and Herzegovina, which it had occupied since 1878. Serbia, which wanted the region itself, was angered. Russia objected too, but Germany backed Austria-Hungary, and Russia, weakened by its defeat by Japan in 1905, had to give way. In 1912 and 1913 two Balkan wars enlarged Serbia considerably.\n\nAustria-Hungary, with many Slavic subjects of its own, saw a larger Serbia as a threat. Russia had given way in 1908. In 1914 it did not.",
+     "date": "1913-08-10",
+     "camera": {
+      "center": [
+       21,
+       43
+      ],
+      "zoom": 5
+     },
+     "highlight": [
+      "340",
+      "300"
+     ],
+     "wiki": "Balkan Wars",
+     "towns": [
+      "Belgrade",
+      "Sarajevo",
+      "Salonika"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ww1-1914",
+   "title": "1914: the war begins",
+   "intro": "From the assassination in Sarajevo to the end of the year, the war spread from a conflict between Austria-Hungary and Serbia to all of Europe's great powers except Italy, to the Ottoman Empire, and to the colonies of the powers that fought it.\n\nShading shows who was at war on each date. Colonies are shaded with the power that ruled them, and neutral states are grey.",
+   "date": "1914-06-28",
+   "camera": {
+    "center": [
+     15,
+     50
+    ],
+    "zoom": 3.4
+   },
+   "items": [
+    {
+     "id": "sarajevo",
+     "kind": "event",
+     "title": "Assassination at Sarajevo",
+     "when": "28 Jun 1914",
+     "text": "On 28 June 1914 Gavrilo Princip, a young Bosnian Serb in a group that wanted Bosnia freed from Austria-Hungary, shot Archduke Franz Ferdinand, heir to the throne, and his wife Sophie in Sarajevo.\n\nAustria-Hungary held Serbia responsible. Serbian military officers helped supply the plotters, and historians debate how far the Serbian government knew.",
+     "date": "1914-06-28",
+     "camera": {
+      "center": [
+       18.4,
+       45.4
+      ],
+      "zoom": 5.2
+     },
+     "highlight": [
+      "300"
+     ],
+     "wiki": "Assassination of Archduke Franz Ferdinand",
+     "pin": "Sarajevo",
+     "towns": [
+      "Belgrade",
+      "Vienna",
+      "Budapest"
+     ]
+    },
+    {
+     "id": "outbreak",
+     "kind": "event",
+     "title": "The outbreak of WWI",
+     "when": "28 Jul – 4 Aug 1914",
+     "text": "By 1914 the great powers had divided most of Africa and much of Asia between them. By some measures, such as steel output, Germany's industry had overtaken Britain's, but its empire was small, and its attempts to expand, in Morocco in 1905 and 1911 and in a naval race with Britain, are seen by some historians as having pushed Britain closer to France and Russia. Austria-Hungary, ruling eleven officially recognised nationalities, saw Serbia's support for South Slav nationalism as a threat to its existence.\n\nWhen a Bosnian Serb student killed Archduke Franz Ferdinand on 28 June, Vienna saw a chance to crush Serbia, and Kaiser Wilhelm promised Germany's backing on 5 July. Russia began preparing for war on 25 July and ordered general mobilisation on 30 July to support Serbia.\n\nGermany's war plan assumed a two-front war and called for defeating France quickly, through Belgium, before Russia's larger but slower army was ready. So once Russia mobilised, Germany declared war on Russia and France within days, and Britain declared war on 4 August after Germany invaded Belgium and ignored its ultimatum.",
+     "date": "1914-08-04",
+     "camera": {
+      "center": [
+       15,
+       50
+      ],
+      "zoom": 3.4
+     },
+     "blocs": true,
+     "wiki": "Causes of World War I"
+    },
+    {
+     "id": "liege",
+     "kind": "battle",
+     "title": "Liège and the invasion of Belgium",
+     "when": "5–16 Aug 1914",
+     "text": "Germany's plan required its armies to cross Belgium, whose neutrality Britain and other powers had guaranteed by treaty in 1839. The first obstacle was Liège, defended by a ring of forts. German forces took the city on 7 August, but the forts held out until heavy siege guns destroyed them one by one. The last surrendered on 16 August.\n\nThe invasion brought Britain into the war on 4 August. In the weeks that followed German troops killed thousands of Belgian civilians, and the burning of Leuven in late August drew widespread condemnation.",
+     "date": "1914-08-10",
+     "camera": {
+      "center": [
+       4.6,
+       50.2
+      ],
+      "zoom": 6.2
+     },
+     "blocs": true,
+     "view": "flat",
+     "wiki": "Battle of Liège",
+     "pin": "Liège",
+     "towns": [
+      "Brussels",
+      "Leuven",
+      "Paris"
+     ]
+    },
+    {
+     "id": "cer",
+     "kind": "battle",
+     "title": "Cer: Serbia holds out",
+     "when": "15–24 Aug 1914",
+     "text": "Austria-Hungary attacked Serbia in mid-August, expecting a short campaign. The Serbian army, which had fought two wars in the previous two years, defeated the invasion at Cer Mountain and forced the Austro-Hungarian troops back over the border within about a week.\n\nIt was the first Allied victory of the war. Austria-Hungary invaded again that autumn and was again driven out. Serbia was overrun only in late 1915, when Germany and Bulgaria joined the attack.",
+     "date": "1914-08-20",
+     "camera": {
+      "center": [
+       19.6,
+       44.5
+      ],
+      "zoom": 6
+     },
+     "blocs": true,
+     "wiki": "Battle of Cer",
+     "pin": "Cer Mountain",
+     "towns": [
+      "Belgrade",
+      "Sarajevo"
+     ]
+    },
+    {
+     "id": "tannenberg",
+     "kind": "battle",
+     "title": "Tannenberg",
+     "when": "26–30 Aug 1914",
+     "text": "Russia mobilised faster than Germany had expected and invaded East Prussia in August. A German army under Hindenburg and Ludendorff surrounded the Russian Second Army near Tannenberg and destroyed most of it. The German count of prisoners was about 92,000, though some historians think that is too high.\n\nIn September Germany drove the Russian First Army out of East Prussia as well. The victories made Hindenburg a national hero, but Russia remained in the war. Germany had also taken two corps from its armies in the west, which arrived too late for Tannenberg.",
+     "date": "1914-08-30",
+     "camera": {
+      "center": [
+       20.5,
+       53.6
+      ],
+      "zoom": 5.8
+     },
+     "blocs": true,
+     "wiki": "Battle of Tannenberg",
+     "pin": "Tannenberg",
+     "towns": [
+      "Warsaw",
+      "Danzig"
+     ]
+    },
+    {
+     "id": "marne",
+     "kind": "battle",
+     "title": "The First Battle of the Marne",
+     "when": "5–12 Sep 1914",
+     "text": "The German armies swept through Belgium into northern France and turned to pass east of Paris. When the French attacked their flank, a gap of about 50 kilometres opened between two of the German armies, and French and British forces advanced into it. The Germans withdrew to high ground north of the River Aisne and dug in.\n\nThe plan to defeat France in a few weeks had failed. Neither side could break the other's line, and both turned to trying to outflank each other to the north.",
+     "date": "1914-09-09",
+     "camera": {
+      "center": [
+       3.6,
+       49.2
+      ],
+      "zoom": 6.7
+     },
+     "blocs": true,
+     "view": "flat",
+     "wiki": "First Battle of the Marne",
+     "pin": "River Marne",
+     "towns": [
+      "Paris",
+      "Reims",
+      "Verdun",
+      "Soissons"
+     ]
+    },
+    {
+     "id": "ottoman",
+     "kind": "alliances",
+     "title": "The Ottoman Empire enters",
+     "when": "29 Oct – 5 Nov 1914",
+     "text": "The Ottoman government had signed a secret alliance with Germany in August. Two German warships had been nominally sold to its navy, but kept their German crews and their admiral, Souchon. On 29 October they led an Ottoman attack on Russian ports in the Black Sea. Russia declared war on 2 November, and Britain and France on 5 November.\n\nThe war now reached the Caucasus, Mesopotamia and the Middle East. With the Ottomans as an enemy, the Straits stayed closed to Allied ships, which cut the main southern sea route to Russia.",
+     "date": "1914-11-05",
+     "camera": {
+      "center": [
+       35,
+       39
+      ],
+      "zoom": 4.2
+     },
+     "blocs": true,
+     "highlight": [
+      "640"
+     ],
+     "wiki": "Ottoman Empire in World War I",
+     "towns": [
+      "Constantinople"
+     ]
+    },
+    {
+     "id": "ypres",
+     "kind": "battle",
+     "title": "First Ypres and the trench line",
+     "when": "19 Oct – 22 Nov 1914",
+     "text": "In October both sides tried to outflank each other to the north, and Germany aimed for the Channel ports. At Ypres, in Belgium, British, French and Belgian troops stopped a series of German attacks, at great cost to both sides. Along the River Yser the Belgians opened the sluices at Nieuwpoort and flooded the land to block the German advance.\n\nBy the end of 1914 trenches ran from the North Sea to the Swiss border, and the Western Front stayed largely static for more than three years. The line on the map is approximate: it joins places the front passed through.",
+     "date": "1914-11-22",
+     "camera": {
+      "center": [
+       4.6,
+       49.5
+      ],
+      "zoom": 6
+     },
+     "blocs": true,
+     "view": "flat",
+     "wiki": "First Battle of Ypres",
+     "pin": "Ypres",
+     "towns": [
+      "Paris",
+      "Nieuwpoort",
+      "Verdun",
+      "Reims"
+     ],
+     "fronts": [
+      "west-1914"
+     ]
+    },
+    {
+     "id": "colonies",
+     "kind": "event",
+     "title": "The war in Africa and Asia",
+     "when": "Aug 1914 – Nov 1918",
+     "date": "1914-11-07",
+     "camera": {
+      "center": [
+       62,
+       12
+      ],
+      "zoom": 1.9
+     },
+     "blocs": true,
+     "pin": "Tsingtao",
+     "towns": [
+      "Lomé",
+      "Windhoek",
+      "Dar es Salaam"
+     ],
+     "wiki": "African theatre of World War I",
+     "text": "The war spread to the powers' empires at once. Japan, allied with Britain since 1902, declared war on Germany on 23 August 1914, took the German-held port of Tsingtao in China on 7 November, and occupied Germany's islands in the northern Pacific. In Africa, British and French forces took German Togoland in August 1914 and Kamerun by early 1916, and South Africa took German South West Africa in July 1915. In German East Africa a force under Lettow-Vorbeck kept fighting until just after the armistice in 1918.\n\nMost of the soldiers in East Africa, and nearly all the porters who carried their supplies, were African. About 95,000 porters are estimated to have died there. More than a million Indians served overseas in the war, as soldiers and in support work, most of them in the Middle East and France."
+    }
+   ]
+  },
+  {
+   "id": "ww1-stalemate",
+   "title": "1915–16: stalemate and attrition",
+   "intro": "With the Western Front fixed, both sides looked for ways round it: new fronts, new allies and larger offensives. Italy, Bulgaria, Portugal and Romania entered the war. At Verdun and the Somme, two of its longest battles, hundreds of thousands of men were killed or wounded for gains of a few miles.",
+   "date": "1915-05-23",
+   "camera": {
+    "center": [
+     15,
+     50
+    ],
+    "zoom": 3.4
+   },
+   "blocs": true,
+   "items": [
+    {
+     "id": "gallipoli",
+     "kind": "battle",
+     "title": "Gallipoli",
+     "when": "25 Apr 1915 – 9 Jan 1916",
+     "text": "Britain and France hoped to force open the Dardanelles, the strait leading to Constantinople and the Black Sea. That would let them supply Russia and might knock the Ottoman Empire out of the war. A naval attack on 18 March 1915 failed after several ships hit mines. Troops landed on the Gallipoli peninsula on 25 April, including large Australian and New Zealand forces.\n\nThe Ottoman defenders held the high ground, and the Allies never advanced far from the beaches. Each side had about 250,000 casualties, many of them from disease. The Allies withdrew between December 1915 and January 1916.",
+     "date": "1915-04-25",
+     "camera": {
+      "center": [
+       27.4,
+       40.3
+      ],
+      "zoom": 6.2
+     },
+     "blocs": true,
+     "highlight": [
+      "640"
+     ],
+     "wiki": "Gallipoli campaign",
+     "pin": "Gallipoli",
+     "towns": [
+      "Constantinople"
+     ]
+    },
+    {
+     "id": "armenians",
+     "kind": "event",
+     "title": "The Armenian genocide",
+     "when": "1915–16",
+     "date": "1915-06-01",
+     "camera": {
+      "center": [
+       38,
+       38
+      ],
+      "zoom": 4.8
+     },
+     "blocs": true,
+     "highlight": [
+      "640"
+     ],
+     "towns": [
+      "Constantinople",
+      "Damascus",
+      "Baghdad"
+     ],
+     "wiki": "Armenian genocide",
+     "text": "Around two million Armenians lived in the Ottoman Empire in 1914, mostly in Anatolia. After a defeat by Russia in the winter of 1914–15, the war minister, Enver Pasha, blamed Armenians for siding with the enemy, and the ruling party came to treat all Armenians as a threat. On 24 April 1915 the authorities arrested hundreds of Armenian intellectuals and community leaders in Constantinople.\n\nMost of the Armenian population was then deported. An estimated 800,000 to 1.2 million people were sent on death marches towards the Syrian desert in 1915 and 1916, and around a million are estimated to have been killed. Others, mainly women and children, were forced to convert to Islam. Almost all historians outside Turkey describe this as genocide. The Turkish government rejects the term."
+    },
+    {
+     "id": "italy",
+     "kind": "alliances",
+     "title": "Italy joins the Allies",
+     "when": "23 May 1915",
+     "text": "Italy had stayed neutral in 1914, arguing that the Triple Alliance covered only a defensive war. Its government wanted lands held by Austria-Hungary, including Trentino and Trieste, and in April 1915 it signed the secret Treaty of London, in which Britain, France and Russia promised it that territory and more if it joined them.\n\nItaly declared war on Austria-Hungary on 23 May. Over the next two years it fought a series of battles along the River Isonzo, north of Trieste, and gained little ground.",
+     "date": "1915-05-23",
+     "camera": {
+      "center": [
+       12.8,
+       45
+      ],
+      "zoom": 5
+     },
+     "blocs": true,
+     "highlight": [
+      "325"
+     ],
+     "wiki": "Treaty of London (1915)",
+     "towns": [
+      "Rome",
+      "Trieste",
+      "Vienna",
+      "Caporetto"
+     ]
+    },
+    {
+     "id": "gorlice",
+     "kind": "battle",
+     "title": "Gorlice–Tarnów and the Great Retreat",
+     "when": "May – Sep 1915",
+     "text": "In May 1915 German and Austro-Hungarian forces broke through the Russian line at Gorlice, in Galicia, after a heavy bombardment. Russia was short of artillery shells, and its armies fell back along most of the Eastern Front. Warsaw fell on 5 August, and by the end of that month all of Poland was in German and Austro-Hungarian hands.\n\nRussia lost a great deal of land and hundreds of thousands of men were taken prisoner, but its army was not destroyed. By the autumn the front had settled, running from near Riga to the Romanian border. The line on the map is approximate.",
+     "date": "1915-10-01",
+     "camera": {
+      "center": [
+       23,
+       52.6
+      ],
+      "zoom": 4.5
+     },
+     "blocs": true,
+     "wiki": "Gorlice–Tarnów offensive",
+     "pin": "Gorlice",
+     "towns": [
+      "Warsaw",
+      "Riga",
+      "Pinsk",
+      "Czernowitz"
+     ],
+     "fronts": [
+      "east-1915"
+     ]
+    },
+    {
+     "id": "bulgaria",
+     "kind": "alliances",
+     "title": "Bulgaria joins and Serbia is overrun",
+     "when": "Oct – Dec 1915",
+     "text": "Bulgaria had lost most of Macedonia to Serbia and Greece in 1913 and hoped to regain it. In September 1915 it agreed to join the Central Powers, who promised it Serbian territory, and it declared war on Serbia on 14 October.\n\nGerman, Austro-Hungarian and Bulgarian armies attacked Serbia from three sides. The Serbian army and many civilians retreated through the mountains of Montenegro and Albania, and the survivors were taken by Allied ships to Greece, many of them to Corfu. Serbia was occupied until 1918. An Allied force held a new front in the south, based at Salonika.",
+     "date": "1915-11-15",
+     "camera": {
+      "center": [
+       21,
+       43
+      ],
+      "zoom": 5.4
+     },
+     "blocs": true,
+     "highlight": [
+      "355",
+      "340"
+     ],
+     "wiki": "Serbian campaign of World War I",
+     "towns": [
+      "Belgrade",
+      "Salonika",
+      "Corfu"
+     ]
+    },
+    {
+     "id": "verdun",
+     "kind": "battle",
+     "title": "Verdun",
+     "when": "21 Feb – 18 Dec 1916",
+     "text": "Germany attacked the fortress city of Verdun, which France would defend at almost any cost. Falkenhayn later claimed his aim was to wear down the French army rather than capture the city. Both sides poured in men and artillery for ten months. About 700,000 were killed or wounded, and the front ended close to where it began. Britain's offensive on the Somme in July was launched partly to relieve the pressure on Verdun.",
+     "date": "1916-06-01",
+     "camera": {
+      "center": [
+       4.6,
+       49.2
+      ],
+      "zoom": 6.8
+     },
+     "blocs": true,
+     "view": "flat",
+     "wiki": "Battle of Verdun",
+     "pin": "Verdun",
+     "towns": [
+      "Paris",
+      "Reims"
+     ],
+     "fronts": [
+      "west-1914"
+     ]
+    },
+    {
+     "id": "jutland",
+     "kind": "battle",
+     "title": "Jutland",
+     "when": "31 May – 1 Jun 1916",
+     "text": "The British Grand Fleet and the German High Seas Fleet met in the North Sea, off Denmark, in the largest naval battle of the war. Britain lost more ships and more sailors, about 6,000 men to about 2,500, but the German fleet returned to port and Britain kept its advantage in numbers.\n\nBritain's naval blockade of Germany continued. The German navy concluded that its battleships could not break it, and turned again to submarines.",
+     "date": "1916-05-31",
+     "camera": {
+      "center": [
+       6,
+       55.4
+      ],
+      "zoom": 4.8
+     },
+     "blocs": true,
+     "wiki": "Battle of Jutland",
+     "pin": "Jutland",
+     "towns": [
+      "London",
+      "Berlin"
+     ]
+    },
+    {
+     "id": "somme",
+     "kind": "battle",
+     "title": "The Somme",
+     "when": "1 Jul – 18 Nov 1916",
+     "text": "Britain and France began a joint offensive on the Somme on 1 July, after a week-long bombardment that failed to destroy many of the German defences. On the first day British forces had about 57,000 casualties, of whom more than 19,000 were killed, the worst day in the British army's history.\n\nThe offensive continued for more than four months, and tanks were used for the first time, in September. The Allies advanced about six miles at the deepest. More than a million men on all sides were killed or wounded.",
+     "date": "1916-09-15",
+     "camera": {
+      "center": [
+       3.4,
+       49.7
+      ],
+      "zoom": 6.7
+     },
+     "blocs": true,
+     "view": "flat",
+     "wiki": "Battle of the Somme",
+     "pin": "Albert",
+     "towns": [
+      "Paris",
+      "Amiens",
+      "Arras",
+      "Verdun"
+     ],
+     "fronts": [
+      "west-1914"
+     ]
+    },
+    {
+     "id": "brusilov",
+     "kind": "battle",
+     "title": "The Brusilov Offensive",
+     "when": "4 Jun – 20 Sep 1916",
+     "text": "General Brusilov attacked the Austro-Hungarian army on a broad front in Galicia and Volhynia, and its lines collapsed in several places. Russia took large areas of land and well over a hundred thousand prisoners. Germany had to move troops to the east, which helped to bring its attacks at Verdun to an end.\n\nThe Austro-Hungarian army never fully recovered, and it relied more on Germany afterwards. The offensive also persuaded Romania to join the Allies. Russia's own losses were very heavy. The line on the map shows the front before the attack.",
+     "date": "1916-08-01",
+     "camera": {
+      "center": [
+       25,
+       50
+      ],
+      "zoom": 5.2
+     },
+     "blocs": true,
+     "wiki": "Brusilov offensive",
+     "pin": "Lutsk",
+     "towns": [
+      "Dubno",
+      "Czernowitz",
+      "Pinsk"
+     ],
+     "fronts": [
+      "east-1915"
+     ]
+    },
+    {
+     "id": "romania",
+     "kind": "alliances",
+     "title": "Romania enters and is overrun",
+     "when": "Aug – Dec 1916",
+     "text": "In August 1916 Romania signed a treaty with the Allies that promised it Transylvania, a part of Hungary with a Romanian majority, and declared war on Austria-Hungary on 27 August. Its army advanced into Transylvania, but German, Austro-Hungarian and Bulgarian forces attacked from north and south and took Bucharest on 6 December.\n\nThe Central Powers occupied about two thirds of Romania, including its oilfields and grain lands. What was left of the Romanian army held out in the north-east with Russian help, until Russia left the war.",
+     "date": "1916-12-06",
+     "camera": {
+      "center": [
+       25,
+       45.5
+      ],
+      "zoom": 5.2
+     },
+     "blocs": true,
+     "highlight": [
+      "360"
+     ],
+     "wiki": "Romanian Campaign (World War I)",
+     "pin": "Bucharest"
+    }
+   ]
+  },
+  {
+   "id": "ww1-1917",
+   "title": "1917: the war widens and Russia falls",
+   "intro": "German submarines and the Allied naval blockade each tried to cut off the other side's food and supplies. The United States entered the war, but Russia's government fell, soldiers in much of the French army refused orders to attack, and Italy suffered a major defeat at Caporetto. The Western Front stayed largely where it was.",
+   "date": "1917-01-01",
+   "camera": {
+    "center": [
+     15,
+     50
+    ],
+    "zoom": 3.4
+   },
+   "blocs": true,
+   "items": [
+    {
+     "id": "blockade",
+     "kind": "event",
+     "title": "Blockade and hunger",
+     "when": "1914–19",
+     "date": "1917-01-15",
+     "camera": {
+      "center": [
+       8,
+       54
+      ],
+      "zoom": 4
+     },
+     "blocs": true,
+     "highlight": [
+      "255"
+     ],
+     "towns": [
+      "London",
+      "Berlin"
+     ],
+     "wiki": "Blockade of Germany (1914–1919)",
+     "text": "From the start of the war Britain used its navy to stop goods from reaching Germany, and soon treated food as contraband. In peacetime Germany had grown about 80 per cent of its food, and it had made no detailed plans for feeding itself in a long war. When the potato crop failed in 1916, people in the cities lived largely on turnips, and the winter became known as the Turnip Winter.\n\nThe blockade continued into 1919, after the armistice. How many civilians it killed is disputed. A German claim in December 1918 was 763,000. A study in 1928 put civilian deaths from wartime shortages at about 424,000, without the deaths from influenza, and it is hard to say how many of those were due to the blockade itself."
+    },
+    {
+     "id": "us",
+     "kind": "alliances",
+     "title": "The United States enters",
+     "when": "6 Apr 1917",
+     "text": "Germany used submarines against Allied shipping from 1915. After the sinking of the liner Lusitania that May, in which more than a hundred Americans died, it limited its attacks to avoid war with the United States. In early 1917 it decided to sink ships without warning again, neutral ones included, hoping to starve Britain into surrender before the Americans could make a difference.\n\nThe discovery of the Zimmermann telegram, in which Germany proposed that Mexico join it if the United States went to war, and win back land it had lost to the Americans, also turned opinion there. The United States declared war on 6 April 1917. Its army was small, and did not reach the front in large numbers until 1918. Greece, Siam, China and Brazil also joined the Allies that year.",
+     "date": "1917-04-06",
+     "camera": {
+      "center": [
+       -32,
+       42
+      ],
+      "zoom": 2.3
+     },
+     "blocs": true,
+     "highlight": [
+      "2"
+     ],
+     "wiki": "Unrestricted submarine warfare",
+     "towns": [
+      "London",
+      "Berlin"
+     ]
+    },
+    {
+     "id": "february",
+     "kind": "event",
+     "title": "The Russian Revolution begins",
+     "when": "Mar 1917",
+     "text": "Russia had suffered heavy military losses, and food and fuel were running short in its cities. Strikes and bread riots broke out in Petrograd in March (late February in the old Russian calendar). Much of the garrison joined them, and Tsar Nicholas II abdicated on 15 March.\n\nA Provisional Government took over and continued the war. Its offensive that summer failed, and discipline in the army broke down.",
+     "date": "1917-03-15",
+     "camera": {
+      "center": [
+       29,
+       57
+      ],
+      "zoom": 4.2
+     },
+     "blocs": true,
+     "highlight": [
+      "365"
+     ],
+     "wiki": "February Revolution",
+     "pin": "Petrograd",
+     "towns": [
+      "Moscow",
+      "Riga"
+     ],
+     "fronts": [
+      "east-1915"
+     ]
+    },
+    {
+     "id": "nivelle",
+     "kind": "battle",
+     "title": "The Nivelle Offensive and the French mutinies",
+     "when": "Apr – Jun 1917",
+     "text": "Early in 1917 the Germans shortened their front by withdrawing to a prepared position, the Hindenburg Line. The French commander, General Nivelle, promised a decisive breakthrough on the River Aisne within 48 hours. The attack began on 16 April, took some ground at heavy cost, and did not break through.\n\nIn the weeks that followed, unrest spread to nearly half of the French infantry divisions. Many soldiers refused orders to attack, though they stayed in the trenches and were willing to defend them. General Pétain replaced Nivelle. He improved leave and rest and called off large offensives, and 26 mutineers were executed.",
+     "date": "1917-05-15",
+     "camera": {
+      "center": [
+       3.6,
+       49.5
+      ],
+      "zoom": 6.8
+     },
+     "blocs": true,
+     "view": "flat",
+     "wiki": "Nivelle offensive",
+     "fronts": [
+      "west-1917"
+     ],
+     "towns": [
+      "Paris",
+      "Reims",
+      "Soissons",
+      "Arras"
+     ]
+    },
+    {
+     "id": "passchendaele",
+     "kind": "battle",
+     "title": "Passchendaele",
+     "when": "31 Jul – 10 Nov 1917",
+     "text": "The British attacked from Ypres to wear down the German army and reach the Belgian coast, where German submarines were based. How far the attack was also meant to take pressure off the French army is disputed. Heavy rain and shelling turned the ground to mud, and progress was slow.\n\nCanadian troops took the village of Passchendaele in November. The British had advanced only a few miles, and both sides had suffered very heavy casualties. Historians still argue over how many, and over whether the offensive should have gone on into the autumn.",
+     "date": "1917-10-15",
+     "camera": {
+      "center": [
+       3.4,
+       50.7
+      ],
+      "zoom": 7
+     },
+     "blocs": true,
+     "view": "flat",
+     "wiki": "Battle of Passchendaele",
+     "pin": "Passchendaele",
+     "towns": [
+      "Ypres",
+      "Nieuwpoort",
+      "Arras",
+      "Brussels"
+     ],
+     "fronts": [
+      "west-1917"
+     ]
+    },
+    {
+     "id": "caporetto",
+     "kind": "battle",
+     "title": "Caporetto",
+     "when": "24 Oct – 19 Nov 1917",
+     "text": "German troops reinforced the Austro-Hungarian army on the Isonzo front, and on 24 October their attack, helped by poison gas, broke through the Italian lines at Caporetto. The Italian army retreated about 150 kilometres to the River Piave. More than 250,000 Italian soldiers were taken prisoner.\n\nThe Italians held a new line on the Piave, and British and French divisions were sent to support them. The defeat brought down the Italian government, and the army's commander, Cadorna, was replaced.",
+     "date": "1917-11-10",
+     "camera": {
+      "center": [
+       13,
+       46
+      ],
+      "zoom": 6.2
+     },
+     "blocs": true,
+     "wiki": "Battle of Caporetto",
+     "pin": "Caporetto",
+     "towns": [
+      "Trieste",
+      "Vienna"
+     ]
+    },
+    {
+     "id": "october",
+     "kind": "event",
+     "title": "The Bolsheviks take power",
+     "when": "7 Nov 1917",
+     "text": "The Provisional Government had neither ended the war nor dealt with food shortages and the peasants' demand for land, and in many districts peasants were seizing estates themselves. On 7 November (25 October in the old Russian calendar) the Bolsheviks, led by Lenin and Trotsky, took power in Petrograd, promising peace, land and bread.\n\nThe new government asked for an armistice, which was agreed with the Central Powers on 15 December. Opponents of the Bolsheviks took up arms, and a civil war followed that lasted until 1922.",
+     "date": "1917-11-07",
+     "camera": {
+      "center": [
+       29,
+       57
+      ],
+      "zoom": 4.2
+     },
+     "blocs": true,
+     "highlight": [
+      "365"
+     ],
+     "wiki": "October Revolution",
+     "pin": "Petrograd",
+     "towns": [
+      "Moscow",
+      "Riga"
+     ]
+    },
+    {
+     "id": "middle-east",
+     "kind": "event",
+     "title": "The Middle East: revolt, promises and Jerusalem",
+     "when": "1916–17",
+     "text": "Britain encouraged a revolt against Ottoman rule, which Hussein, the ruler of Mecca, began in June 1916. In letters to him, British officials had promised to recognise an independent Arab state. In May 1916 Britain and France had also made the secret Sykes–Picot Agreement, dividing the Ottoman Arab provinces outside Arabia into areas of British and French control and influence. In November 1917 Britain's Balfour Declaration announced support for a national home for the Jewish people in Palestine, where most of the population was Arab.\n\nBritish forces from Egypt under General Allenby took Jerusalem on 9 December 1917. Whether the promises contradicted each other is still argued over. They shaped the settlement after the war.",
+     "date": "1917-12-09",
+     "camera": {
+      "center": [
+       38,
+       30
+      ],
+      "zoom": 4.3
+     },
+     "blocs": true,
+     "highlight": [
+      "640"
+     ],
+     "wiki": "Sykes–Picot Agreement",
+     "pin": "Jerusalem",
+     "towns": [
+      "Damascus",
+      "Baghdad",
+      "Mecca"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ww1-1918",
+   "title": "1918: the final year",
+   "intro": "Russia left the war and Germany made a last attempt to win before American troops arrived in force. When it failed, the Allies advanced on the Western Front, and Germany's allies sought armistices in the autumn.",
+   "date": "1918-03-03",
+   "camera": {
+    "center": [
+     15,
+     50
+    ],
+    "zoom": 3.4
+   },
+   "blocs": true,
+   "items": [
+    {
+     "id": "brest",
+     "kind": "alliances",
+     "title": "Treaty of Brest-Litovsk",
+     "when": "3 Mar 1918",
+     "text": "In February 1918 Russia's new government broke off peace talks without signing, and German forces advanced again. On 3 March it accepted harsher terms. Russia gave up Finland, the Baltic lands, Ukraine and most of Belarus, along with its claim to Poland. The lost lands held between a quarter and a third of the old empire's population, much of its industry and about nine tenths of its coal mines.\n\nGermany moved many divisions to the Western Front, but more than a million of its troops stayed in the east. The treaty was cancelled by the armistice in November. The map shows only some of these changes: it still draws Ukraine and most of the Baltic lands as part of Russia.",
+     "date": "1918-03-03",
+     "camera": {
+      "center": [
+       25,
+       52
+      ],
+      "zoom": 4
+     },
+     "blocs": true,
+     "highlight": [
+      "365",
+      "255"
+     ],
+     "wiki": "Treaty of Brest-Litovsk",
+     "pin": "Brest-Litovsk",
+     "towns": [
+      "Petrograd",
+      "Warsaw",
+      "Kiev",
+      "Riga"
+     ]
+    },
+    {
+     "id": "spring",
+     "kind": "battle",
+     "title": "The German Spring Offensive",
+     "when": "21 Mar – Jul 1918",
+     "text": "Germany had to win before American troops arrived in large numbers. On 21 March it attacked the British line between Arras and St Quentin, using specially trained assault troops, and in a few days advanced further than any attack on the Western Front since 1914. More offensives followed further north and on the Aisne, and a last one near Reims in July was stopped.\n\nThe land gained was hard to defend, and the German army had lost many of its best soldiers. The crisis led the Allies to put the French general Foch in overall command of their armies. The line on the map shows the front before the attack.",
+     "date": "1918-04-15",
+     "camera": {
+      "center": [
+       3.2,
+       49.7
+      ],
+      "zoom": 6.7
+     },
+     "blocs": true,
+     "view": "flat",
+     "wiki": "German spring offensive",
+     "fronts": [
+      "west-1917"
+     ],
+     "towns": [
+      "Amiens",
+      "Paris",
+      "Arras",
+      "St Quentin",
+      "Reims"
+     ]
+    },
+    {
+     "id": "hundred-days",
+     "kind": "battle",
+     "title": "Amiens and the Hundred Days",
+     "when": "8 Aug – 11 Nov 1918",
+     "text": "On 8 August British, Australian, Canadian and French forces attacked near Amiens with more than 500 tanks, and took about 17,000 prisoners on the first day. Ludendorff called it the black day of the German army.\n\nOver the next three months the Allies attacked at one place after another, among them a large American offensive between the River Meuse and the Argonne forest from 26 September. They attacked the Hindenburg Line, drawn on the map, at the end of September, had broken through it by mid-October, and reached Mons in Belgium by 11 November. German morale was failing, and large numbers of soldiers surrendered.",
+     "date": "1918-09-15",
+     "camera": {
+      "center": [
+       3.7,
+       49.8
+      ],
+      "zoom": 6.5
+     },
+     "blocs": true,
+     "view": "flat",
+     "wiki": "Hundred Days Offensive",
+     "fronts": [
+      "west-1917"
+     ],
+     "pin": "Amiens",
+     "towns": [
+      "Paris",
+      "Mons",
+      "Cambrai",
+      "Verdun"
+     ]
+    },
+    {
+     "id": "collapse",
+     "kind": "alliances",
+     "title": "The Central Powers collapse",
+     "when": "Sep – Nov 1918",
+     "text": "Bulgaria signed an armistice on 29 September after an Allied offensive from Salonika. The Ottoman Empire, which had lost the rest of Palestine and much of Syria that autumn, signed one on 30 October. After a final Italian attack at Vittorio Veneto, Austria-Hungary signed one on 3 November.\n\nBy then the Austro-Hungarian empire was breaking apart, and Czech, Slovak, South Slav and Hungarian leaders were declaring their own states.",
+     "date": "1918-11-04",
+     "camera": {
+      "center": [
+       25,
+       42
+      ],
+      "zoom": 3.9
+     },
+     "blocs": true,
+     "highlight": [
+      "305",
+      "310",
+      "640",
+      "355"
+     ],
+     "wiki": "Armistice of Salonica",
+     "towns": [
+      "Salonika",
+      "Constantinople",
+      "Vienna",
+      "Damascus"
+     ]
+    },
+    {
+     "id": "armistice",
+     "kind": "event",
+     "title": "The Armistice",
+     "when": "11 Nov 1918",
+     "text": "At the end of October sailors of the German fleet mutinied, and revolution spread through German cities. On 9 November the chancellor announced the Kaiser's abdication and a republic was proclaimed. The new government signed an armistice with the Allies in a railway carriage near Compiègne. It came into force at 11 a.m. on 11 November.\n\nRoughly 9 to 11 million soldiers and other military personnel had died, and millions of civilians. The peace settlement of the following years redrew the map of Europe and the Middle East.",
+     "date": "1918-11-11",
+     "camera": {
+      "center": [
+       7,
+       50.5
+      ],
+      "zoom": 5
+     },
+     "blocs": true,
+     "highlight": [
+      "255"
+     ],
+     "wiki": "Armistice of 11 November 1918",
+     "pin": "Compiègne",
+     "towns": [
+      "Paris",
+      "Berlin",
+      "Brussels"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ww1-peace",
+   "title": "The peace and new borders, 1919–23",
+   "intro": "The settlement was made in a series of treaties, one for each defeated state. By the end the German, Russian, Austro-Hungarian and Ottoman empires were all gone.\n\nMany borders were still disputed or being fought over in these years, and the map changes them on the dates its source gives, usually the day a treaty was signed.",
+   "date": "1919-01-18",
+   "camera": {
+    "center": [
+     15,
+     50
+    ],
+    "zoom": 3.4
+   },
+   "items": [
+    {
+     "id": "paris",
+     "kind": "event",
+     "title": "The Paris Peace Conference",
+     "when": "Jan 1919 – Jan 1920",
+     "text": "The conference opened in Paris on 18 January 1919. The leaders of Britain, France, the United States and Italy made the main decisions. The defeated states took no part in the negotiations and were given terms to sign. Soviet Russia, in the middle of a civil war, was not represented.\n\nThe delegates had to balance US President Wilson's call for borders based on self-determination, France's wish for security against Germany, British interests overseas, and the secret promises made during the war. Few delegations were satisfied with the result.",
+     "date": "1919-01-18",
+     "camera": {
+      "center": [
+       8,
+       49
+      ],
+      "zoom": 4.4
+     },
+     "wiki": "Paris Peace Conference, 1919",
+     "pin": "Paris",
+     "towns": [
+      "London",
+      "Rome",
+      "Berlin"
+     ]
+    },
+    {
+     "id": "versailles",
+     "kind": "event",
+     "title": "The Treaty of Versailles",
+     "when": "28 Jun 1919",
+     "text": "Germany lost Alsace and Lorraine to France, small areas to Belgium, and North Schleswig to Denmark after a vote in 1920. Most of Posen and West Prussia went to Poland. That gave Poland access to the Baltic Sea and separated East Prussia from the rest of Germany. Danzig became a free city under the League of Nations. The Saar was placed under the League for 15 years, and the Rhineland was demilitarised and occupied by Allied troops.\n\nGermany's colonies became League mandates, and its army was limited to 100,000 men. In Article 231 Germany accepted responsibility, for itself and its allies, for the losses and damage of a war caused by their aggression. This was the basis for reparations. In 1921 these were set at 132 billion gold marks, of which Germany was in practice expected to pay 50 billion. Many Germans resented the terms, and said the country could not pay. Many historians now think it could have, but not that its governments were willing to.",
+     "date": "1919-07-01",
+     "camera": {
+      "center": [
+       11,
+       51
+      ],
+      "zoom": 4.6
+     },
+     "highlight": [
+      "255"
+     ],
+     "wiki": "Treaty of Versailles",
+     "pin": "Versailles",
+     "towns": [
+      "Berlin",
+      "Danzig",
+      "Warsaw"
+     ]
+    },
+    {
+     "id": "austria-hungary",
+     "kind": "event",
+     "title": "The successors of Austria-Hungary",
+     "when": "1919–20",
+     "text": "As Austria-Hungary collapsed in the autumn of 1918, new states were declared: Czechoslovakia, an Austrian republic, a Hungarian republic, and the Kingdom of Serbs, Croats and Slovenes, later called Yugoslavia. The treaties then fixed their borders. The Treaty of Saint-Germain in 1919 left Austria a small state, forbidden to unite with Germany without the League's consent.\n\nBy the Treaty of Trianon in June 1920 Hungary kept about 28 per cent of the land of the pre-war Kingdom of Hungary. Transylvania went to Romania, and other parts to Czechoslovakia and Yugoslavia. About 3.3 million Hungarians, along with millions of Germans and others, became minorities in neighbouring states, and their position was a source of conflict in later years.",
+     "date": "1920-06-04",
+     "camera": {
+      "center": [
+       19,
+       47
+      ],
+      "zoom": 4.8
+     },
+     "highlight": [
+      "310",
+      "305",
+      "315",
+      "345",
+      "360"
+     ],
+     "wiki": "Treaty of Trianon",
+     "towns": [
+      "Vienna",
+      "Budapest",
+      "Prague",
+      "Belgrade",
+      "Bucharest"
+     ]
+    },
+    {
+     "id": "league",
+     "kind": "event",
+     "title": "The League of Nations",
+     "when": "Jan 1920",
+     "text": "The League of Nations was created by the peace treaties. Its Council first met in Paris in January 1920, and it was based in Geneva, where its first Assembly met in November. Members promised to submit disputes to arbitration or inquiry and to respect each other's territory. The League also supervised the mandates and some protections for minorities.\n\nThe US Senate did not approve the Treaty of Versailles, so the United States never joined. Germany was admitted in 1926 and the Soviet Union in 1934. The League had no army of its own.",
+     "date": "1920-01-16",
+     "camera": {
+      "center": [
+       6.14,
+       46.2
+      ],
+      "zoom": 5
+     },
+     "wiki": "League of Nations",
+     "pin": "Geneva",
+     "towns": [
+      "Paris"
+     ]
+    },
+    {
+     "id": "baltic",
+     "kind": "event",
+     "title": "The Baltic states and Finland",
+     "when": "1917–20",
+     "text": "Finland declared independence in December 1917, soon after the Bolsheviks took power. Estonia and Lithuania declared theirs in February 1918, while German forces occupied the region, and Latvia in November, a week after the armistice.\n\nAll three then fought off Soviet forces, which tried to take the region back, and other armed groups. In 1920 each signed a peace treaty in which Soviet Russia recognised its independence, which they kept until 1940.",
+     "date": "1920-08-11",
+     "camera": {
+      "center": [
+       24,
+       58.5
+      ],
+      "zoom": 4.4
+     },
+     "highlight": [
+      "375",
+      "366",
+      "367",
+      "368"
+     ],
+     "wiki": "Baltic states",
+     "towns": [
+      "Riga",
+      "Vilna",
+      "Petrograd"
+     ]
+    },
+    {
+     "id": "mandates",
+     "kind": "event",
+     "title": "The Middle Eastern mandates",
+     "when": "Apr 1920",
+     "text": "At San Remo in April 1920 the Allies shared out former Ottoman provinces as League of Nations mandates. Britain received Mesopotamia, later called Iraq, and Palestine. France received Syria, including Lebanon. The exact borders were left to be settled later, and Britain came to govern Transjordan separately from Palestine.\n\nMandates were meant to prepare these countries for self-government, with no date set for it. Arab leaders pointed to the promises made during the war. A congress in Damascus had proclaimed an independent Arab kingdom of Syria in March 1920, and French troops ended it that July. Many of today's borders in the region date from these arrangements.",
+     "date": "1920-04-26",
+     "camera": {
+      "center": [
+       36,
+       34
+      ],
+      "zoom": 4
+     },
+     "wiki": "San Remo conference",
+     "pin": "San Remo",
+     "towns": [
+      "Damascus",
+      "Baghdad",
+      "Jerusalem"
+     ]
+    },
+    {
+     "id": "poland",
+     "kind": "event",
+     "title": "Poland's borders and the Polish–Soviet War",
+     "when": "1919–21",
+     "text": "Poland, which had last been independent in 1795, was re-established in 1918 with territory from Germany, Austria-Hungary and Russia. The Paris treaties did not fix its eastern border. In 1920 its forces advanced into Ukraine and took Kiev, were pushed back to Warsaw by a Soviet counter-offensive, and then won the Battle of Warsaw in August.\n\nThe Treaty of Riga in March 1921 set the border some 200 to 250 kilometres east of the line the Allies had proposed, leaving large Ukrainian and Belarusian populations in Poland.",
+     "date": "1921-03-18",
+     "camera": {
+      "center": [
+       22,
+       52
+      ],
+      "zoom": 4.4
+     },
+     "highlight": [
+      "290",
+      "365"
+     ],
+     "wiki": "Polish–Soviet War",
+     "towns": [
+      "Warsaw",
+      "Kiev",
+      "Vilna",
+      "Danzig"
+     ]
+    },
+    {
+     "id": "turkey",
+     "kind": "event",
+     "title": "Sèvres and the Turkish War of Independence",
+     "when": "1919–22",
+     "text": "The Treaty of Sèvres, signed by the Sultan's government in August 1920, would have left Turkey much smaller. Greece was to have Eastern Thrace and control of the area around Smyrna, Italy a zone in the south-west, and there was to be an Armenian state and international control of the Straits. Turkish nationalists under Mustafa Kemal had already set up their own government in Ankara, and rejected it.\n\nGreece had landed troops at Smyrna in May 1919 and advanced deep into Anatolia, but Turkish forces defeated it in 1922 and retook Smyrna in September. Days later a fire destroyed the city's Greek and Armenian quarters. The Sultanate was abolished in November.",
+     "date": "1922-09-09",
+     "camera": {
+      "center": [
+       31,
+       39.3
+      ],
+      "zoom": 4.9
+     },
+     "highlight": [
+      "640"
+     ],
+     "wiki": "Turkish War of Independence",
+     "pin": "Smyrna",
+     "towns": [
+      "Constantinople",
+      "Ankara"
+     ]
+    },
+    {
+     "id": "ussr",
+     "kind": "event",
+     "title": "The Soviet Union is formed",
+     "when": "30 Dec 1922",
+     "text": "The Bolsheviks won most of the civil war by 1921, against several Russian armies and the foreign forces that had intervened, and the last of their main opponents were defeated in the Far East in 1922. Millions of people died, mostly civilians, from fighting, famine and disease. Russia had lost territory in the west, but Soviet governments held most of Ukraine and Belarus, and the Caucasus.\n\nOn 30 December 1922 Russia, Ukraine, Belarus and the Transcaucasian republic formed the Union of Soviet Socialist Republics.",
+     "date": "1922-12-30",
+     "camera": {
+      "center": [
+       60,
+       55
+      ],
+      "zoom": 2.6
+     },
+     "highlight": [
+      "365"
+     ],
+     "wiki": "Treaty on the Creation of the USSR",
+     "towns": [
+      "Moscow",
+      "Petrograd",
+      "Kiev"
+     ]
+    },
+    {
+     "id": "ruhr",
+     "kind": "event",
+     "title": "The Ruhr occupation",
+     "when": "Jan 1923",
+     "text": "By the end of 1922 Germany had fallen behind on its reparations, including deliveries of timber and coal. In January 1923 France and Belgium sent troops to occupy the Ruhr, Germany's main industrial region, to take the coal and other goods themselves.\n\nThe German government called for passive resistance and paid the workers who went on strike. It did so by printing money, which made an already severe inflation much worse. The Dawes Plan of 1924 restructured and lowered the payments, and the last troops left in August 1925.",
+     "date": "1923-01-11",
+     "camera": {
+      "center": [
+       7.5,
+       51
+      ],
+      "zoom": 5.4
+     },
+     "highlight": [
+      "255"
+     ],
+     "wiki": "Occupation of the Ruhr",
+     "pin": "Essen",
+     "towns": [
+      "Berlin",
+      "Paris",
+      "Brussels"
+     ]
+    },
+    {
+     "id": "lausanne",
+     "kind": "event",
+     "title": "The Treaty of Lausanne",
+     "when": "24 Jul 1923",
+     "text": "Lausanne replaced Sèvres. Turkey's borders were recognised close to where they are now, including Eastern Thrace and Smyrna. There was no Armenian state or Kurdish self-rule, and the Straits were demilitarised under international supervision. The Republic of Turkey was declared in October.\n\nIn a separate agreement signed in January 1923, Greece and Turkey exchanged populations, defined by religion rather than language. About 1.2 million Orthodox Christians from Turkey and roughly 355,000 to 400,000 Muslims from Greece were affected. Many of them had already fled.",
+     "date": "1923-07-24",
+     "camera": {
+      "center": [
+       25,
+       41
+      ],
+      "zoom": 4.3
+     },
+     "highlight": [
+      "640",
+      "350"
+     ],
+     "wiki": "Treaty of Lausanne",
+     "pin": "Lausanne",
+     "towns": [
+      "Constantinople",
+      "Smyrna",
+      "Ankara"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,15 +1,18 @@
 // The bottom sheet shared by the info card and search. On phones it sits above the date bar at one of three
-// heights and the map is padded so its centre stays in the visible area; on wide screens it is the right-hand
-// card and nothing here changes the map.
+// heights, on wide screens it is the right-hand card; the map is padded so its centre stays in the visible area.
 export type SheetState = 'peek' | 'half' | 'full';
 export type View = 'card' | 'search' | 'tour';
 
 export interface Padding { top: number; bottom: number; left: number; right: number }
 
-/** Map padding for a sheet state: the sheet's height at the bottom on phones, nothing at peek or on wide screens. */
-export function sheetPadding(state: SheetState, sheetHeight: number, phone: boolean): Padding {
-  if (!phone || state === 'peek') return { top: 0, bottom: 0, left: 0, right: 0 };
-  return { top: 60, bottom: sheetHeight, left: 0, right: 0 };
+/**
+ * Map padding, so the map's centre is the middle of what can be seen: above the date bar (`bar`, 0 when hidden), and
+ * above the open sheet on phones or left of the open card (`width`) on wide screens.
+ */
+export function sheetPadding(state: SheetState, height: number, phone: boolean, bar = 0, width = 0): Padding {
+  const open = state !== 'peek';
+  if (phone) return { top: open ? 60 : 0, bottom: bar + (open ? height : 0), left: 0, right: 0 };
+  return { top: 0, bottom: bar, left: 0, right: open ? width : 0 };
 }
 
 /**
@@ -61,10 +64,11 @@ export class Sheet {
 
   view(name: View) {
     this.viewName = name;
+    this.el.dataset.view = name;
     for (const [k, v] of Object.entries(this.views)) v.hidden = k !== name;
   }
 
-  /** Drag the handle up or down to change height; a long drag down closes. */
+  /** Drag the handle up or down to change height (down from half closes); a tap switches between half and full. */
   private dragHandle(grab: HTMLElement) {
     let y0 = 0;
     grab.addEventListener('pointerdown', (e) => {
@@ -75,7 +79,8 @@ export class Sheet {
       if (!grab.hasPointerCapture(e.pointerId)) return;
       grab.releasePointerCapture(e.pointerId);
       const dy = e.clientY - y0;
-      if (dy < -40 && this.state === 'half') this.set('full');
+      if (Math.abs(dy) < 6) this.set(this.state === 'full' ? 'half' : 'full'); // a tap
+      else if (dy < -40 && this.state === 'half') this.set('full');
       else if (dy > 40) this.set(this.state === 'full' ? 'half' : 'peek');
     });
   }

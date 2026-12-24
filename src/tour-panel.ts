@@ -42,12 +42,33 @@ function wikiLink(title: string): HTMLElement {
 }
 
 export class TourPanel {
+  // The heading, progress line and ◀ ▶ stay put; only the text between them scrolls and is redrawn.
+  private contents = button('ghost contents', '', () => this.tour && this.showTour(this.tour, this.stop), 'Contents of this tour');
+  private bar = el('div', 'tour-bar');
+  private body = el('div', 'tour-body');
+  private prev = button('ghost', '◀ Back', () => this.step(-1), 'Previous stop');
+  private next = button('primary', 'Next ▶', () => this.step(1), 'Next stop');
+  private count = el('span', 'count');
+  private nav = el('div', 'tour-nav');
+  private title = el('h2', 'tour-title');
   private precisionEl: HTMLElement | null = null;
+  private tour: Tour | null = null;
+  private stop: string | undefined;
 
-  constructor(private root: HTMLElement, private cb: TourCallbacks) {}
+  constructor(root: HTMLElement, private cb: TourCallbacks) {
+    // The sheet's own ✕ (#panel-close) ends the tour; main.ts handles it.
+    const head = el('div', 'tour-head');
+    head.append(this.title, this.contents);
+    const track = el('div', 'tour-progress');
+    track.append(this.bar);
+    this.nav.append(this.prev, this.count, this.next);
+    root.append(head, track, this.body, this.nav);
+  }
 
   /** The list of tours. */
   showIndex(list: TourIndexEntry[]) {
+    this.frame(null);
+    this.title.textContent = 'Tours';
     const ul = el('ul', 'tour-list');
     for (const t of list) {
       const li = el('li');
@@ -56,52 +77,46 @@ export class TourPanel {
       li.append(b);
       ul.append(li);
     }
-    this.root.replaceChildren(el('h2', '', 'Tours'), ul);
-    this.root.scrollTop = 0;
+    this.fill(ul);
   }
 
-  /** A tour's sections and their items; `current` is marked. */
+  /** A tour's sections and their items; `current` is marked and its section is open. */
   showTour(t: Tour, current?: string) {
-    const out: HTMLElement[] = [this.header(t)];
-    if (t.blocs?.length) out.push(this.legend(t));
+    this.frame(t, current);
+    const out: HTMLElement[] = [el('p', 'tour-summary', t.summary)];
     for (const s of t.sections) {
       const det = el('details', 'tour-sec');
-      det.open = !current || s.id === current || s.items.some((i) => i.id === current);
+      det.open = t.sections.length < 3 || s.id === current || s.items.some((i) => i.id === current);
       const sum = el('summary', '', s.title);
-      det.append(sum);
+      sum.append(el('span', 'n', String(s.items.length + 1)));
       const ul = el('ul', 'tour-items');
       ul.append(this.row(s, current, 'Introduction'));
       for (const i of s.items) ul.append(this.row(i, current));
-      det.append(ul);
+      det.append(sum, ul);
       out.push(det);
     }
-    this.root.replaceChildren(...out);
-    this.precisionEl = null;
+    this.fill(...out);
+    this.body.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' });
   }
 
-  /** One stop: title, date and border precision, text, Wikipedia link, ◀ / ▶. */
+  /** One stop: title, date and border precision, text, Wikipedia link. */
   showStop(t: Tour, id: string, precision = '') {
     const found = findStop(t, id);
     if (!found) return this.showTour(t);
-    const { stop, index } = found;
-    const all = stops(t);
-    const out: HTMLElement[] = [this.header(t)];
-    out.push(button('ghost back', '◀ Sections', () => this.showTour(t, id)));
+    this.frame(t, id);
+    const { stop } = found;
     const sec = isSection(stop);
-    out.push(el('h3', '', sec ? stop.title : (stop as Item).title));
-    const when = !sec && (stop as Item).when ? (stop as Item).when! : formatDate(parseDate(stop.date)!);
+    const out: HTMLElement[] = [];
+    if (!sec) out.push(el('div', 'kicker', t.sections.find((s) => s.items.includes(stop as Item))!.title));
+    out.push(el('h3', '', stop.title));
     const meta = el('div', 'meta');
-    meta.append(el('div', '', sec ? when : `${ICON[(stop as Item).kind] ?? ''} ${when}`.trim()));
+    if (!sec) meta.append(el('div', 'when', `${ICON[(stop as Item).kind] ?? ''} ${(stop as Item).when ?? formatDate(parseDate(stop.date)!)}`.trim()));
     this.precisionEl = el('div', 'prec', precision);
     meta.append(this.precisionEl);
     out.push(meta);
-    if (stop.blocs && t.blocs?.length) out.push(this.legend(t));
+    const legend = this.legend(t, stop);
+    if (legend) out.push(legend);
     out.push(...paragraphs(sec ? (stop as Section).intro : (stop as Item).text));
-    if (sec) {
-      const ul = el('ul', 'tour-items');
-      for (const i of (stop as Section).items) ul.append(this.row(i));
-      out.push(ul);
-    } else if ((stop as Item).wiki) out.push(wikiLink((stop as Item).wiki!));
     if (stop.arrows?.length) {
       const ul = el('ul', 'tour-items arrows');
       for (const aid of stop.arrows) {
@@ -113,15 +128,8 @@ export class TourPanel {
       }
       out.push(ul);
     }
-    const nav = el('div', 'tour-nav');
-    const prev = button('ghost', '◀', () => this.cb.go(all[index - 1].id), 'Previous stop');
-    const next = button('ghost', '▶', () => this.cb.go(all[index + 1].id), 'Next stop');
-    prev.disabled = index === 0;
-    next.disabled = index === all.length - 1;
-    nav.append(prev, el('span', 'count', `${index + 1} / ${all.length}`), next);
-    out.push(nav);
-    this.root.replaceChildren(...out);
-    this.root.scrollTop = 0;
+    if (!sec && (stop as Item).wiki) out.push(wikiLink((stop as Item).wiki!));
+    this.fill(...out);
   }
 
   /** Border precision arrives after the borders load. */
@@ -131,31 +139,58 @@ export class TourPanel {
 
   /** A treaty line's text; Back returns to the stop it came from. */
   showArrow(t: Tour, a: Arrow, from?: string) {
-    const out: HTMLElement[] = [this.header(t)];
-    out.push(button('ghost back', '◀ Back', () => (from ? this.showStop(t, from) : this.showTour(t))));
+    const out: HTMLElement[] = [button('ghost back', '◀ Back to the stop', () => (from ? this.showStop(t, from) : this.showTour(t)))];
     out.push(el('h3', '', a.label), ...paragraphs(a.text));
     if (a.wiki) out.push(wikiLink(a.wiki));
-    this.root.replaceChildren(...out);
+    this.fill(...out);
     this.precisionEl = null;
-    this.root.scrollTop = 0;
   }
 
-  private header(t: Tour): HTMLElement {
-    // The sheet's own ✕ (#panel-close) ends the tour; main.ts handles it.
-    return el('h2', 'tour-title', t.title);
+  private step(by: number) {
+    if (!this.tour) return;
+    const all = stops(this.tour);
+    const to = all[all.findIndex((s) => s.id === this.stop) + by];
+    if (to) this.cb.go(to.id);
   }
 
-  private legend(t: Tour): HTMLElement {
+  private fill(...nodes: HTMLElement[]) {
+    this.body.replaceChildren(...nodes);
+    this.body.scrollTop = 0;
+  }
+
+  /** The fixed parts: heading, how far along, and which way ◀ ▶ can go. No tour: just the heading. */
+  private frame(t: Tour | null, stop?: string) {
+    this.tour = t;
+    this.stop = stop;
+    this.precisionEl = null;
+    this.title.hidden = Boolean(t);
+    this.contents.hidden = this.nav.hidden = !t;
+    if (!t) return void (this.bar.style.width = '0');
+    const n = stops(t).length;
+    const i = stop ? findStop(t, stop)?.index ?? 0 : 0;
+    this.contents.textContent = `☰ ${t.title}`;
+    this.count.textContent = `${i + 1} / ${n}`;
+    this.bar.style.width = `${((i + 1) / n) * 100}%`;
+    this.prev.disabled = i === 0;
+    this.next.disabled = i === n - 1;
+  }
+
+  /** What the colours and lines on the map mean at this stop. */
+  private legend(t: Tour, stop: Section | Item): HTMLElement | null {
     const ul = el('ul', 'tour-legend');
-    for (const b of t.blocs!) {
+    const entry = (cls: string, text: string, colour?: string) => {
       const li = el('li');
-      const sw = el('span', 'sw');
-      sw.style.background = b.color;
-      li.append(sw, document.createTextNode(b.name));
+      const sw = el('span', cls);
+      if (colour) sw.style.background = colour;
+      li.append(sw, document.createTextNode(text));
       ul.append(li);
+    };
+    if (stop.blocs) {
+      for (const b of t.blocs ?? []) entry('sw', b.name, b.color);
+      entry('sw neutral', 'Neutral');
     }
-    ul.append(el('li', 'neutral', 'Unshaded: neutral'));
-    return ul;
+    for (const f of t.fronts ?? []) if (stop.fronts?.includes(f.id)) entry('sw front', f.label);
+    return ul.childElementCount ? ul : null;
   }
 
   private row(s: Section | Item, current?: string, label?: string): HTMLElement {

@@ -1,7 +1,7 @@
 // Headless check of era tabs, Next change and speed against a running dev server (npm run dev -- --port 5174).
-import { chromium } from 'playwright-core';
+import { launch } from './browser.mjs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await launch();
 const errors = [];
 let fail = 0;
 const check = (ok, msg) => { if (!ok) fail++; console.log(ok ? 'PASS' : 'FAIL', msg); };
@@ -30,7 +30,7 @@ for (const width of [320, 360, 375, 390]) {
       tabsFit: tabs.every((t) => t.scrollWidth <= t.clientWidth),
     };
   });
-  const want = width < 360 ? ['Pre', 'Anc.', 'Med.', '1500s', '1800s', '1945+'] : ['Pre', 'Ancient', 'Medieval', '1500s', '1800s', '1945+'];
+  const want = width < 360 ? ['Early', 'Anc.', 'Med.', '1500+', '1800+', '1945+'] : ['Early', 'Ancient', 'Medieval', '1500+', '1800+', '1945+'];
   check(JSON.stringify(layout.tabs) === JSON.stringify(want), `${width}px tab labels ${layout.tabs}`);
   check(layout.dateFits, `${width}px full date (with year) fits in its box`);
   check(layout.tabsFit, `${width}px no tab label is cut off`);

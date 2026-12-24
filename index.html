@@ -7,7 +7,7 @@
     <link rel="icon" href="./icons/favicon-32.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <meta name="theme-color" content="#0b1320" />
+    <meta name="theme-color" content="#080d15" />
     <meta name="description" content="Pick a date and see the world's borders at that moment in history." />
   </head>
   <body>
@@ -16,13 +16,14 @@
     <header class="topbar">
       <h1>History Globe</h1>
       <div class="top-actions">
+        <button id="tours-btn" class="pill" aria-label="Guided tours">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg>Tours</button>
         <button id="search-btn" class="ghost icon" aria-haspopup="true" aria-expanded="false" aria-label="Search for a country or empire">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         </button>
         <button id="more-btn" class="ghost icon" aria-haspopup="true" aria-expanded="false" aria-label="More">⋯</button>
       </div>
       <div id="more-menu" class="layers menu" hidden>
-        <button id="tours-btn" class="ghost" aria-label="Guided tours">Tours</button>
         <button id="share-btn" class="ghost" aria-label="Share a link to this view">Share</button>
         <a class="menu-link" href="https://ko-fi.com/J2Y62A9SV0" target="_blank" rel="noopener">Support on Ko-fi</a>
         <button id="about-btn" class="ghost" aria-label="About and sources">About</button>
@@ -40,9 +41,16 @@
         <ul id="search-results" role="listbox"></ul>
       </div>
     </aside>
-    <div id="peek" class="peek">Tap a country, or search</div>
+    <div id="peek" class="peek">
+      <div id="peek-hint">Tap a country, or <button id="peek-tours" class="link">take a tour</button></div>
+      <div id="peek-tour" hidden>
+        <button id="peek-prev" class="ghost" aria-label="Previous stop">◀</button>
+        <button id="peek-open" class="ghost" aria-label="Show the text"></button>
+        <button id="peek-next" class="ghost" aria-label="Next stop">▶</button>
+      </div>
+    </div>
 
-    <button id="events-btn" class="map-btn" aria-pressed="true" aria-label="Show battles, treaties and cities" title="Battles, treaties and cities"><span class="dot ev"></span></button>
+    <button id="events-btn" class="map-btn" aria-pressed="true" aria-label="Show battles, treaties and cities" title="Battles, treaties and cities"><span class="dot ev"></span>Events</button>
 
     <footer class="timebar">
       <div class="row">
@@ -52,7 +60,7 @@
           <input id="date-input" aria-label="Date" autocomplete="off" spellcheck="false" />
         </form>
         <button id="next" aria-label="Forward one step">›</button>
-        <button id="next-change" class="hi" aria-label="Next change" title="Jump to the next date the borders change"><span class="lbl">Next </span>▸</button>
+        <button id="next-change" class="hi" aria-label="Next change" title="Jump to the next date the borders change"><span class="lbl">Next change </span>▸|</button>
       </div>
       <div id="eras" class="eras" role="tablist" aria-label="Era"></div>
       <input id="slider" type="range" aria-label="Timeline" />

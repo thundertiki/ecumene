@@ -1,7 +1,7 @@
 // Headless check of the "what changed" outline against a running dev server (npm run dev -- --port 5174).
-import { chromium } from 'playwright-core';
+import { launch } from './browser.mjs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -18,6 +18,6 @@ const r = await page.evaluate(() => {
 });
 const ok = /Germany/.test(r.toast) && r.flashed > 0;
 console.log(ok ? 'PASS' : 'FAIL', JSON.stringify(r), errors);
-await page.screenshot({ path: process.argv[2] ?? 'changes.png' }).catch(() => {});
+if (process.argv[2]) await page.screenshot({ path: process.argv[2] }).catch(() => {});
 await browser.close();
 process.exit(ok && !errors.length ? 0 : 1);

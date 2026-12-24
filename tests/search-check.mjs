@@ -1,7 +1,7 @@
 // Headless check of the search box against a running dev server (npm run dev -- --port 5174).
-import { chromium } from 'playwright-core';
+import { launch } from './browser.mjs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));

@@ -3,12 +3,10 @@
 Full ordered plan: `docs/roadmap.md`.
 
 ## World War I tour
-- Next tour (large, with alliances); Ben reviews the text before release. Read `docs/tours.md` first.
-- The engine's alliance blocs, treaty lines and flat view are so far used only by the test fixture.
-- After it: empires 1886–1975, WWII, and a suggestion box (Google Form vs GitHub issue form not decided).
+- Two wordings in Verdun's agreed sample text, for Ben: the 700,000 are casualties (killed, wounded, missing or
+  captured), not only "killed or wounded"; the Somme was a joint British and French offensive.
 
 ## Unverified on a real phone
-- Tours: panel at half height, ▲ Tour peek hint, Back to tour, treaty line taps, flat view.
-- 0.5.0: sheet drag and heights, long-press on play for speed, keyboard with full-height search, Medieval tab label width.
+- How smooth the map is with relief and rivers; the tour sheet at half height and the strip left when it is swiped away.
+- 0.5.0: sheet drag and heights, long-press on play for speed, keyboard with full-height search.
 - Older: APK since 0.1.2 (edge-to-edge margins), Windows installer run-through, Share button (share sheet / copy).
-- Dot density around 1945.

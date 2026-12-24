@@ -21,4 +21,12 @@ get https://raw.githubusercontent.com/cran/cshapes/master/inst/extdata/cshapes_2
 
 # Tier C: Natural Earth admin-0 50m (public domain)
 get https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson "$RAW/ne_50m_admin0.geojson"
+
+# Rivers, lakes and hill shading: Natural Earth (public domain), for physical.mjs and relief.py
+mkdir -p "$RAW/ne"
+for f in ne_10m_rivers_lake_centerlines ne_10m_rivers_europe ne_50m_lakes; do
+  get "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/$f.geojson" "$RAW/ne/$f.geojson"
+done
+get https://naciscdn.org/naturalearth/50m/raster/SR_50M.zip "$RAW/ne/SR_50M.zip"
+[ -s "$RAW/ne/SR_50M.tif" ] || unzip -qo "$RAW/ne/SR_50M.zip" -d "$RAW/ne"
 echo done
