@@ -35,7 +35,7 @@ Project state and Ben's next actions: Beacon project "History Globe".
 - Installers (output in `release/`, git-ignored): `npm run dist:win` (Electron, NSIS x64, unsigned) and
   `npm run dist:android` (Capacitor, debug-signed APK; JDK 21 + Android SDK paths in git-ignored
   `pipeline/android-build.local.json`).
-  Shells: `desktop/main.cjs` (serves `dist/` over `app://`), `android/` (Capacitor). Icons: `build/`.
+  Shells: `desktop/main.cjs` (serves `dist/` over `app://`), `android/` (Capacitor). Icons: drawn by `pipeline/icon.mjs`.
 ## How this repo works (description, not rules)
 The only rules are the hard lines in the global core (`../agents/global-core.md`). Everything here and in
 `docs/` is the current design, open to proposals.

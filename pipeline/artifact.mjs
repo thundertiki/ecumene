@@ -19,7 +19,7 @@ const keep = [
 const page = [
   ...keep,
   // Single dark look by design; full-height map inside the artifact's safe-area padding.
-  '<style>:root{color-scheme:dark;background:#0b1320}html,body{height:100%;background:#0b1320}</style>',
+  '<style>:root{color-scheme:dark;background:#080d15}html,body{height:100%;background:#080d15}</style>',
   body.trim(),
 ].join('\n');
 writeFileSync(join(DIR, 'page.html'), page + '\n');

@@ -16,7 +16,9 @@ Scripts in `pipeline/`, run in this order:
 9. `rulers.mjs` pulls rulers and capitals from Wikidata into `rulers.json` (after `entities.mjs`).
 10. `physical.mjs` makes `physical.json` (rivers and lakes) and `relief.py` makes `public/relief/` (hill shading
     tiles; Python with numpy, and ImageMagick). Independent of the others; run only when their look changes.
-11. `artifact.mjs` packages the artifact.
+11. `icon.mjs` draws the app icon and Android's start screen, every size, from the map data and `src/palette.ts`; run
+    only when the icon changes.
+12. `artifact.mjs` packages the artifact.
 
 `public/data/human.json` (early human sites and routes) is hand-written: keep dates hedged.
 `public/data/` is generated, but committed so the site builds without running the pipeline.

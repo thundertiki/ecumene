@@ -14,7 +14,7 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
     height: 860,
-    backgroundColor: '#0b1320',
+    backgroundColor: '#080d15',
     title: 'History Globe',
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true },
