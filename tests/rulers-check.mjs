@@ -14,7 +14,7 @@ for (const [d, q, key, want] of cases) {
   await page.evaluate((d) => window.hg.setDate(d), d);
   await page.waitForTimeout(1500);
   await page.evaluate((a) => window.hg.goTo({ name: a.q, tier: 'B', key: a.key, date: a.d, span: '' }), { q, key, d });
-  await page.waitForFunction(() => /Ruler|Capital/.test(document.querySelector('#panel .meta')?.textContent ?? ''), null, { timeout: 60000 }).catch(() => {});
+  await page.waitForFunction((want) => document.querySelector('#panel .meta')?.textContent.includes(want), want, { timeout: 20000 }).catch(() => {});
   const meta = await page.evaluate(() => document.querySelector('#panel .meta')?.textContent);
   const ok = meta?.includes(want);
   if (!ok) fail++;

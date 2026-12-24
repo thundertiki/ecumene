@@ -33,6 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
+      fail-fast: false # one failure must not hide the others
       matrix:
         shard: [1, 2, 3]
     env:
