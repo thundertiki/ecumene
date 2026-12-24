@@ -3,8 +3,8 @@
 Full ordered plan: `docs/roadmap.md`.
 
 ## The name
-- Ben 2026-12-23: "I don't like the name History Globe". Candidates and what was checked: `docs/market-research.md`, "Names".
-  It is his pick; the app id, the web address and the store listing follow it, so it comes before a store release.
+- Ben 2026-12-23 picked **Ecumene** (`/ˈɛk.jʊˌmiːn/`, "EK-yoo-meen"), keeping the original app icon for now and deciding a byline later. Checked candidates: `docs/market-research.md`, "Names".
+- Ben's call before or during the rename: whether to buy `ecumene.app` (free as of 2026-12-23) and whether to rename the GitHub repo from `history-globe` to `ecumene`.
 
 ## Unverified on a real phone
 - How smooth the map is with relief and rivers; the tour sheet at half height and the strip left when it is swiped away.

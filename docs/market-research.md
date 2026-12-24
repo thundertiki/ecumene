@@ -182,14 +182,33 @@ have to be combined.
 
 ## Names (2026-12-23)
 
-Checked: Apple's US store and Google Play for the same name, .com and .app at the registries. Trademarks were not checked.
+Checked: Apple's US store and Google Play for the same name, `.com` and `.app` at the registries (RDAP), and preliminary USPTO software trademark web searches.
 
-| Name | Stores | .com | .app |
-|---|---|---|---|
-| Bygone Borders | none | free | free |
-| Once Were Empires | none | free | free |
-| Whenworld | none | taken | free |
-| Yesterlands | none (Yesterland is a Disneyland history site) | taken | free |
-| Shifting Borders | none | taken | free |
+**Chosen:** **Ecumene** (`/ˈɛk.jʊˌmiːn/`, "EK-yoo-meen" — Greek *oikouménē*, "the inhabited world"; human-centered and materialist without fantasy or kitsch). Stores: none (closest are *Ecumeni* church app and *Ekumen* utility). Domains: `ecumene.app` free, `ecumene.com` taken. Trademarks: no active USPTO software mark (*Ecumen* is a senior-care org in healthcare/housing). Keeping the original globe icon for now; byline to be decided later.
 
-Out: Atlas of Then (a site under that name went up in December 2026), Chronoglobe, Epoch Atlas and WhereWhen (apps).
+| Name | Stores | .com | .app | USPTO (preliminary) |
+|---|---|---|---|---|
+| **Ecumene** (chosen) | none | taken | free | clear (*Ecumen* in senior care) |
+| World by Date | none | free | free | clear |
+| World by Year | none | taken | free | clear |
+| Worldplot | none | taken | free | clear |
+| World Redrawn | none | free | free | clear |
+| Shifting Frontiers | none | free | free | clear |
+| Frontiers of Time | none | free | free | clear |
+| Tracing Frontiers | none | free | free | clear |
+| Old Frontiers | none | free | free | clear |
+| Vanished Borders | none | free | free | clear |
+| Bygone Borders | none | free | free | clear |
+| Once Were Empires | none | free | free | clear |
+| Shifting Borders | none | taken | free | clear |
+| Peopled Earth | none | free | free | clear |
+| Peopled World | none | free | free | clear |
+| World We Made | none | taken | free | clear |
+| Material Atlas | none | taken | free | clear |
+| World in Time | none | taken | free | clear |
+| Shaped Earth | none | taken | free | clear |
+| Any Year | none | taken | free | clear |
+| Whenworld | none | taken | free | not checked |
+| Yesterlands | none (Yesterland is a Disneyland history site) | taken | free | not checked |
+
+Out: Atlas of Then (a site under that name went up in December 2026), Chronoglobe, Epoch Atlas, WhereWhen, Redrawn, Annum, Tempora, Aevum, Atlas of Eras, Human Atlas, Earthworks, World Survey, YearMap (apps/games), Ortelius (`.com`/`.app` taken), Worldsearch (`.com`/`.app` taken, "Word Search" collision), Every Frontier (used by *Every*), Worldtrace (`.com`/`.app` taken, *WorldTracer* collision), Human Ground (USPTO filing).
