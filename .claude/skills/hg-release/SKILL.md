@@ -5,19 +5,22 @@ description: Release a new History Globe version - bump the version, build the W
 
 # Release History Globe
 
-Run from `history-globe`. Use `npm --prefix <repo>` and absolute paths (no `cd <path> &&`).
+Run from `history-globe`.
 
 ## Steps
 1. **Check:** `npx tsc -p <repo>` and `npx vitest run --root <repo>` pass; `git status` shows only this change.
 2. **Version:** bump `version` in `package.json` (patch for fixes, minor for features).
-3. **Build all three** (each writes to `release/` or `dist-artifact/`):
+3. **Push the code first, without the README's new version** (its download links must not point at files that do not exist
+   yet), then build. From `hub`: Android and the artifact there; Windows over `ssh -n pc` in its clone of this repo (pull,
+   `npm ci`, `npm run dist:win`), then `scp` the installer into `release/` here.
+   **Build all three** (each writes to `release/` or `dist-artifact/`):
    - `npm run dist:win` → `release/History-Globe-Setup-<v>-x64.exe`
    - `npm run dist:android` → `release/History-Globe-<v>.apk` (paths in git-ignored
      `pipeline/android-build.local.json`)
    - `npm run build:artifact` → `dist-artifact/page.html` + `files.json`
 4. **Artifact:** publish `dist-artifact/page.html` with `root: history-globe/dist-artifact` to the same URL
-   (https://claude.ai/artifact/3Ck65tQB94o5MNWLYACfxv). Pass only changed files in `files` (always `app.js`,
-   `app.css`; plus any `data/...` the change touched; `files.json` lists them all). Untouched files are kept. The tool may refuse until it has seen the live
+   (https://claude.ai/artifact/3Ck65tQB94o5MNWLYACfxv), served as `index.html`. Pass only changed files in `files` (always
+   `app.js`, `app.css`; plus any `data/...` the change touched; `files.json` lists them all). Untouched files are kept. The tool may refuse until it has seen the live
    version and the old `app.js`/`app.css`: publish again, then pass `overwrite_unread: ["app.js", "app.css"]`
    (they are build outputs of this repo, so replacing them is the point).
 5. **README:** replace the old version number in the Download table (`sed s/<old>/<new>/g README.md`).
