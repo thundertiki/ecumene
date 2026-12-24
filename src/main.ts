@@ -1,158 +1,52 @@
+// Starts the app and connects its parts. Each part owns its own state: view.ts the date and borders, camera.ts every
+// move of the map, tour-control.ts the open tour, cards.ts the open card, date-bar.ts, playback.ts, search-view.ts and
+// overlays.ts their controls.
 import './style.css';
-import maplibregl from 'maplibre-gl';
-import { Globe, Hit } from './globe';
+import { Globe } from './globe';
 import { Panel } from './panel';
 import { initAbout } from './about';
-import { HDate, decimalYear, formatDate, ordinal, parseDate, yearLabel } from './dates';
-import { SLIDER_MAX, ERAS, eraOf, eraRange, posToDate, dateToPos, normalize, step } from './timeline';
-import { Manifest, Pick, pickBorders } from './borders';
+import { HDate, formatDate, parseDate } from './dates';
+import { normalize } from './timeline';
+import { Manifest } from './borders';
 import { nameAt } from './names';
-import { timelineFor } from './history';
-import { Result, Row, search } from './search';
-import { changedFeatures } from './changes';
-import { Sheet, sheetPadding, type SheetState } from './sheet';
-import { type Tour, type TourIndexEntry, validateTour, stops, findStop, blocLookup, zoomFor, parseTourHash, tourHash } from './tours';
-import { TourPanel } from './tour-panel';
+import type { Row } from './search';
+import { Sheet } from './sheet';
+import { parseTourHash } from './tours';
+import { $, showToast } from './dom';
+import { parseHash, viewHash } from './links';
+import { View } from './view';
+import { Camera } from './camera';
+import { Cards } from './cards';
+import { DateBar } from './date-bar';
+import { Menu } from './menu';
+import { Overlays } from './overlays';
+import { Playback } from './playback';
+import { SearchView } from './search-view';
+import { TourControl } from './tour-control';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
 /** Share links always point at the public web app, whichever version (artifact, installer) made them. */
 const SITE = 'https://thundertiki.github.io/ecumene/';
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const now = new Date();
 const today: HDate = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
-
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const slider = $<HTMLInputElement>('slider');
-const input = $<HTMLInputElement>('date-input');
-const precision = $('precision');
-const toast = $('toast');
-
-// Keep the info card above the date bar, whose height depends on the device's font size and safe area. The bar is
-// hidden on phones during a tour; the card then goes down to the edge.
-const timebar = document.querySelector<HTMLElement>('.timebar')!;
-const barSpace = () => (timebar.offsetHeight ? Math.ceil(window.innerHeight - timebar.getBoundingClientRect().top) : 0);
-new ResizeObserver(() => document.documentElement.style.setProperty('--timebar-h', `${barSpace()}px`)).observe(timebar);
-
-let toastTimer: ReturnType<typeof setTimeout> | undefined;
-function showToast(msg: string) {
-  toast.textContent = msg;
-  toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toast.hidden = true), 4000);
-}
-
-function hashOf(h: HDate): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return h.d ? `${h.y}-${p(h.m!)}-${p(h.d)}` : h.m ? `${h.y}-${p(h.m)}` : String(h.y);
-}
-
-/** Link hash: `#<date>/<lng>,<lat>,<zoom>/<place>`; the last two parts are optional. */
-function parseHash(hash: string) {
-  const [d = '', cam = '', place = ''] = hash.replace(/^#/, '').split('/').map((x) => decodeURIComponent(x));
-  const [lng, lat, zoom] = cam.split(',').map(Number);
-  return {
-    date: parseDate(d),
-    cam: cam && [lng, lat, zoom].every(Number.isFinite) ? { center: [lng, lat] as [number, number], zoom } : undefined,
-    place: place || undefined,
-  };
-}
-
-/** The key a link uses for a polity: its name before 1886, its CShapes code to 2019, its name after. */
-function placeKey(pl: { tier: string; props: Record<string, any> }): string {
-  const p = pl.props;
-  return String(pl.tier === 'A' ? p.NAME : pl.tier === 'B' ? p.gwcode : p.name ?? p.NAME ?? p.sov);
-}
-
-function precisionText(p: Pick, date: HDate): string {
-  if (p.tier === 'A') {
-    if (date.y < -9999) {
-      const ago = Math.round((1950 - date.y) / 1000) * 1000;
-      // Before the oldest snapshot the map is that snapshot (species ranges c. 125,000 years ago).
-      const map = date.y < p.snapshotYear! ? ` · map from ${yearLabel(p.snapshotYear!)}` : '';
-      return `c. ${ago.toLocaleString('en-US')} years ago · speculative${map}`;
-    }
-    return `Borders as of c. ${yearLabel(p.snapshotYear!)} (snapshot)`;
-  }
-  if (p.tier === 'B') return 'Borders on this day';
-  return 'Present-day borders';
-}
-
-/** Events shown around the date: wide in the distant past (sparse, approximate), narrow near the present. */
-const eventWindow = (h: HDate) => (h.y < 1500 ? 25 : h.y < 1886 ? 5 : 1);
-
-// Layer toggles are a per-device preference.
-// Early humans always show before AD 1500; only the events dots can be turned off.
-const layers = { events: true };
-const overlays = () => ({ events: layers.events, human: true });
-try {
-  layers.events = JSON.parse(localStorage.getItem('hg-layers') ?? '{}').events !== false;
-} catch {
-  /* storage unavailable */
-}
-
-const samePadding = (a: object, b: object) => (['top', 'bottom', 'left', 'right'] as const).every((k) => Math.abs((a as any)[k] - (b as any)[k]) < 1);
 
 async function main() {
   const json = (f: string) => fetch(`${DATA}/${f}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f))));
   const [manifest, entities] = await Promise.all([json('borders/index.json') as Promise<Manifest>, json('entities.json')]);
   const globe = new Globe('map', DATA, new URL(`${import.meta.env.BASE_URL}fonts/`, location.href).href);
+  const { map } = globe;
   const panel = new Panel(entities, (c, iso) => {
     const p = globe.ownerProps(c, iso);
     return p ? nameAt(p, iso) : undefined;
   }, DATA);
   initAbout();
 
-  // The bottom sheet (phones) and the right-hand card (wide screens) are the same element. While it is open on
-  // a phone the map is padded by its height and zoomed out a little, so the globe stays centred in what is visible.
-  const phone = window.matchMedia('(max-width: 640px)');
-  const paddingFor = (state: SheetState, height: number) => sheetPadding(state, height, phone.matches, barSpace(), $('panel').offsetWidth + 16);
-  let sheetZoom: { before: number; applied: number } | null = null;
-  let sheetCentre: [number, number] | undefined; // tapped spot to bring into view when the sheet opens
-  let tourState: { tour: Tour; stop: string } | null = null; // the open tour and the stop the map shows
-  // While a stop's camera flight runs, sheet height changes only record the padding (applied when it lands).
-  let tourFlight: { pad: ReturnType<typeof sheetPadding> | null } | null = null;
-  const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour') }, (state, height) => {
-    const map = globe.map;
-    document.body.classList.toggle('sheet-full', state === 'full');
-    if (state === 'peek') {
-      // Closed by any route (close button, Escape, swipe, date change): clear the outline and the search state.
-      globe.select(undefined);
-      $('search-btn').setAttribute('aria-expanded', 'false');
-      writeHash();
-    }
-    syncTourChrome();
-    const pad = paddingFor(state, height); // after the line above: a tour hides the date bar on phones
-    if (state === 'peek' || !phone.matches) {
-      if (tourFlight) {
-        tourFlight.pad = pad;
-        return;
-      }
-      if (!sheetZoom && samePadding(pad, map.getPadding())) return;
-      // Put the zoom back only if the person has not zoomed since the sheet opened.
-      const back = sheetZoom && Math.abs(map.getZoom() - sheetZoom.applied) < 0.05 ? { zoom: sheetZoom.before } : {};
-      sheetZoom = null;
-      map.easeTo({ padding: pad, ...back, duration: 300 });
-      return;
-    }
-    // A tour stop's camera flight already uses the sheet's padding; an ease here would cancel the flight.
-    if (tourFlight) {
-      tourFlight.pad = pad;
-      return;
-    }
-    // Zoom out once when the sheet opens; later height changes (summary loads, More) only move the padding.
-    const opening = !sheetZoom;
-    if (!sheetZoom) sheetZoom = { before: map.getZoom(), applied: Math.max(1, map.getZoom() - 0.3) };
-    map.easeTo({ padding: pad, ...(opening && { zoom: sheetZoom.applied }), ...(sheetCentre && { center: sheetCentre }), duration: 300 });
-    sheetCentre = undefined;
-  });
-  /** The zoom at which the whole globe just fits the space above the date bar (slightly over the edges on phones). */
-  function homeZoom(): number {
-    const across = Math.min(window.innerWidth * (phone.matches ? 1.12 : 0.9), window.innerHeight - barSpace() - 90);
-    const lat = (globe.map.getCenter().lat * Math.PI) / 180;
-    return Math.max(0.6, Math.log2((across * Math.PI * Math.cos(lat)) / 512));
-  }
-  const searchRows: Promise<Row[]> = json('search.json').catch(() => []);
+  const tourLink = parseTourHash(location.hash); // read before the first render rewrites the address
+  const link = parseHash(location.hash);
+  const camera = new Camera(map);
+  camera.start(link.cam);
 
+  const rows: Promise<Row[]> = json('search.json').catch(() => []);
   // Secondary data loads after the first map is up.
   let presence: Record<string, number[]> = {};
   const extras = Promise.all([json('presence.json'), json('events.json'), json('human.json')])
@@ -162,80 +56,48 @@ async function main() {
     })
     .catch((e) => console.error('overlays', e));
 
-  const tourLink = parseTourHash(location.hash); // read before the first render rewrites the address
-  const link = parseHash(location.hash);
-  globe.map.jumpTo({ padding: paddingFor('peek', 0), ...(link.cam ?? { zoom: homeZoom() }) });
-  let date: HDate = link.date ?? { y: 1914, m: 7, d: 28 };
-  date = normalize(date, today);
-  let pick = pickBorders(date, manifest);
-  let renderSeq = 0;
-  let shown: Hit | null = null; // what the card shows, for timeline jumps and links
+  // The bottom sheet (phones) and the right-hand card (wide screens) are the same element.
+  const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour') }, (state, height) => {
+    document.body.classList.toggle('sheet-full', state === 'full');
+    if (state === 'peek') {
+      // Closed by any route (close button, Escape, swipe, date change): clear the outline and the search state.
+      globe.select(undefined);
+      searchView.collapsed();
+      writeHash();
+    }
+    tours.syncChrome(); // before the padding is measured: a tour hides the date bar on phones
+    camera.followSheet(state, height);
+  });
 
-  let prevView: { date: HDate; pick: Pick; features: any } | null = null; // what was on the map before this render
-
-  /** Dots follow the date; while the slider is moving they hide and return once it settles (no flicker). */
-  let overlayTimer: ReturnType<typeof setTimeout> | undefined;
-  function refreshOverlays(moving: boolean) {
-    clearTimeout(overlayTimer);
-    const apply = () => extras.then(() => globe.updateOverlays(decimalYear(date), eventWindow(date), overlays()));
-    if (!moving) return void apply();
-    extras.then(() => globe.hideOverlays());
-    overlayTimer = setTimeout(apply, 250);
-  }
-
-  /**
-   * Draw the borders for `date`. `flash`: outline the polities that changed since the previous date (stepping, not
-   * dragging or playing). Resolves true when this render is still the latest one (its borders are the ones shown).
-   */
-  async function render(fromSlider = false, flash = false, force = false): Promise<boolean> {
-    const before = prevView;
-    pick = pickBorders(date, manifest);
-    input.value = formatDate(date);
-    input.classList.remove('bad');
-    precision.textContent = precisionText(pick, date);
-    showEra(eraOf(date));
-    if (!fromSlider) slider.value = String(dateToPos(date, today));
-    fillTrack();
+  const stopPlay = () => play.stop();
+  const menu = new Menu();
+  const view = new View(globe, manifest, normalize(link.date ?? { y: 1914, m: 7, d: 28 }, today));
+  const tours = new TourControl({ globe, view, camera, sheet, today, json, stopPlay, closeMenu: menu.close, writeHash });
+  const cards = new Cards({ globe, panel, sheet, camera, view, tours, today, stopPlay, writeHash, presence: () => presence });
+  const searchView = new SearchView({ rows, view, camera, cards, sheet, tours, today, stopPlay, closeMenu: menu.close });
+  $('more-btn').addEventListener('click', () => searchView.close());
+  const play = new Playback(view, today, () => {
+    tours.exit();
+    cards.clear();
+  });
+  /** A date chosen by hand ends a tour and closes the card. */
+  const setDate = (h: HDate, how?: { moving?: boolean; flash?: boolean; force?: boolean }) => {
+    tours.exit();
+    cards.clear();
+    return view.show(h, how);
+  };
+  const bar = new DateBar({ view, today, setDate, stopPlay });
+  const overlays = new Overlays(globe, view, extras);
+  view.onPrecision = (text) => bar.setPrecision(text);
+  view.onDate = (moving) => {
+    bar.sync(moving);
     writeHash();
-    const seq = ++renderSeq;
-    refreshOverlays(fromSlider);
-    // Say so when a border file takes a moment (the first 1886–2019 load is about 0.8 MB).
-    const slow = setTimeout(() => seq === renderSeq && (precision.textContent += ' · loading…'), 300);
-    try {
-      await globe.show(pick);
-      if (seq === renderSeq) {
-        precision.textContent = precisionText(pick, date);
-        prevView = { date, pick, features: globe.current };
-        if (flash && before) {
-          const days = force ? 0 : Math.abs(ordinal(date) - ordinal(before.date));
-          const ch = changedFeatures(before.features, before.pick, globe.current, pick, days);
-          if (ch.length) {
-            globe.flash(ch.map((f) => f.id!));
-            const names = [...new Set(ch.map((f) => (pick.tier === 'B' ? nameAt(f.properties!, pick.iso!) : f.properties!.NAME)))];
-            showToast('Changed: ' + names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3} more` : ''));
-          }
-        }
-      }
-    } catch (e) {
-      if (seq === renderSeq) showToast('Could not load borders for this date. Showing the previous map.');
-      console.error(e);
-      return false;
-    } finally {
-      clearTimeout(slow);
-    }
-    return seq === renderSeq;
-  }
+    overlays.refresh(moving);
+  };
 
-  /** Keep the address a shareable link to this view: date, camera and the open polity card. */
+  /** Keep the address a shareable link to this view: date, camera and the open polity card, or the tour's stop. */
   function writeHash(): string {
-    if (tourState) {
-      const t = tourHash(tourState.tour.id, tourState.stop);
-      try { history.replaceState(null, '', t); } catch { /* some embedded frames refuse history changes */ }
-      return t;
-    }
-    const c = globe.map.getCenter();
-    let h = `#${hashOf(date)}/${c.lng.toFixed(2)},${c.lat.toFixed(2)},${globe.map.getZoom().toFixed(1)}`;
-    if (shown?.kind === 'place' && !$('panel').hidden && sheet.viewName === 'card') h += `/${encodeURIComponent(placeKey(shown.place))}`;
+    const h = tours.hash ?? viewHash(view.date, map.getCenter(), map.getZoom(), cards.linkedPlace);
     try {
       history.replaceState(null, '', h);
     } catch {
@@ -243,21 +105,11 @@ async function main() {
     }
     return h;
   }
-  globe.map.on('moveend', () => writeHash());
-
-  /** The feature for a link or timeline key in the borders now shown. */
-  function findPlace(key: string) {
-    const iso = pick.iso;
-    return globe.current?.features.find((x) => {
-      const p = x.properties!;
-      if (pick.tier === 'B') return String(p.gwcode) === key && p.start <= iso! && p.end >= iso!;
-      return placeKey({ tier: pick.tier, props: p }) === key;
-    });
-  }
+  map.on('moveend', () => writeHash());
 
   $('share-btn').addEventListener('click', async () => {
     const url = SITE + writeHash();
-    const title = tourState ? `Ecumene · ${tourState.tour.title}` : `Ecumene · ${formatDate(date)}`;
+    const title = `Ecumene · ${tours.current ? tours.current.tour.title : formatDate(view.date)}`;
     try {
       if (navigator.share) return await navigator.share({ title, url });
     } catch (e) {
@@ -271,504 +123,36 @@ async function main() {
     }
   });
 
-  // ---- Changing the date by hand stops playback and closes the card ----
-  const setDate = (h: HDate, fromSlider = false, flash = false) => {
-    exitTour();
-    date = h;
-    panel.hide();
-    globe.select(undefined);
-    return render(fromSlider, flash);
-  };
-  slider.step = '1';
-  // ---- Era tabs: the slider covers one era at a time ----
-  const erasEl = $('eras');
-  const endLabels = document.querySelectorAll<HTMLElement>('.timebar .row.small > span:not(#precision)');
-  let era = -1;
-  const tabs = ERAS.map((e, i) => {
-    const b = document.createElement('button');
-    b.className = 'era';
-    b.setAttribute('aria-label', e.label);
-    b.setAttribute('role', 'tab');
-    b.addEventListener('click', () => {
-      stopPlay();
-      const [lo, hi] = eraRange(i, today);
-      const pos = Number(slider.value);
-      showEra(i);
-      if (pos < lo || pos > hi) setDate(posToDate(lo, today));
-    });
-    erasEl.append(b);
-    return b;
-  });
-  // Below 360 px the era names abbreviate so six tabs fit one row.
-  const narrow = window.matchMedia('(max-width: 359px)');
-  const labelTabs = () => tabs.forEach((b, i) => (b.textContent = narrow.matches ? ERAS[i].tiny : ERAS[i].short));
-  narrow.addEventListener('change', labelTabs);
-  labelTabs();
-  function showEra(i: number) {
-    if (i === era) return;
-    era = i;
-    const [lo, hi] = eraRange(i, today);
-    slider.min = String(lo);
-    slider.max = String(hi);
-    tabs.forEach((b, k) => {
-      b.classList.toggle('on', k === i);
-      b.setAttribute('aria-selected', String(k === i));
-    });
-    tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    endLabels[0].textContent = i === 0 ? '300,000 BC' : yearLabel(ERAS[i].start);
-    endLabels[1].textContent = i + 1 < ERAS.length ? yearLabel(ERAS[i + 1].start) : 'Today';
-  }
-  // "Next change": jump to the next date the map changes, and outline what changed.
-  $('next-change').addEventListener('click', () => {
-    stopPlay();
-    let to: HDate | null = null;
-    if (pick.tier === 'A') {
-      const y = manifest.tierA.map((s) => s.year).find((s) => s > pick.snapshotYear!);
-      to = y !== undefined ? { y } : { y: 1886, m: 1, d: 1 };
-    } else if (pick.tier === 'B') {
-      const later = (globe.current?.features ?? []).map((f) => f.properties!.start as string).filter((s) => s > pick.iso!).sort()[0];
-      to = later ? parseDate(later) : { y: 2020, m: 1, d: 1 };
-    }
-    if (!to) return showToast('No later changes: this is the present-day map.');
-    exitTour();
-    date = normalize(to, today);
-    panel.hide();
-    globe.select(undefined);
-    render(false, true, true);
-  });
-  const fillTrack = () => slider.style.setProperty('--at', `${((Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min))) * 100}%`);
-  slider.addEventListener('input', () => {
-    stopPlay();
-    setDate(posToDate(Number(slider.value), today), true);
-  });
-  $('prev').addEventListener('click', () => { stopPlay(); setDate(step(date, -1, today), false, true); });
-  $('next').addEventListener('click', () => { stopPlay(); setDate(step(date, 1, today), false, true); });
-  $('date-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const h = parseDate(input.value);
-    if (!h) { input.classList.add('bad'); return; }
-    stopPlay();
-    setDate(normalize(h, today), false, true);
-    input.blur();
-  });
-  input.addEventListener('focus', () => input.select());
   window.addEventListener('keydown', (e) => {
     const el = document.activeElement;
-    if (el === input || el instanceof HTMLInputElement) return;
+    if (el instanceof HTMLInputElement) return;
     // During a tour the plain arrow keys step through it (unless the map has the focus: there they pan).
-    if (tourState && !e.shiftKey && el !== globe.map.getCanvas() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    if (tours.current && !e.shiftKey && el !== map.getCanvas() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
-      return stepTour(e.key === 'ArrowLeft' ? -1 : 1);
+      return tours.step(e.key === 'ArrowLeft' ? -1 : 1);
     }
     if (e.key === 'ArrowLeft' && e.shiftKey) $('prev').click();
     if (e.key === 'ArrowRight' && e.shiftKey) $('next').click();
-    if (e.key === ' ' && document.activeElement === document.body) { e.preventDefault(); $('play').click(); }
-  });
-
-  // ---- Play through time: moves the slider at a steady pace, so deep time and recent decades both pass ----
-  const SPEEDS = [1, 3, 10];
-  let speed = 0;
-  let playing = false;
-  let last = 0;
-  let lastRender = 0;
-  let pos = 0;
-  const playBtn = $('play');
-  function stopPlay() {
-    if (!playing) return;
-    playing = false;
-    playBtn.textContent = '▶';
-    playBtn.setAttribute('aria-label', 'Play through time');
-  }
-  function frame(ts: number) {
-    if (!playing) return;
-    const dt = last ? Math.min(ts - last, 100) : 0;
-    last = ts;
-    // 1× crosses the whole track in about 4 minutes.
-    pos = Math.min(Number(slider.max), pos + (SLIDER_MAX / 240000) * SPEEDS[speed] * dt);
-    if (ts - lastRender > 120 || pos >= Number(slider.max)) {
-      lastRender = ts;
-      slider.value = String(Math.round(pos));
-      const h = posToDate(Math.round(pos), today);
-      if (hashOf(h) !== hashOf(date)) { date = h; render(true); }
-    }
-    if (pos >= Number(slider.max)) return stopPlay();
-    requestAnimationFrame(frame);
-  }
-  // Long press on play cycles the speed (a tap still plays or pauses).
-  let pressTimer: ReturnType<typeof setTimeout> | undefined;
-  let longPressed = false;
-  playBtn.addEventListener('pointerdown', () => {
-    longPressed = false;
-    pressTimer = setTimeout(() => {
-      longPressed = true;
-      speed = (speed + 1) % SPEEDS.length;
-      showToast(`Speed ${SPEEDS[speed]}×`);
-    }, 500);
-  });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) playBtn.addEventListener(ev, () => clearTimeout(pressTimer));
-  playBtn.addEventListener('click', () => {
-    if (longPressed) return void (longPressed = false);
-    if (playing) return stopPlay();
-    exitTour();
-    panel.hide();
-    globe.select(undefined);
-    pos = Number(slider.value) >= Number(slider.max) ? Number(slider.min) : Number(slider.value);
-    playing = true;
-    last = 0;
-    playBtn.textContent = '❚❚';
-    playBtn.setAttribute('aria-label', 'Pause');
-    requestAnimationFrame(frame);
-  });
-
-  // ---- More menu and Events toggle ----
-  const menu = $('more-menu');
-  const moreBtn = $('more-btn');
-  const setMenu = (open: boolean) => {
-    menu.hidden = !open;
-    moreBtn.setAttribute('aria-expanded', String(open));
-  };
-  moreBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    setMenu(Boolean(menu.hidden));
-  });
-  menu.addEventListener('click', () => setMenu(false));
-  document.addEventListener('click', (e) => {
-    if (!menu.hidden && !menu.contains(e.target as Node)) setMenu(false);
-  });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-  const evBtn = $('events-btn');
-  const showEvents = () => {
-    evBtn.setAttribute('aria-pressed', String(layers.events));
-    evBtn.classList.toggle('off', !layers.events);
-  };
-  showEvents();
-  evBtn.addEventListener('click', () => {
-    layers.events = !layers.events;
-    showEvents();
-    try { localStorage.setItem('hg-layers', JSON.stringify(layers)); } catch { /* storage unavailable */ }
-    refreshOverlays(false);
-  });
-
-  // ---- Search: find a polity by name and jump to when it existed ----
-  const sInput = $<HTMLInputElement>('search-input');
-  const sList = $('search-results');
-  const sBtn = $('search-btn');
-  const searchOpen = () => sheet.viewName === 'search' && sheet.state !== 'peek';
-  const setSearch = (open: boolean) => {
-    sBtn.setAttribute('aria-expanded', String(open));
-    if (open) {
-      setMenu(false);
-      exitTour();
-      panel.hide();
-      globe.select(undefined);
-      sheet.view('search');
-      sheet.set('full');
-      sInput.focus();
-      sInput.select();
-    } else if (searchOpen()) sheet.set('peek');
-  };
-  sBtn.addEventListener('click', (e) => { e.stopPropagation(); setSearch(!searchOpen()); });
-  sInput.addEventListener('input', async () => {
-    const found = search(await searchRows, sInput.value);
-    sList.replaceChildren();
-    if (!found.length && sInput.value.trim()) {
-      const li = document.createElement('li');
-      li.className = 'sr-empty';
-      li.textContent = 'No match';
-      sList.append(li);
-    }
-    for (const r of found) {
-      const li = document.createElement('li');
-      li.tabIndex = 0;
-      li.setAttribute('role', 'option');
-      li.innerHTML = '<span class="sr-name"></span><span class="sr-span"></span>';
-      li.children[0].textContent = r.name;
-      li.children[1].textContent = r.span;
-      const go = () => { sBtn.setAttribute('aria-expanded', 'false'); goTo(r); };
-      li.addEventListener('click', go);
-      li.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-      sList.append(li);
-    }
-  });
-  sInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') (sList.firstElementChild as HTMLElement | null)?.click();
-  });
-  moreBtn.addEventListener('click', () => searchOpen() && setSearch(false));
-
-  /** Centre of the largest polygon (so Russia or France with far islands centre on the main land). */
-  function centreOf(g: any): [number, number] | undefined {
-    const polys: number[][][][] = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
-    let best: { a: number; c: [number, number] } | undefined;
-    for (const poly of polys) {
-      let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-      for (const [x, y] of poly[0]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-      const a = (x1 - x0) * (y1 - y0);
-      if (!best || a > best.a) best = { a, c: [(x0 + x1) / 2, (y0 + y1) / 2] };
-    }
-    return best?.c;
-  }
-
-  async function goTo(r: Result) {
-    stopPlay();
-    const h = parseDate(r.date);
-    if (!h) return;
-    date = normalize(h, today);
-    panel.hide();
-    globe.select(undefined);
-    await render();
-    const f = findPlace(r.key);
-    if (!f) return showToast(`Could not find ${r.name} on the map for that date.`);
-    globe.select(f.id);
-    const c = centreOf(f.geometry);
-    if (c) {
-      globe.map.jumpTo({ center: c, zoom: Math.max(2.5, Math.min(globe.map.getZoom(), 4)), padding: paddingFor('peek', 0) });
-    }
-    await showHit({ kind: 'place', place: { tier: pick.tier, props: f.properties! } });
-  }
-
-  // ---- Taps ----
-  $('panel-close').addEventListener('click', () => {
-    globe.select(undefined);
-    // During a tour: ✕ on the tour ends it; ✕ on a card opened from the tour goes back to the tour.
-    if (tourState) return sheet.viewName === 'tour' ? exitTour() : reopenTour();
-    sheet.set('peek');
-    writeHash();
-  });
-  const TYPE: Record<string, string> = { battle: 'Battle', siege: 'Siege', treaty: 'Treaty', city: 'City founded' };
-
-  function showHit(hit: Hit) {
-    shown = hit;
-    if (sheet.viewName !== 'card') {
-      sheet.view('card');
-      sheet.set('half');
-    }
-    syncTourChrome();
-    return showCard(hit).finally(writeHash); // the link includes the polity once its card is open
-  }
-  function showCard(hit: Hit) {
-    if (hit.kind === 'event') {
-      const p = hit.props;
-      return panel.showInfo(p.label, [`${TYPE[p.type] ?? 'Event'} · ${p.when}`], p.desc, p.title);
-    }
-    if (hit.kind === 'site') {
-      const p = hit.props;
-      return panel.showInfo(p.name, [p.when, 'Early human spread · approximate, some dates debated'], p.note, p.wiki);
-    }
-    return panel.show(hit.place, pick, timelineFor(hit.place, pick, presence, pick.tier === 'B' ? globe.current : null));
-  }
-  globe.onPick((hit, at) => {
-    stopPlay();
-    if (!hit) {
-      if (tourState) return; // tapping open sea keeps the tour panel
-      panel.hide();
-      return writeHash();
-    }
-    sheetCentre = [at.lngLat.lng, at.lngLat.lat]; // the sheet's padding then keeps the tapped spot in view
-    showHit(hit);
-  }, () => pick.tier);
-
-  // Timeline chips: jump to that date and keep the same polity's card open.
-  panel.onJump = async (d) => {
-    const h = parseDate(d);
-    if (!h || !shown || shown.kind !== 'place') return;
-    exitTour();
-    const from = shown.place;
-    date = normalize(h, today);
-    await render(false, true);
-    // Same polity across a tier change only by name (A) or code (B); otherwise close the card.
-    const f = from.tier === pick.tier ? findPlace(placeKey(from)) : undefined;
-    if (!f) return panel.hide();
-    globe.select(f.id);
-    showHit({ kind: 'place', place: { tier: pick.tier, props: f.properties! } });
-  };
-
-  // ---- Tours ----
-  const backBtn = $('back-to-tour');
-  const stepTour = (by: number) => {
-    if (!tourState) return;
-    const all = stops(tourState.tour);
-    const next = all[(findStop(tourState.tour, tourState.stop)?.index ?? 0) + by];
-    if (next) applyStop(tourState.tour, next.id, 'stop', sheet.state === 'peek');
-  };
-  /** The bits outside the tour view that follow the tour: the Back button on cards and the peek hint. */
-  function syncTourChrome() {
-    // The sheet can call this before the lines above run (function declarations are hoisted).
-    const backBtn = $('back-to-tour');
-    backBtn.hidden = !(tourState && sheet.viewName === 'card');
-    document.body.classList.toggle('touring', Boolean(tourState));
-    $('peek-hint').hidden = Boolean(tourState);
-    $('peek-tour').hidden = !tourState;
-    if (!tourState) return;
-    const { stop, index } = findStop(tourState.tour, tourState.stop)!;
-    $('peek-open').textContent = `▲ ${stop.title}`;
-    $<HTMLButtonElement>('peek-prev').disabled = index === 0;
-    $<HTMLButtonElement>('peek-next').disabled = index === stops(tourState.tour).length - 1;
-  }
-  function reopenTour() {
-    if (!tourState) return;
-    sheet.view('tour');
-    sheet.set('half');
-    tp.showStop(tourState.tour, tourState.stop, mapNote());
-    syncTourChrome();
-  }
-  $('peek-open').addEventListener('click', reopenTour);
-  $('peek-prev').addEventListener('click', () => stepTour(-1));
-  $('peek-next').addEventListener('click', () => stepTour(1));
-  $('peek-tours').addEventListener('click', () => $('tours-btn').click());
-  backBtn.addEventListener('click', reopenTour);
-
-  let tourIndex: Promise<TourIndexEntry[]> | null = null;
-  const loadIndex = () =>
-    (tourIndex ??= (json('tours/index.json') as Promise<TourIndexEntry[]>).catch((e) => {
-      tourIndex = null;
-      throw e;
-    }));
-  /** A tour by id, or undefined when it is not listed, fails to load or is invalid. */
-  async function loadTour(id: string): Promise<Tour | undefined> {
-    const list = await loadIndex().catch(() => [] as TourIndexEntry[]);
-    if (!list.some((e) => e.id === id)) return undefined;
-    const t = await json(`tours/${id}.json`).catch(() => undefined);
-    const problems = t ? validateTour(t) : ['not loaded'];
-    if (problems.length) {
-      console.error(`tour ${id}`, problems);
-      return undefined;
-    }
-    return t as Tour;
-  }
-
-  /** What the map shows for a stop: its date (which can differ from the event's) and how exact the borders are. */
-  const mapNote = () => {
-    const p = precisionText(pick, date);
-    return `Map: ${pick.tier === 'B' ? `${formatDate(date)}, ` : ''}${p[0].toLowerCase()}${p.slice(1)}`;
-  };
-
-  /** Show a stop: date, camera, flat view, then (for the latest render only) highlight, blocs and treaty lines. */
-  async function applyStop(t: Tour, id: string, show: 'stop' | 'tour' = 'stop', keepClosed = false) {
-    const found = findStop(t, id);
-    if (!found) return;
-    const s = found.stop;
-    stopPlay();
-    tourState = { tour: t, stop: id };
-    syncTourChrome(); // hides the date bar on phones, before the sheet is measured
-    globe.select(undefined);
-    if (keepClosed) sheet.view('tour');
-    else if (sheet.viewName !== 'tour' || sheet.state === 'peek') {
-      sheet.view('tour');
-      sheet.set('half');
-    }
-    if (show === 'tour') tp.showTour(t, id);
-    else tp.showStop(t, id);
-    syncTourChrome();
-    writeHash();
-    date = normalize(parseDate(s.date)!, today);
-    globe.setFlat(s.view === 'flat');
-    const c = s.camera;
-    // Fly with the sheet's padding as it will be once laid out; padding changes during the flight wait for it.
-    const flight: { pad: ReturnType<typeof sheetPadding> | null } = { pad: null };
-    tourFlight = flight;
-    await new Promise<void>((r) => requestAnimationFrame(() => r()));
-    if (tourState?.tour !== t || tourState.stop !== id) return;
-    const padding = paddingFor(sheet.state, $('panel').offsetHeight);
-    globe.map.flyTo({ center: c.center, zoom: zoomFor(c.zoom, phone.matches), bearing: c.bearing ?? 0, pitch: c.pitch ?? 0, padding, duration: reducedMotion.matches ? 0 : 1200 });
-    globe.map.once('moveend', () => {
-      if (tourFlight !== flight) return;
-      tourFlight = null;
-      if (flight.pad && !samePadding(flight.pad, globe.map.getPadding())) {
-        globe.map.easeTo({ padding: flight.pad, duration: 300 });
-      }
-    });
-    // Stops say what to outline; the automatic "what changed" outline and toast only add noise here.
-    const latest = await render(false, false);
-    if (!latest || tourState?.tour !== t || tourState.stop !== id) return;
-    tp.setPrecision(mapNote());
-    const idsOf = (refs: string[]) => refs.map((r) => findPlace(r)?.id).filter((x): x is number | string => x !== undefined);
-    globe.setHighlight(idsOf(s.highlight ?? []));
-    const colours = new Map<number | string, string>();
-    if (s.blocs && t.blocs) {
-      const blocOf = blocLookup(t, s.date);
-      for (const f of globe.current?.features ?? []) {
-        const p = f.properties!;
-        if (pick.iso && (p.start > pick.iso || p.end < pick.iso)) continue;
-        const b = blocOf(pick.tier === 'B' ? String(p.gwcode) : placeKey({ tier: pick.tier, props: p }), p.owner && String(p.owner));
-        if (b) colours.set(f.id!, b.color);
-      }
-    }
-    globe.setBlocs(colours);
-    const place = (name: string) => ({ name, at: t.places![name] });
-    void globe.setMarks({
-      pin: s.pin ? place(s.pin) : undefined,
-      towns: (s.towns ?? []).map(place),
-      fronts: (t.fronts ?? []).filter((x) => s.fronts?.includes(x.id)),
-    });
-    await globe.setArrows((s.arrows ?? []).flatMap((a) => t.arrows?.filter((x) => x.id === a) ?? []));
-    writeHash();
-  }
-
-  /** End the tour: clear its map state, go back to the globe and the normal link. */
-  function exitTour() {
-    if (!tourState) return;
-    tourState = null;
-    tourFlight = null;
-    globe.clearTour();
-    syncTourChrome();
-    if (sheet.viewName === 'tour' && sheet.state !== 'peek') sheet.set('peek');
-    else globe.map.easeTo({ padding: paddingFor(sheet.state, $('panel').offsetHeight), duration: 300 }); // the date bar is back
-    writeHash();
-  }
-
-  const tp = new TourPanel($('view-tour'), {
-    open: async (id) => {
-      const t = await loadTour(id);
-      if (!t) return showToast('Tour not found');
-      applyStop(t, stops(t)[0].id, 'tour');
-    },
-    go: (stopId) => void (tourState && applyStop(tourState.tour, stopId)),
-  });
-  globe.onArrow((aid) => {
-    const a = tourState?.tour.arrows?.find((x) => x.id === aid);
-    if (!tourState || !a) return;
-    sheet.view('tour');
-    sheet.set('half');
-    tp.showArrow(tourState.tour, a, tourState.stop);
-    syncTourChrome();
-  });
-  $('tours-btn').addEventListener('click', async () => {
-    stopPlay();
-    exitTour();
-    setMenu(false);
-    globe.select(undefined);
-    sheet.view('tour');
-    sheet.set('half');
-    try {
-      tp.showIndex(await loadIndex());
-    } catch {
-      showToast('Could not load tours.');
-    }
+    if (e.key === ' ' && el === document.body) { e.preventDefault(); $('play').click(); }
   });
 
   // Expose for debugging and automated checks.
   (window as any).hg = {
-    globe, goTo, search: async (q: string) => search(await searchRows, q), nameAt, pick: () => pick,
+    globe, goTo: searchView.goTo, search: searchView.find, nameAt, pick: () => view.pick,
     setDate: (s: string) => setDate(normalize(parseDate(s)!, today)),
-    tour: () => (tourState ? { id: tourState.tour.id, stop: tourState.stop } : null),
+    tour: () => (tours.current ? { id: tours.current.tour.id, stop: tours.current.stop } : null),
   };
-  await render();
+  await view.show(view.date);
   globe.addPhysical(new URL(`${import.meta.env.BASE_URL}relief/`, location.href).href).catch((e) => console.warn('relief and rivers', e));
   // A tour link opens that tour at that stop; an unknown tour or stop starts normally.
   if (tourLink) {
-    const t = await loadTour(tourLink.tour);
-    const target = t && (tourLink.item ? findStop(t, tourLink.item)?.stop : stops(t)[0]);
-    if (t && target) return void applyStop(t, target.id);
+    if (await tours.openLink(tourLink)) return;
     showToast('Tour not found');
     writeHash();
     return;
   }
   // A shared link with a polity opens its card (the link already set the camera).
-  const f = link.place ? findPlace(link.place) : undefined;
-  if (f) {
-    globe.select(f.id);
-    showHit({ kind: 'place', place: { tier: pick.tier, props: f.properties! } });
-  }
+  if (link.place) cards.openPlace(link.place);
 }
 
 // Offline cache and "Install app" for the web version only: not in dev, the Claude artifact, the Electron

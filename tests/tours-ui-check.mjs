@@ -1,6 +1,7 @@
 // Headless check of guided tours against a running dev server (npm run dev -- --port 5174).
 // TOUR (default "sample", served from tests/fixtures) names the tour. The bloc checks need a tour with blocs.
-import { launch } from './browser.mjs';
+// Parts: phone, wide, links, real (`node tests/tours-ui-check.mjs links` runs one).
+import { launch, wanted } from './browser.mjs';
 import { readFileSync } from 'node:fs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
 const TOUR = process.env.TOUR || 'sample';
@@ -43,6 +44,7 @@ const mapState = (page) => page.evaluate(() => {
 });
 
 for (const width of [390, 1280]) {
+  if (!wanted(width === 390 ? 'phone' : 'wide')) continue;
   const page = await open(width);
   const tag = `${width}px:`;
   check(await page.isVisible('#tours-btn'), `${tag} the top bar has Tours`);
@@ -162,20 +164,20 @@ for (const width of [390, 1280]) {
 }
 
 // Links: a good link opens the stop; a bad one starts normally with a toast.
-{
+if (wanted('links')) {
   const page = await open(1280, `#tour=${TOUR}`);
   await page.waitForFunction(() => window.hg.tour(), null, { timeout: 10000 }).catch(() => {});
   check(Boolean(await tourState(page)), 'a #tour= link opens the tour');
   await page.close();
   const bad = await open(1280, '#tour=nope/x');
-  await bad.waitForTimeout(800);
+  await bad.waitForFunction(() => /Tour not found/.test(document.getElementById('toast').textContent), null, { timeout: 15000 }).catch(() => {});
   check(!(await tourState(bad)), 'an unknown tour link does not open a tour');
   check(/Tour not found/.test(await bad.evaluate(() => document.getElementById('toast').textContent)), 'an unknown tour link says "Tour not found"');
   await bad.close();
 }
 
 // Real tours: borders from slow and fast snapshot files must not land out of order, and the camera must reach the stop.
-{
+if (wanted('real')) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', (e) => errors.push(`race: ${e.message}`));
   // The 400 AD snapshot answers slowly; the 300 AD one is already loaded when we step back to it.
@@ -192,7 +194,7 @@ for (const width of [390, 1280]) {
   check(shown.hl === 4, `and the stop's highlight survives (${shown.hl})`);
   await page.close();
 }
-for (const [width, how] of [[390, 'link'], [390, 'list']]) {
+for (const [width, how] of wanted('real') ? [[390, 'link'], [390, 'list']] : []) {
   const page = await browser.newPage({ viewport: { width, height: 800 } });
   page.on('pageerror', (e) => errors.push(`camera: ${e.message}`));
   await page.goto(URL + (how === 'link' ? '#tour=rome/east-west' : ''));
@@ -203,7 +205,12 @@ for (const [width, how] of [[390, 'link'], [390, 'list']]) {
     await page.locator('.tour-row').first().click(); // Rome: its first stop is the section intro
   }
   await page.waitForFunction(() => window.hg.tour(), null, { timeout: 10000 });
-  await page.waitForTimeout(2500);
+  // The flight lands late under software rendering: wait until the map has been still for a second.
+  await page.waitForFunction(() => {
+    const m = window.hg.globe.map;
+    if (m.isMoving() || !window.__still) window.__still = m.isMoving() ? 0 : performance.now();
+    return window.__still && performance.now() - window.__still > 1000;
+  }, null, { timeout: 20000, polling: 100 }).catch(() => {});
   const cam = await page.evaluate(async () => {
     const st = window.hg.tour();
     const t = await fetch(`data/tours/${st.id}.json`).then((r) => r.json());

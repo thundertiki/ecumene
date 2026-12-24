@@ -1,5 +1,6 @@
 // Headless check of the top bar, menu and overlay toggles against a running dev server (npm run dev -- --port 5174).
-import { launch } from './browser.mjs';
+// Parts: bar, sheet, fixes, desktop (`node tests/ui-check.mjs sheet` runs one).
+import { launch, wanted } from './browser.mjs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
 const browser = await launch();
 const errors = [];
@@ -17,7 +18,7 @@ async function open(width, setup) {
 }
 
 // ---- Top bar, menu, Events toggle (390 px, with an old stored setting that turned early humans off) ----
-{
+if (wanted('bar')) {
   const page = await open(390, () => localStorage.setItem('hg-layers', JSON.stringify({ events: true, human: false })));
   check(await page.evaluate(() => !document.getElementById('layers-btn') && !document.getElementById('layers')), 'Layers menu is gone');
   check(await page.evaluate(() => !!document.getElementById('search-btn') && !!document.getElementById('more-btn')), 'top bar has search and more buttons');
@@ -53,7 +54,7 @@ async function open(width, setup) {
 }
 
 // ---- Bottom sheet (390 px) ----
-{
+if (wanted('sheet')) {
   const page = await open(390);
   // Padding is measured above the date bar, which the map always leaves free.
   const info = () => page.evaluate(() => {
@@ -124,7 +125,7 @@ async function open(width, setup) {
 }
 
 // ---- Review fixes (390 px) ----
-{
+if (wanted('fixes')) {
   const page = await open(390);
   const wait = (ms = 900) => page.waitForTimeout(ms);
   const goFrance = () => page.evaluate(() => window.hg.goTo({ name: 'France', tier: 'B', key: '220', date: '1914-07-28', span: '' }));
@@ -176,10 +177,11 @@ async function open(width, setup) {
 }
 
 // ---- Desktop keeps the right-hand card (1280 px) ----
-{
+if (wanted('desktop')) {
   const page = await open(1280);
   await page.evaluate(() => window.hg.goTo({ name: 'France', tier: 'B', key: '220', date: '1914-07-28', span: '' }));
-  await page.waitForTimeout(1500);
+  // The padding is eased in, which takes a while under software rendering.
+  await page.waitForFunction(() => window.hg.globe.map.getPadding().right > 0 && !window.hg.globe.map.isMoving(), null, { timeout: 15000 }).catch(() => {});
   const d = await page.evaluate(() => {
     const el = document.getElementById('panel');
     return {
