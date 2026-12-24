@@ -19,9 +19,7 @@ marked "unverified" was not read on a primary page.
 Not found or unverified: Wikidata start and end dates of countries for a date-exact tier (not searched properly);
 the licence of Chronas data; Geacron's data terms (proprietary per AlternativeTo).
 
-**Recommendation:** prototype a build on Cliopatria. Keep CShapes only in the free, non-commercial build if
-day-exact borders matter, or drop tier B detail for 1886 to 2019 in a commercial build. Decide after comparing 1914,
-1945 and 1990 maps side by side.
+**Decided 2026-12-24:** the app stays free and keeps CShapes; Cliopatria joins the snapshots before 1886 (section 10).
 
 ## 2. Competitors (lifecycle: a small, fragmented niche; no clear leader found)
 
@@ -60,8 +58,9 @@ an empty field, and guided tours are not unique; day-exact borders were not clai
 
 Downloaded v0.2.1 (Zenodo 10.5281/zenodo.23128623, licence field `cc-by-4.0`, `LICENSE.md` says CC BY 4.0) into
 git-ignored `pipeline/raw/cliopatria/` (zip 299 MB; `cliopatria_polities_only_v021.geojson` 173 MB). Probes:
-`pipeline/probes/cliopatria-stats.mjs <geojson>` and `cliopatria-render.mjs <geojson> <outdir> <years...>`
-(flat-map PNG per year; needs `playwright-core`, run with `node --max-old-space-size=4096`).
+`pipeline/probes/cliopatria-stats.mjs <geojson>` and `compare-borders.mjs <geojson> <outdir>` (today's map, Cliopatria
+and both combined, side by side as PNGs; `coverage` measures blank land; needs `NODE_OPTIONS=--max-old-space-size=3500`).
+Newer: v0.2.2 (2026-11-25, zenodo.org/records/24518977, also CC BY 4.0) adds 34 polities and corrects dates of 138; not tried.
 
 **What it has:** 13,797 shape records, 1,637 polity names, fields `Name, FromYear, ToYear, Area, Type, Wikipedia,
 Wikidata, SeshatID, Components, MemberOf`. 508 distinct start years: sparse in antiquity (frame years every 100 to
@@ -72,9 +71,11 @@ Wikidata link (could replace our hand-built `entities.json` matching).
 
 **Compared with today's data:**
 - 1914: Cliopatria draws 79 polities where CShapes plus period names gives about 124. Colonies are merged into their
-  empire (Components/MemberOf), so the 1914 map is coarser but cleaner. Total area at 1914 is 171 million km² against
-  about 149 million of land, so shapes overlap somewhere (not investigated).
-- 1945: 77 polities; Germany has no shape for 1945 to 1949 (the Federal Republic starts 1950).
+  empire (Components/MemberOf), so the 1914 map is coarser but cleaner. Names in brackets, such as "(British Empire)", are an empire's
+  total drawn again over its parts (`Components`, `MemberOf`): leave them out, or colonies are counted twice. Canada and
+  South Africa are inside British shapes, and Mexico is missing from 1913 to 1919.
+- 1945: 77 polities. No land is blank, but Poland, Czechoslovakia, Hungary, Romania and Bulgaria are part of the USSR's
+  shape, and Germany and Austria are split among their occupiers.
 - 1990: 165 polities, looks complete and accurate at world scale.
 - Not day-exact: nothing here replaces CShapes' daily borders, so the "Next change" button and the
   "Changed: Germany" outline would work by year, not by day.
@@ -82,11 +83,24 @@ Wikidata link (could replace our hand-built `entities.json` matching).
   16 MB (172,465 intersections could not be repaired). Our whole tier A is 5 MB, so it would need splitting by era
   and a tighter simplification.
 
-**Verdict:** a commercial-safe base for tier A and for 1886 to 2024 at year precision. Good for coverage and links;
-weaker for fine date precision and for 1900-1945 colonies. Worth a prototype branch before deciding.
+**Before 1886, share of land left blank** (Antarctica left out; `compare-borders.mjs ... coverage`):
 
-**Unanswered:** accuracy against historians' maps; why areas overlap; what MemberOf does to the drawing order;
-whether a gap year (Germany 1945 to 1949) is common.
+| Year | Snapshots | Cliopatria |
+|---|---|---|
+| 800 | 16% | 75% |
+| 1200 | 13% | 75% |
+| 1500 | 18% | 67% |
+| 1700 | 28% | 55% |
+| 1850 | 20% | 38% |
+| 1880 | 14% | 27% |
+
+What it draws is much closer to the date: its map changes in about 450 different years before 1886, against 44
+snapshots. In 750 the snapshot (700) still has Sui China and the Sasanians, both gone a century earlier; in 1250 (1200) it
+has no Mongol conquests; in 1860 (1815) Spanish America is still whole. Cliopatria has errors too: a Golden Horde in 1650.
+
+**Verdict:** the better source of states before 1886, not of peoples; from 1886 on clearly weaker than CShapes.
+
+**Unanswered:** accuracy against historians' maps; how common missing years such as Mexico's are.
 
 ## 7. Is there anything better? Could we build our own?
 
@@ -104,12 +118,10 @@ No bulk download or tile route was found yet.
 **Cliopatria paper:** Scientific Data 12, 247 (12 Feb 2025), CC BY, a polity enters only if written sources attest its
 location and extent in particular years. No formal accuracy measure found.
 
-**Best option today:** Cliopatria as the base (CC BY, 3400 BCE to 2024, annual from about 1850, Wikidata links).
-
-**Building our own on top (hybrid), cheapest first:**
+**Building our own on top of Cliopatria (hybrid, only if the app were ever paid), cheapest first:**
 1. Snap Cliopatria polity start and end years to exact days using Wikidata inception and dissolution dates (CC0).
    Gives day-exact appearance and disappearance of states, not day-exact border shifts.
-2. Add a hand-kept set of pipeline override files for known gaps (Germany 1945 to 1949, colonies in 1914), composed from
+2. Add a hand-kept set of pipeline override files for known gaps (Eastern Europe in 1945, colonies in 1914), composed from
    Natural Earth admin-1 (public domain) plus cited treaty dates. A few dozen events cover the famous ones.
 3. Contribute and consume through OpenHistoricalMap (CC0): fixes help everyone and come back to us.
 4. Do not derive from CShapes for a paid build. Its dates are facts, but the border selection is covered by the
@@ -138,7 +150,7 @@ optional `:edtf` range tags; changing shapes are grouped with chronology relatio
 `license=*` tag says CC BY or CC BY-SA. Not verified: whether Cliopatria (CC BY) may be imported into OHM, how many
 countries have 1886 to 2019 borders, or how many OHM boundaries carry `wikidata=*` tags for matching to Cliopatria.
 
-## 9. Correction and the plan
+## 9. Correction, and what a paid version would need
 
 **Wikidata dates, rerun with start/end time too (P580, P582):** start date present for 1,187 of 1,420 polities
 (84%), end date for 989 of the 1,231 that ended (80%). Most are year or century precision because the sources only
@@ -152,13 +164,13 @@ features tagged `license=CC BY` (keep the credit). Leave out `CC BY-SA` features
 anything with another or unclear tag. Natural Earth and Atlas of Historical County Boundaries material inside OHM
 is public domain / unrestricted. Contributions we make would be CC0.
 
-**Plan (commercial-safe build).** Base shapes come from Cliopatria (CC BY 4.0, credit Seshat and link the licence):
+**If it were ever paid (not planned, section 10).** Base shapes come from Cliopatria (CC BY 4.0, credit Seshat and link the licence):
 antiquity to 2024, replacing historical-basemaps and CShapes. Exact start and end days come from Wikidata
 (P571/P580 and P576/P582, CC0), snapping each polity's appearance and disappearance to the day where Wikidata has
 one (about two thirds of states since 1850) and to the year otherwise. Names, summaries, links and events keep
 coming from Wikipedia and Wikidata. Gaps are fixed in our own pipeline override files with cited treaty dates
 and shapes composed from Natural Earth admin-1 (public domain); regions where OpenHistoricalMap is better (filtered
-as above) are merged in. What we would fix first: Germany 1945 to 1949, merged colonies in 1914, overlapping shapes,
+as above) are merged in. What we would fix first: Eastern Europe in 1945, merged colonies in 1914, Mexico 1913 to 1919,
 file size (split by era). What we give up: day-exact border shifts inside a state's life, so "Next change" and the
 change outline work at year precision. How to earn: free download with an optional paid pack (quizzes, tours) or a
 one-off price for the app, plus donations; none of that is possible with CShapes in the data.
@@ -168,17 +180,24 @@ version; the commercial build is a downgrade in date precision for 1886 to 2019 
 (GitHub Sponsors, Ko-fi) are not payment for the data, but CC BY-NC's "non-commercial" is not defined precisely:
 keep them voluntary, with no features behind them, and check if it matters.
 
-## 10. Which data for which app (summary, 2026-12-23)
+## 10. Decided: free, and both sources before 1886 (Ben, 2026-12-24)
 
-| Dates | Now | Free app, more exact | Paid app |
+Chosen after seeing the maps side by side for 750, 1250, 1650, 1860, 1914 and 1945.
+
+1. **Will it ever cost money? No: free, donations only.** That keeps CShapes, whose day-exact borders and separate colonies
+   Cliopatria can't match. It rules out a price, ads and paid extras; donations stay voluntary with nothing behind them.
+2. **Which borders before 1886? Both combined:** Cliopatria's states, and in the land it leaves empty the peoples and
+   cultures from the snapshots, drawn fainter. Cliopatria alone would blank most of Africa, Siberia, Australia and North
+   America for long periods; the snapshots alone can be decades out of date.
+
+| Dates | Now | Decided | If it were ever paid |
 |---|---|---|---|
-| Before 1886 | historical-basemaps, about 40 snapshots | Cliopatria, about 500 different years | Cliopatria |
-| 1886 to 2019 | CShapes, exact to the day | CShapes (nothing found is better) | Cliopatria by year, state births and deaths to the day from Wikidata |
+| Before 1886 | historical-basemaps, 44 snapshots | Cliopatria, with the snapshots' peoples in its gaps | the same |
+| 1886 to 2019 | CShapes, exact to the day | CShapes | Cliopatria by year, with the fixes in section 9 |
 | From 2020 | Natural Earth, present day | the same | Cliopatria to 2024 |
-| Gaps, anywhere | | OpenHistoricalMap where it is better; hand-made fixes with cited treaty dates | the same, without its CC BY-SA parts |
 
-Cliopatria leaves out peoples and cultures without a written record, which the snapshots show: before 1886 the two may
-have to be combined.
+Both sources before 1886 allow a paid app (CC BY 4.0, and GPL-3.0 with the source open), so changing answer 1 later
+would only mean replacing 1886 to 2019.
 
 ## Names (2026-12-23)
 

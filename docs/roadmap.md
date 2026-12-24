@@ -5,7 +5,7 @@ Neon). Work top to bottom, one release at a time. Move the one being worked on i
 this list (git keeps them).
 
 What the app does better than others found: day-exact borders 1886-2019, offline, free, honest about precision. What
-holds it back: a newcomer meets a map with no story, and before 1886 the map jumps between about 40 snapshots. The plan
+holds it back: a newcomer meets a map with no story, and before 1886 the map jumps between 44 snapshots. The plan
 follows from that.
 
 ## 0.8: worth exploring without a tour
@@ -20,10 +20,9 @@ follows from that.
 - [ ] Quiz: "Who ruled here in 1200?" Tap the map, then see the answer.
 
 ## 1.0: better borders before 1886
-- [ ] Try Cliopatria (CC BY, about 500 different years against our 40 snapshots) in place of historical-basemaps before
-      1886, and compare a few dates side by side with Ben. CShapes stays for 1886-2019: it is more exact there. Why, and
-      what a paid version would need instead: `docs/market-research.md` 9 and 10. The biggest gain in the data, and the
-      biggest job.
+- [ ] Cliopatria's states before 1886 (the map changes in about 450 years instead of 44), with the snapshots' peoples kept,
+      fainter, where it has none. CShapes stays for 1886-2019. Decided by Ben 2026-12-24 (`docs/market-research.md` 10);
+      design: `docs/plans/globe-borders.md`. The biggest gain in the data, and the biggest job.
 - [ ] Period names after 1886 beyond the eight in `pipeline/name-fixes.mjs`; labels such as "Mandatory Palestine (GB)"
       and "Syria (France)" are the snapshots' wording.
 - [ ] Clean `pipeline/unmatched.txt`, then give peoples and cultures a plain card without a Wikipedia link.
@@ -40,4 +39,4 @@ follows from that.
 - [ ] Installers again: Ben 2026-12-23, "we don't need the installers right now, maybe when we're almost ready to release
       on Google Play/app store we'll revisit". The Android build still works (`npm run dist:android`); a store needs a
       release key instead of the debug one, and a version number that goes up (it is always 1 now).
-- [ ] Free or paid: CShapes allows only a free app (`docs/market-research.md` 9).
+- The app is free there too, with no ads or paid extras (Ben 2026-12-24, `docs/market-research.md` 10).
