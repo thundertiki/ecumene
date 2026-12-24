@@ -23,7 +23,7 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - Map, bottom to top: sea, graticule, coast glow, land, countries, hill shading, lakes and rivers, borders, names,
   events, then what a tour adds. Relief and rivers load after the first map, and the map works without them.
 - Events: a handful of the best-known ones from far away (at most 12 for the whole globe up to zoom 2), more with
-  each half zoom level, all of them from zoom 7, never two dots closer than 34 px before that (`src/events.ts`). Best
+  each half zoom level, all of them from zoom 7. Before that, dots sit at least 34 px apart (`src/events.ts`). Best
   known = most Wikipedia language editions; a city counts for a fifth, as its article is not about its founding. Names
   show where there is room, the best known first.
 - No blur behind panels (`backdrop-filter`): it costs frames over the map on mid-range phones.
