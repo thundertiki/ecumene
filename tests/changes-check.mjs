@@ -6,11 +6,11 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(URL);
-await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 30000 });
+await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
 await page.evaluate(() => window.hg.setDate('1990-10-02'));
 await page.waitForTimeout(1500);
 await page.click('#next');
-await page.waitForFunction(() => /^Changed:/.test(document.getElementById('toast').textContent) && !document.getElementById('toast').hidden, null, { timeout: 10000 }).catch(() => {});
+await page.waitForFunction(() => /^Changed:/.test(document.getElementById('toast').textContent) && !document.getElementById('toast').hidden, null, { timeout: 60000 }).catch(() => {});
 const r = await page.evaluate(() => {
   const g = window.hg.globe;
   const flashed = g.current.features.filter((f) => g.map.getFeatureState({ source: 'borders', id: f.id }).flash).length;

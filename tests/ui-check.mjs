@@ -13,7 +13,7 @@ async function open(width, setup) {
   page.on('pageerror', (e) => errors.push(e.message));
   if (setup) await page.addInitScript(setup);
   await page.goto(URL);
-  await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 30000 });
+  await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
   return page;
 }
 
@@ -74,7 +74,7 @@ if (wanted('sheet')) {
     const el = document.getElementById('panel');
     const pad = window.hg.globe.map.getPadding().bottom - Math.ceil(innerHeight - document.querySelector('.timebar').getBoundingClientRect().top);
     return open ? Math.abs(pad - el.offsetHeight) <= 6 : pad === 0;
-  }, open, { timeout: 8000 }).catch(() => {});
+  }, open, { timeout: 60000 }).catch(() => {});
   const peekEl = await page.evaluate(() => { const p = document.getElementById('peek'); return p && !p.hidden && /Tap a country/.test(p.textContent) && p.offsetHeight > 0; });
   check(peekEl, 'peek hint is visible when nothing is open');
   await page.evaluate(() => window.hg.setDate('1914-07-28'));
@@ -117,7 +117,7 @@ if (wanted('sheet')) {
   check(k.state === 'full' && k.view === 'search', `search opens the sheet at full (${k.state}, ${k.view})`);
   await page.fill('#search-input', 'roman empire');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.getElementById('view-search').hidden && document.querySelector('#panel h2')?.textContent, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => document.getElementById('view-search').hidden && document.querySelector('#panel h2')?.textContent, null, { timeout: 60000 }).catch(() => {});
   await settle();
   k = await info();
   check(k.state === 'half' && k.view === 'card', `choosing a result shows its card at half (${k.state}, ${k.view})`);
@@ -181,7 +181,7 @@ if (wanted('desktop')) {
   const page = await open(1280);
   await page.evaluate(() => window.hg.goTo({ name: 'France', tier: 'B', key: '220', date: '1914-07-28', span: '' }));
   // The padding is eased in, which takes a while under software rendering.
-  await page.waitForFunction(() => window.hg.globe.map.getPadding().right > 0 && !window.hg.globe.map.isMoving(), null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => window.hg.globe.map.getPadding().right > 0 && !window.hg.globe.map.isMoving(), null, { timeout: 60000 }).catch(() => {});
   const d = await page.evaluate(() => {
     const el = document.getElementById('panel');
     return {

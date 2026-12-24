@@ -9,10 +9,6 @@ holds it back: a newcomer meets a map with no story, the event dots have no orde
 map jumps between about 40 snapshots. The plan follows from that.
 
 ## 0.8: worth exploring without a tour
-- [ ] **Split `src/main.ts`** first (780 lines, nearly all one function): tour control, search, playback and the date
-      bar each in a module with the state it owns. Most past bugs were two of these moving the map at once, and every
-      item below touches it. No visible change.
-- [ ] Run the page checks (`tests/*-check.mjs`) in the Pages workflow: today a push deploys on unit tests alone.
 - [ ] **Rank the events.** 8,675 dots, 403 of them for 1914-18, all equal. Weight by the number of Wikipedia language
       editions (Wikidata) and show the top ones first, more as you zoom in.
 - [ ] **Cities as dated points:** about 200 historical capitals with the names used then, from mid zoom.

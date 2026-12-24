@@ -141,6 +141,7 @@ async function main() {
     globe, goTo: searchView.goTo, search: searchView.find, nameAt, pick: () => view.pick,
     setDate: (s: string) => setDate(normalize(parseDate(s)!, today)),
     tour: () => (tours.current ? { id: tours.current.tour.id, stop: tours.current.stop } : null),
+    tourReady: () => tours.ready,
   };
   await view.show(view.date);
   globe.addPhysical(new URL(`${import.meta.env.BASE_URL}relief/`, location.href).href).catch((e) => console.warn('relief and rivers', e));

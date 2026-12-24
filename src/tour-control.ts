@@ -27,6 +27,8 @@ export interface TourDeps {
 export class TourControl {
   /** The open tour and the stop the map shows. */
   current: { tour: Tour; stop: string } | null = null;
+  /** Everything of the open stop is on the map (its camera flight may still be landing). For the page checks. */
+  ready = false;
   private text: TourPanel;
   private index: Promise<TourIndexEntry[]> | null = null;
 
@@ -160,6 +162,7 @@ export class TourControl {
     const still = () => this.current?.tour === t && this.current.stop === id;
     this.d.stopPlay();
     this.current = { tour: t, stop: id };
+    this.ready = false;
     this.syncChrome(); // hides the date bar on phones, before the sheet is measured
     globe.select(undefined);
     if (keepClosed) sheet.view('tour');
@@ -180,6 +183,7 @@ export class TourControl {
     this.mark(t, s);
     await globe.setArrows((s.arrows ?? []).flatMap((a) => t.arrows?.filter((x) => x.id === a) ?? []));
     this.d.writeHash();
+    this.ready = still();
   }
 
   /** Outline, bloc colours, places and front lines of a stop, on the borders now shown. */

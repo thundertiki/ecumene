@@ -29,11 +29,12 @@ async function open(width, hash = '') {
   page.on('pageerror', (e) => errors.push(`${width}px: ${e.message}`));
   if (TOUR === 'sample') await serveSample(page);
   await page.goto(URL + hash);
-  await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 30000 });
+  await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
   return page;
 }
 const tourState = (page) => page.evaluate(() => window.hg.tour());
-const idle = (page) => page.waitForFunction(() => !window.hg.globe.map.isMoving(), null, { timeout: 15000 }).then(() => page.waitForTimeout(300));
+/** The stop is on the map and its flight has landed. */
+const idle = (page) => page.waitForFunction(() => window.hg.tourReady() && !window.hg.globe.map.isMoving(), null, { timeout: 60000 }).then(() => page.waitForTimeout(300));
 /** Map state the tour put on the borders: features with a bloc colour or a highlight, the arrows, the projection. */
 const mapState = (page) => page.evaluate(() => {
   const g = window.hg.globe;
@@ -166,11 +167,11 @@ for (const width of [390, 1280]) {
 // Links: a good link opens the stop; a bad one starts normally with a toast.
 if (wanted('links')) {
   const page = await open(1280, `#tour=${TOUR}`);
-  await page.waitForFunction(() => window.hg.tour(), null, { timeout: 10000 }).catch(() => {});
+  await page.waitForFunction(() => window.hg.tour(), null, { timeout: 60000 }).catch(() => {});
   check(Boolean(await tourState(page)), 'a #tour= link opens the tour');
   await page.close();
   const bad = await open(1280, '#tour=nope/x');
-  await bad.waitForFunction(() => /Tour not found/.test(document.getElementById('toast').textContent), null, { timeout: 15000 }).catch(() => {});
+  await bad.waitForFunction(() => /Tour not found/.test(document.getElementById('toast').textContent), null, { timeout: 60000 }).catch(() => {});
   check(!(await tourState(bad)), 'an unknown tour link does not open a tour');
   check(/Tour not found/.test(await bad.evaluate(() => document.getElementById('toast').textContent)), 'an unknown tour link says "Tour not found"');
   await bad.close();
@@ -183,7 +184,7 @@ if (wanted('real')) {
   // The 400 AD snapshot answers slowly; the 300 AD one is already loaded when we step back to it.
   await page.route('**/borders/a/400.json', async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.continue(); });
   await page.goto(URL + '#tour=rome/tetrarchy');
-  await page.waitForFunction(() => window.hg?.tour()?.stop === 'tetrarchy' && window.hg.globe.map.loaded(), null, { timeout: 30000 });
+  await page.waitForFunction(() => window.hg?.tour()?.stop === 'tetrarchy' && window.hg.globe.map.loaded(), null, { timeout: 60000 });
   await idle(page);
   await page.click('.tour-nav button[aria-label="Next stop"]'); // to 400 AD (slow)
   await page.waitForTimeout(100);
@@ -198,19 +199,14 @@ for (const [width, how] of wanted('real') ? [[390, 'link'], [390, 'list']] : [])
   const page = await browser.newPage({ viewport: { width, height: 800 } });
   page.on('pageerror', (e) => errors.push(`camera: ${e.message}`));
   await page.goto(URL + (how === 'link' ? '#tour=rome/east-west' : ''));
-  await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 30000 });
+  await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
   if (how === 'list') {
     await page.click('#tours-btn');
     await page.waitForSelector('.tour-row');
     await page.locator('.tour-row').first().click(); // Rome: its first stop is the section intro
   }
-  await page.waitForFunction(() => window.hg.tour(), null, { timeout: 10000 });
-  // The flight lands late under software rendering: wait until the map has been still for a second.
-  await page.waitForFunction(() => {
-    const m = window.hg.globe.map;
-    if (m.isMoving() || !window.__still) window.__still = m.isMoving() ? 0 : performance.now();
-    return window.__still && performance.now() - window.__still > 1000;
-  }, null, { timeout: 20000, polling: 100 }).catch(() => {});
+  await page.waitForFunction(() => window.hg.tour(), null, { timeout: 60000 });
+  await idle(page);
   const cam = await page.evaluate(async () => {
     const st = window.hg.tour();
     const t = await fetch(`data/tours/${st.id}.json`).then((r) => r.json());

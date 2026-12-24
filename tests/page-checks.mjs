@@ -8,7 +8,7 @@ import { createServer } from 'vite';
 
 /** The long checks, in parts that do not depend on each other. */
 const PARTS = { 'tours-ui': ['phone', 'wide', 'real', 'links'], ui: ['fixes', 'sheet', 'bar', 'desktop'] };
-const LIMIT = 6 * 60_000; // a hung browser must not hold the deploy for hours
+const LIMIT = 10 * 60_000; // a hung browser must not hold the deploy for hours
 
 const args = process.argv.slice(2);
 const names = args.filter((a) => !a.startsWith('--'));

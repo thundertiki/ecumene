@@ -14,11 +14,14 @@ Project state and Ben's next actions: Beacon project "Ecumene".
   - `dates.ts`: `HDate` with astronomical years (1 BC = 0). Never use JS `Date` before 1900.
   - `timeline.ts`: non-linear slider (deep time 1,000/100-year steps from 300,000 BC, years from 3000 BC, months
     from 1500, days from 1886).
+  - `main.ts` only wires the parts together; each part owns its state: `view.ts` (date and borders; every date change
+    goes through `show()`), `camera.ts` (the only module that moves the map), `tour-control.ts`, `cards.ts`,
+    `date-bar.ts`, `playback.ts`, `search-view.ts`, `overlays.ts`, `menu.ts`. Shared: `dom.ts`, `links.ts`.
   - `history.ts`: the card's timeline chips. Overlays (events, early humans) live in `globe.ts`.
   - `palette.ts`: twelve inks; neighbours never share one, great powers keep theirs across datasets.
   - `borders.ts`: picks the tier for a date. `globe.ts`: map and layers. `panel.ts`: tap card. `about.ts`: credits.
   - Tours: hand-written `public/data/tours/<id>.json` + `index.json`; `tours.ts` (types, checks, `#tour=` links),
-    `tour-panel.ts` (sheet view), `applyStop`/`exitTour` in `main.ts`. Text rules and checks: `docs/tours.md`.
+    `tour-panel.ts` (sheet view), `tour-control.ts` (`apply`, `exit`). Text rules and checks: `docs/tours.md`.
 - `pipeline/`: builds the committed, generated `public/data/`. Script order and rules: `docs/pipeline.md`.
 
 ## Data tiers (keep the About panel in sync)
@@ -31,9 +34,10 @@ Project state and Ben's next actions: Beacon project "Ecumene".
   The Windows installer is built on the Windows PC; the Android APK builds on `hub` or the PC
   (same debug signing key on both).
 - `npm test` (Vitest unit tests), `npm run dev`, `npm run build`.
-- `node tests/e2e-check.mjs [shotDir]` runs a headless browser (Edge on Windows, Chromium on Linux:
-  `tests/browser.mjs`) against the dev server on port 5174; the other `tests/*-check.mjs` likewise, one to three
-  minutes each on `hub`, at most two at once.
+- `npm run check:pages` runs all page checks (`tests/*-check.mjs`) in a headless browser (Edge on Windows, Chromium
+  on Linux: `tests/browser.mjs`) against its own dev server, two at a time; on `hub` as `capped npm run check:pages`,
+  about six minutes. `-- ui search` runs those two. The Pages workflow runs them too: a push deploys only when they pass.
+  One alone, against the dev server on port 5174: `node tests/ui-check.mjs sheet`.
 - Installers (output in `release/`, git-ignored): `npm run dist:win` (Electron, NSIS x64, unsigned) and
   `npm run dist:android` (Capacitor, debug-signed APK; JDK 21 + Android SDK paths in git-ignored
   `pipeline/android-build.local.json`).

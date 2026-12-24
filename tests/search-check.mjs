@@ -6,14 +6,14 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.goto(URL);
-await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 30000 });
+await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
 let fail = 0;
 for (const [q, title, dateLike] of [['roman empire', 'Roman Empire', '0'], ['ussr', 'USSR', '19'], ['german democratic', 'German', '19']]) {
   await page.click('#search-btn');
   await page.fill('#search-input', q);
   const first = await page.textContent('#search-results li .sr-name');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => !document.getElementById('panel').hidden && document.querySelector('#panel h2')?.textContent, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => !document.getElementById('panel').hidden && document.querySelector('#panel h2')?.textContent, null, { timeout: 60000 }).catch(() => {});
   const r = await page.evaluate(() => ({ h2: document.querySelector('#panel h2')?.textContent, date: document.getElementById('date-input').value, hash: location.hash, searchHidden: document.getElementById('view-search').hidden }));
   const ok = r.searchHidden && !!r.h2;
   if (!ok) fail++;

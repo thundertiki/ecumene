@@ -10,7 +10,7 @@ for (const width of [320, 360, 375, 390]) {
   const page = await browser.newPage({ viewport: { width, height: 800 } });
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(URL);
-  await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 30000 });
+  await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
   await page.click('.era:nth-child(3)');
   await page.waitForTimeout(400);
   const layout = await page.evaluate(() => {

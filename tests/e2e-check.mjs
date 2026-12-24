@@ -12,7 +12,7 @@ page.on('console', (m) => m.type() === 'error' && !m.text().startsWith('Failed t
 page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
 
 await page.goto(URL);
-await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 30000 });
+await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
 
 const checks = [
   ['500 BC', ['Achaemenid Empire']],
@@ -60,7 +60,7 @@ await page.evaluate(() =>
 );
 await page.mouse.click(640, 400);
 const blurb = await page
-  .waitForFunction(() => document.querySelector('#wiki p:not(.src)')?.textContent?.length > 40, null, { timeout: 15000 })
+  .waitForFunction(() => document.querySelector('#wiki p:not(.src)')?.textContent?.length > 40, null, { timeout: 60000 })
   .then(() => page.evaluate(() => document.querySelector('#panel h2').textContent))
   .catch(() => null);
 console.log(blurb ? 'PASS' : 'FAIL', 'tap panel:', blurb);

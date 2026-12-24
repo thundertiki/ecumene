@@ -28,7 +28,7 @@ Read before changing the layout, the map's look or adding a control. Current cho
   throws while tiles are loading.
 
 ## Checks
-`node tests/ui-check.mjs` and the other `tests/*-check.mjs`, against the dev server on port 5174.
+`npm run check:pages` (all `tests/*-check.mjs`; they also run before each deploy).
 
 ## Open
 - If long-press for speed is too hidden, the fallback is a small "1x" label under the play button.
