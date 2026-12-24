@@ -25,7 +25,8 @@ present-day borders. Ancient borders are approximate.</p>
   <li>The early-humans layer marks key sites and schematic migration routes, from the first Homo sapiens in Africa
     to the settlement of New Zealand. Dates are approximate and several are debated.</li>
   <li>Battles, sieges, treaties and the founding of large cities come from Wikidata (CC0), shown within a few years
-    of the chosen date (25 years before 1500, 5 before 1886, 1 after).</li>
+    of the chosen date (25 years before 1500, 5 before 1886, 1 after). From far away only the best-known ones show, by
+    how many languages have a Wikipedia article about them; zoom in for the rest.</li>
 </ul>
 <h3>Names and summaries</h3>
 <ul>

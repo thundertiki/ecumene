@@ -12,7 +12,8 @@ Scripts in `pipeline/`, run in this order:
    `summaries.mjs`.
 6. `summaries.mjs` prebuilds `wiki.json` (slow, rate-limited).
 7. `apply-overrides.mjs` applies `entity-overrides.json` and resolves new names.
-8. `fonts.mjs` fetches label glyphs into `public/fonts/`; `events.mjs` pulls Wikidata events into `events.json`.
+8. `fonts.mjs` fetches label glyphs into `public/fonts/`; `events.mjs` pulls Wikidata events into `events.json`,
+   then `event-weights.mjs` adds how many Wikipedia language editions cover each (about 15 minutes, rate-limited).
 9. `rulers.mjs` pulls rulers and capitals from Wikidata into `rulers.json` (after `entities.mjs`).
 10. `physical.mjs` makes `physical.json` (rivers and lakes) and `relief.py` makes `public/relief/` (hill shading
     tiles; Python with numpy, and ImageMagick). Independent of the others; run only when their look changes.

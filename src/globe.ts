@@ -8,6 +8,7 @@ import type { Pick, Tier } from './borders';
 import { labelsOn } from './names';
 import type { Arrow, Front } from './tours';
 import { assignInks, touchingKeys } from './palette';
+import { type EventRow, showFrom, stepFor } from './events';
 
 /** Common shape for a border feature, whatever dataset it came from. Raw props kept for date lookups. */
 export interface Place {
@@ -87,8 +88,9 @@ const OFF: FilterSpecification = ['boolean', false];
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const DARK = 'rgba(8, 13, 21, 0.88)';
 const BRASS = '#f0c467';
-/** Event dots: small and faint from far away, so a year full of battles does not bury the map. */
-const DOT_OPACITY = ['interpolate', ['linear'], ['zoom'], 1, 0.55, 4, 0.8, 6, 1] as any;
+const DOT_OPACITY = 0.95;
+
+const point = (coordinates: number[], properties: object) => ({ type: 'Feature', geometry: { type: 'Point', coordinates }, properties }) as Feature;
 
 /** Meridians and parallels every 15 degrees. */
 function graticule(): FeatureCollection {
@@ -250,20 +252,28 @@ export class Globe {
     });
     this.map.addLayer({
       id: 'events', type: 'circle', source: 'events', filter: ['boolean', false],
+      layout: { 'circle-sort-key': ['-', 0, ['get', 'rank']] }, // the best-known on top
       paint: {
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.8, 3, 3, 6, 6],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.2, 3, 4, 6, 6],
         'circle-color': ['match', ['get', 'type'], 'battle', '#e2675c', 'siege', '#e9934f', 'treaty', '#e3b45c', '#7ab4e8'],
         'circle-opacity': DOT_OPACITY, 'circle-stroke-opacity': DOT_OPACITY,
-        'circle-stroke-color': '#0b1018', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 5, 1.2],
+        'circle-stroke-color': '#0b1018', 'circle-stroke-width': 1.2,
       },
     });
     this.map.addLayer({
-      id: 'events-label', type: 'symbol', source: 'events', minzoom: 4.8, filter: ['boolean', false],
+      id: 'events-label', type: 'symbol', source: 'events', filter: ['boolean', false],
       layout: {
+        'symbol-sort-key': ['get', 'rank'], // names that do not fit are left out, the best-known last
         'text-field': ['get', 'label'], 'text-font': ['OpenSansSemibold'], 'text-size': 11,
         'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 10, 'text-optional': true,
       },
       paint: { 'text-color': '#ffe2c8', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.2 },
+    });
+    this.map.on('zoom', () => {
+      const step = stepFor(this.map.getZoom(), this.eventStep);
+      if (step === this.eventStep) return;
+      this.eventStep = step;
+      if (this.eventsOn) this.filterEvents();
     });
     // Polity names stay readable above the dots.
     this.map.moveLayer('labels');
@@ -400,7 +410,6 @@ export class Globe {
   async setArrows(arrows: Arrow[]) {
     await this.ready;
     const features: Feature[] = [];
-    const point = (coordinates: number[], properties: object) => ({ type: 'Feature', geometry: { type: 'Point', coordinates }, properties }) as Feature;
     arrows.forEach((a, i) => {
       const line = arc(a.from, a.to, i % 2 ? 0.16 : -0.16);
       features.push({ type: 'Feature', id: features.length, geometry: { type: 'LineString', coordinates: line }, properties: { arrow: a.id, role: 'line' } });
@@ -450,24 +459,43 @@ export class Globe {
     this.setFlat(false);
   }
 
-  /** Hide the overlay dots while the date is dragged or played (updateOverlays brings them back). */
+  /** Hide the overlay dots while the date is dragged or played (setEvents and showHuman bring them back). */
   async hideOverlays() {
     await this.ready;
-    for (const id of ['events', 'events-label', 'human-sites', 'human-sites-label', 'human-routes']) this.map.setFilter(id, OFF);
+    this.eventsOn = false;
+    this.filterEvents();
+    for (const id of ['human-sites', 'human-sites-label', 'human-routes']) this.map.setFilter(id, OFF);
   }
 
-  /** Load overlay data (events and the early-human layer) once. */
-  async setOverlays(events: any[], human: { sites: any[]; routes: any[] }) {
+  private eventsOn = false;
+  private eventStep = stepFor(0);
+
+  /** Event dots for these events, best known first: a handful from far away, more as you zoom in. Null: none. */
+  async setEvents(ranked: EventRow[] | null) {
     await this.ready;
-    const pt = (lon: number, lat: number, props: object) =>
-      ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: props }) as Feature;
-    (this.map.getSource('events') as GeoJSONSource).setData({
-      type: 'FeatureCollection',
-      features: events.map(([lon, lat, t, label, type, desc, title, when]) => pt(lon, lat, { t, label, type, desc, title, when })),
-    });
+    this.eventsOn = Boolean(ranked);
+    this.eventStep = stepFor(this.map.getZoom(), this.eventStep);
+    if (ranked) {
+      const from = showFrom(ranked);
+      (this.map.getSource('events') as GeoJSONSource).setData({
+        type: 'FeatureCollection',
+        features: ranked.map(([lon, lat, , label, type, desc, title, when], rank) => point([lon, lat], { label, type, desc, title, when, rank, from: from[rank] })),
+      });
+    }
+    this.filterEvents();
+  }
+
+  private filterEvents() {
+    const filter: FilterSpecification = this.eventsOn ? ['<=', ['get', 'from'], this.eventStep] : OFF;
+    for (const id of ['events', 'events-label']) this.map.setFilter(id, filter);
+  }
+
+  /** Load the early-human sites and routes once. */
+  async setHuman(human: { sites: any[]; routes: any[] }) {
+    await this.ready;
     (this.map.getSource('human-sites') as GeoJSONSource).setData({
       type: 'FeatureCollection',
-      features: human.sites.map((s) => pt(s.lon, s.lat, s)),
+      features: human.sites.map((s) => point([s.lon, s.lat], s)),
     });
     (this.map.getSource('human-routes') as GeoJSONSource).setData({
       type: 'FeatureCollection',
@@ -477,17 +505,11 @@ export class Globe {
     });
   }
 
-  /**
-   * Show overlays for a decimal year: events within ±window years; early-human sites and routes from their date
-   * on, while the date is before AD 1500 (after that they would only add clutter).
-   */
-  async updateOverlays(t: number, window: number, show: { events: boolean; human: boolean }) {
+  /** Early-human sites and routes from their decimal year on, before AD 1500 (after that they would only add clutter). */
+  async showHuman(t: number) {
     await this.ready;
-    const ev: FilterSpecification = show.events ? ['all', ['>=', ['get', 't'], t - window], ['<=', ['get', 't'], t + window]] : OFF;
-    const hu: FilterSpecification = show.human && t < 1500 ? ['<=', ['get', 't'], t] : OFF;
-    this.map.setFilter('events', ev);
-    this.map.setFilter('events-label', ev);
-    for (const id of ['human-sites', 'human-sites-label', 'human-routes']) this.map.setFilter(id, hu);
+    const filter: FilterSpecification = t < 1500 ? ['<=', ['get', 't'], t] : OFF;
+    for (const id of ['human-sites', 'human-sites-label', 'human-routes']) this.map.setFilter(id, filter);
   }
 
   /** Show the borders for a pick. Throws if the file fails to load (previous borders stay). */

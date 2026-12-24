@@ -5,12 +5,10 @@ Neon). Work top to bottom, one release at a time. Move the one being worked on i
 this list (git keeps them).
 
 What the app does better than others found: day-exact borders 1886-2019, offline, free, honest about precision. What
-holds it back: a newcomer meets a map with no story, the event dots have no order of importance, and before 1886 the
-map jumps between about 40 snapshots. The plan follows from that.
+holds it back: a newcomer meets a map with no story, and before 1886 the map jumps between about 40 snapshots. The plan
+follows from that.
 
 ## 0.8: worth exploring without a tour
-- [ ] **Rank the events.** 8,675 dots, 403 of them for 1914-18, all equal. Weight by the number of Wikipedia language
-      editions (Wikidata) and show the top ones first, more as you zoom in.
 - [ ] **Cities as dated points:** about 200 historical capitals with the names used then, from mid zoom.
 - [ ] **Today in history:** open on a date with something to see (a border change or event on this day). A newcomer now
       always gets 28 July 1914.

@@ -2,18 +2,16 @@
 // per-device choice; early humans always show before AD 1500.
 import { $ } from './dom';
 import type { Globe } from './globe';
-import { HDate, decimalYear } from './dates';
+import { decimalYear } from './dates';
+import { type EventRow, eventsAround } from './events';
 import type { View } from './view';
-
-/** Events shown around the date: wide in the distant past (sparse, approximate), narrow near the present. */
-const eventWindow = (h: HDate) => (h.y < 1500 ? 25 : h.y < 1886 ? 5 : 1);
 
 export class Overlays {
   private events = true;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  /** `loaded` settles once the overlay data is on the map. */
-  constructor(private globe: Globe, private view: View, private loaded: Promise<void>) {
+  /** `rows`: every event, once the overlay data has loaded (none if it could not). */
+  constructor(private globe: Globe, private view: View, private rows: Promise<EventRow[]>) {
     try {
       this.events = JSON.parse(localStorage.getItem('hg-layers') ?? '{}').events !== false;
     } catch {
@@ -31,12 +29,13 @@ export class Overlays {
   /** Dots follow the date; while the slider is moving they hide and return once it settles (no flicker). */
   refresh(moving: boolean) {
     clearTimeout(this.timer);
-    const apply = () => this.loaded.then(() => {
+    const apply = () => this.rows.then((rows) => {
       const { date } = this.view;
-      return this.globe.updateOverlays(decimalYear(date), eventWindow(date), { events: this.events, human: true });
+      void this.globe.setEvents(this.events ? eventsAround(rows, date) : null);
+      void this.globe.showHuman(decimalYear(date));
     });
     if (!moving) return void apply();
-    this.loaded.then(() => this.globe.hideOverlays());
+    void this.globe.hideOverlays();
     this.timer = setTimeout(apply, 250);
   }
 

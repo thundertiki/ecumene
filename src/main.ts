@@ -9,6 +9,7 @@ import { HDate, formatDate, parseDate } from './dates';
 import { normalize } from './timeline';
 import { Manifest } from './borders';
 import { nameAt } from './names';
+import type { EventRow } from './events';
 import type { Row } from './search';
 import { Sheet } from './sheet';
 import { parseTourHash } from './tours';
@@ -49,12 +50,16 @@ async function main() {
   const rows: Promise<Row[]> = json('search.json').catch(() => []);
   // Secondary data loads after the first map is up.
   let presence: Record<string, number[]> = {};
-  const extras = Promise.all([json('presence.json'), json('events.json'), json('human.json')])
-    .then(([p, ev, hu]) => {
+  const events: Promise<EventRow[]> = Promise.all([json('presence.json'), json('events.json'), json('human.json')])
+    .then(async ([p, ev, hu]) => {
       presence = p;
-      return globe.setOverlays(ev, hu);
+      await globe.setHuman(hu);
+      return ev;
     })
-    .catch((e) => console.error('overlays', e));
+    .catch((e) => {
+      console.error('overlays', e);
+      return [];
+    });
 
   // The bottom sheet (phones) and the right-hand card (wide screens) are the same element.
   const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour') }, (state, height) => {
@@ -87,7 +92,7 @@ async function main() {
     return view.show(h, how);
   };
   const bar = new DateBar({ view, today, setDate, stopPlay });
-  const overlays = new Overlays(globe, view, extras);
+  const overlays = new Overlays(globe, view, events);
   view.onPrecision = (text) => bar.setPrecision(text);
   view.onDate = (moving) => {
     bar.sync(moving);
