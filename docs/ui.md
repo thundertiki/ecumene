@@ -31,7 +31,7 @@ Read before changing the layout, the map's look or adding a control. Current cho
   each half zoom level, all of them from zoom 7. Before that, dots sit at least 34 px apart (`src/events.ts`). Best
   known = most Wikipedia language editions; a city counts for a fifth, as its article is not about its founding. Names
   show where there is room, the best known first.
-- Capitals: small ivory dots from zoom 3, always on (no button), hidden while a tour marks its own places. Country names
+- Capitals: small ivory dots from zoom 3. They have no button, as quiet dots at that zoom do not crowd the map; a tour that marks its own places hides them. Country names
   win over theirs, and a tap needs to be closer than for an event, so small countries stay tappable.
 - No blur behind panels (`backdrop-filter`): it costs frames over the map on mid-range phones.
 - Alliances cover the normal colours completely (blue, red, grey for neutral), or the colours underneath show through.
