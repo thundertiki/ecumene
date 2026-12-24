@@ -26,8 +26,10 @@ map jumps between about 40 snapshots. The plan follows from that.
 - [ ] Quiz: "Who ruled here in 1200?" Tap the map, then see the answer.
 
 ## 1.0: better borders before 1886
-- [ ] Prototype Cliopatria (CC BY, 3400 BC to 2024, close to yearly from about 1850) beside the snapshots, compare a few
-      dates side by side, then decide: `docs/market-research.md` 6-8. The biggest gain in the data, and the biggest job.
+- [ ] Try Cliopatria (CC BY, about 500 different years against our 40 snapshots) in place of historical-basemaps before
+      1886, and compare a few dates side by side with Ben. CShapes stays for 1886-2019: it is more exact there. Why, and
+      what a paid version would need instead: `docs/market-research.md` 9 and 10. The biggest gain in the data, and the
+      biggest job.
 - [ ] Period names after 1886 beyond the eight in `pipeline/name-fixes.mjs`; labels such as "Mandatory Palestine (GB)"
       and "Syria (France)" are the snapshots' wording.
 - [ ] Clean `pipeline/unmatched.txt`, then give peoples and cultures a plain card without a Wikipedia link.
@@ -39,5 +41,9 @@ map jumps between about 40 snapshots. The plan follows from that.
 - [ ] Suggestion box (Google Form or GitHub issue form; not decided). A web page link for Ko-fi
       (https://ko-fi.com/J2Y62A9SV0, voluntary, already in About, the menu and the README).
 
-## For Ben to decide
-- Keep the Windows installer and the APK now that the web app installs? Without them a release is one push.
+## Before a store release (Google Play, App Store)
+- [ ] The new name, everywhere at once: app id, web address, repo, icon label.
+- [ ] Installers again: Ben 2026-12-23, "we don't need the installers right now, maybe when we're almost ready to release
+      on Google Play/app store we'll revisit". The Android build still works (`npm run dist:android`); a store needs a
+      release key instead of the debug one, and a version number that goes up (it is always 1 now).
+- [ ] Free or paid: CShapes allows only a free app (`docs/market-research.md` 9).

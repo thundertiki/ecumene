@@ -34,7 +34,10 @@ day-exact borders matter, or drop tier B detail for 1886 to 2019 in a commercial
 | OldMapsOnline - History & Maps (iOS) | Pick a year, see boundaries | Free with ads and IAP; reported buggy | Performance |
 | [ArcheoEarth](https://apps.apple.com/app/id6761521522) (iOS) | Map of historical places, audio guides | Free + Premium ($3.99 to $59.99), too few ratings to show | Places, not borders |
 
-No Android app showing borders by date turned up (store search not possible here; check Google Play by hand).
+Found in searches on 2026-12-23, names and summaries only, none tried: Geographic History: Atlas Map (Android and iOS, from
+450 BC, with quizzes), Ancient Atlas (Android, sites), Borders of Time (bordersoftime.com, free, five millennia, guided
+tours: the closest to this app), Timelory (53 snapshots from 10,000 BC), Pastlas, NauKron, Histochart. So Android is not
+an empty field, and guided tours are not unique; day-exact borders were not claimed by any of them.
 
 ## 3. What we could do better
 
@@ -164,3 +167,29 @@ one-off price for the app, plus donations; none of that is possible with CShapes
 version; the commercial build is a downgrade in date precision for 1886 to 2019 and needs the work above. Donations
 (GitHub Sponsors, Ko-fi) are not payment for the data, but CC BY-NC's "non-commercial" is not defined precisely:
 keep them voluntary, with no features behind them, and check if it matters.
+
+## 10. Which data for which app (summary, 2026-12-23)
+
+| Dates | Now | Free app, more exact | Paid app |
+|---|---|---|---|
+| Before 1886 | historical-basemaps, about 40 snapshots | Cliopatria, about 500 different years | Cliopatria |
+| 1886 to 2019 | CShapes, exact to the day | CShapes (nothing found is better) | Cliopatria by year, state births and deaths to the day from Wikidata |
+| From 2020 | Natural Earth, present day | the same | Cliopatria to 2024 |
+| Gaps, anywhere | | OpenHistoricalMap where it is better; hand-made fixes with cited treaty dates | the same, without its CC BY-SA parts |
+
+Cliopatria leaves out peoples and cultures without a written record, which the snapshots show: before 1886 the two may
+have to be combined.
+
+## Names (2026-12-23)
+
+Checked: Apple's US store and Google Play for the same name, .com and .app at the registries. Trademarks were not checked.
+
+| Name | Stores | .com | .app |
+|---|---|---|---|
+| Bygone Borders | none | free | free |
+| Once Were Empires | none | free | free |
+| Whenworld | none | taken | free |
+| Yesterlands | none (Yesterland is a Disneyland history site) | taken | free |
+| Shifting Borders | none | taken | free |
+
+Out: Atlas of Then (a site under that name went up in December 2026), Chronoglobe, Epoch Atlas and WhereWhen (apps).

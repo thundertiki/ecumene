@@ -49,7 +49,7 @@ Write all tour text to the standard of the agreed samples at the end of this doc
 Later: European empires 1886-1975 and WWII. Not planned: a tour editor, translations, autoplay.
 
 ## Agreed sample text
-On 2026-12-21 Ben had the outbreak and Franco-Russian samples reworded to match Wikipedia (dates and 'eleven nationalities'); Verdun is as first agreed.
+On 2026-12-21 Ben had the outbreak and Franco-Russian samples reworded to match Wikipedia (dates and 'eleven nationalities'); Verdun's casualties and the Somme were corrected on 2026-12-23, also with his yes.
 
 **The outbreak of WWI** — By 1914 the great powers had divided most of Africa and much of Asia between them. By some
 measures, such as steel output, Germany's industry had overtaken Britain's, but its empire was small, and its attempts
@@ -70,6 +70,6 @@ now faced the prospect of a war on two fronts.
 
 **Verdun (21 Feb - 18 Dec 1916)** — Germany attacked the fortress city of Verdun, which France would defend at
 almost any cost. Falkenhayn later claimed his aim was to wear down the French army rather than capture the city.
-Both sides poured in men and artillery for ten months. About 700,000 were killed or wounded, and the front ended
-close to where it began. Britain's offensive on the Somme in July was launched partly to relieve the pressure on
-Verdun.
+Both sides poured in men and artillery for ten months. There were about 700,000 casualties (killed, wounded, missing or
+captured), and the front ended close to where it began. The British and French offensive on the Somme in July was
+launched partly to relieve the pressure on Verdun.

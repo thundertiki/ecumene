@@ -7,6 +7,9 @@ description: Release a new History Globe version - bump the version, build the W
 
 Run from `history-globe`.
 
+**Web only for now** (Ben 2026-12-23: "we don't need the installers right now", to look at again before a store release):
+steps 1, 2, 4 and 6, with `npm run build:artifact` from step 3. The installer parts (3, 5, 7) are kept for that day.
+
 ## Steps
 1. **Check:** `npx tsc -p <repo>` and `npx vitest run --root <repo>` pass; `git status` shows only this change.
 2. **Version:** bump `version` in `package.json` (patch for fixes, minor for features).

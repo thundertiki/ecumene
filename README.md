@@ -19,16 +19,11 @@ Enjoying it? [Support on Ko-fi](https://ko-fi.com/J2Y62A9SV0): voluntary, nothin
 On a phone, choose *Add to Home screen* (Android Chrome: ⋮ menu → *Install app*; iPhone Safari: Share →
 *Add to Home Screen*) for a full-screen app. Dates you have visited keep working offline.
 
-## Download
+## Installers
 
-**[Latest release →](https://github.com/thundertiki/history-globe/releases/latest)**
-
-| Platform | File | Notes |
-|---|---|---|
-| Windows 10/11 (64-bit) | [History-Globe-Setup-0.7.1-x64.exe](https://github.com/thundertiki/history-globe/releases/download/v0.7.1/History-Globe-Setup-0.7.1-x64.exe) | Unsigned: on the SmartScreen warning click *More info* → *Run anyway*. |
-| Android 6+ | [History-Globe-0.7.1.apk](https://github.com/thundertiki/history-globe/releases/download/v0.7.1/History-Globe-0.7.1.apk) | Allow installs from your browser; if Play Protect warns, tap *More details* → *Install anyway*. |
-
-Both work offline (only Wikipedia pictures need the internet).
+Windows and Android installers of version 0.7.1 are on the
+[releases page](https://github.com/thundertiki/history-globe/releases/tag/v0.7.1). They are not updated for now: the web
+app above installs on both.
 
 ## Run it
 ```
