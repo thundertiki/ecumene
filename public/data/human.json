@@ -1,5 +1,5 @@
 {
-  "_about": "Early human spread layer, compiled for History Globe from widely cited published estimates. Dates are approximate and several are debated; t is an astronomical year (1950 - years before present). Routes are schematic, not exact paths.",
+  "_about": "Early human spread layer, compiled for Ecumene from widely cited published estimates. Dates are approximate and several are debated; t is an astronomical year (1950 - years before present). Routes are schematic, not exact paths.",
   "sites": [
     { "name": "Jebel Irhoud", "lon": -8.87, "lat": 31.85, "t": -298050, "when": "c. 300,000 years ago", "note": "Oldest known Homo sapiens fossils, in Morocco: our species was already spread across Africa.", "wiki": "Jebel Irhoud" },
     { "name": "Florisbad skull", "lon": 26.07, "lat": -28.77, "t": -258050, "when": "c. 260,000 years ago", "note": "Early Homo sapiens or close relative in southern Africa.", "wiki": "Florisbad Skull" },

@@ -3,7 +3,7 @@
 // Reads and rewrites public/data/entities.json and pipeline/unmatched.txt. Run after entities.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const UA = 'history-globe-pipeline/0.1 (open-source educational map)';
+const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const core = (n) => n.replace(/\s*\([^)]*\)/g, '').split(/\s*\/\s*/)[0].trim();

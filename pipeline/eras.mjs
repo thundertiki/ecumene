@@ -4,7 +4,7 @@
 // history: {modernTitle: historyTitle} }. Run summaries.mjs afterwards (it picks up these titles).
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const UA = 'history-globe-pipeline/0.1 (open-source educational map)';
+const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const { _about, ...curated } = JSON.parse(readFileSync('pipeline/eras.json', 'utf8'));
 const wiki = JSON.parse(readFileSync('public/data/wiki.json', 'utf8'));
 const modern = [...new Set(Object.values(wiki.qids))];

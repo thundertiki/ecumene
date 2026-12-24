@@ -4,7 +4,7 @@
 // Text is from Wikipedia, CC BY-SA 4.0; the app credits and links each article.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
-const UA = 'history-globe-pipeline/0.1 (open-source educational map)';
+const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function api(host, params) {

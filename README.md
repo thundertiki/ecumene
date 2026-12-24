@@ -1,4 +1,4 @@
-# History Globe
+# Ecumene
 
 Pick a date and see the world's political borders on a 3D globe, from 300,000 BC to today. Press play to watch
 empires rise and fall, see battles, treaties and city foundings near the date, and follow early humans out of Africa. Tap a country for its
@@ -14,7 +14,7 @@ Enjoying it? [Support on Ko-fi](https://ko-fi.com/J2Y62A9SV0): voluntary, nothin
 
 ## Use it
 
-**[Open History Globe in your browser →](https://thundertiki.github.io/history-globe/)**
+**[Open Ecumene in your browser →](https://thundertiki.github.io/ecumene/)**
 
 On a phone, choose *Add to Home screen* (Android Chrome: ⋮ menu → *Install app*; iPhone Safari: Share →
 *Add to Home Screen*) for a full-screen app. Dates you have visited keep working offline.
@@ -22,7 +22,7 @@ On a phone, choose *Add to Home screen* (Android Chrome: ⋮ menu → *Install a
 ## Installers
 
 Windows and Android installers of version 0.7.1 are on the
-[releases page](https://github.com/thundertiki/history-globe/releases/tag/v0.7.1). They are not updated for now: the web
+[releases page](https://github.com/thundertiki/ecumene/releases/tag/v0.7.1). They are not updated for now: the web
 app above installs on both.
 
 ## Run it

@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const B = 'public/data/borders';
-const UA = 'history-globe-pipeline/0.1 (open-source educational map)';
+const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const overrides = existsSync('pipeline/entity-overrides.json')
   ? JSON.parse(readFileSync('pipeline/entity-overrides.json', 'utf8'))
   : {};

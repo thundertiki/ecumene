@@ -23,6 +23,6 @@ execFileSync(win ? `"${gradlew}"` : 'sh', win ? args : [gradlew, ...args], {
 });
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 mkdirSync('release', { recursive: true });
-const out = `release/History-Globe-${version}.apk`;
+const out = `release/Ecumene-${version}.apk`;
 copyFileSync('android/app/build/outputs/apk/debug/app-debug.apk', out);
 console.log('APK:', out);

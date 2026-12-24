@@ -5,7 +5,7 @@
 // Only statements with a start or end date are kept, plus a polity's sole undated capital.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const UA = 'history-globe-pipeline/0.1 (open-source educational map)';
+const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const entities = JSON.parse(readFileSync('public/data/entities.json', 'utf8'));
 const qids = [...new Set(Object.values(entities).map((e) => e.qid).filter(Boolean))];
 

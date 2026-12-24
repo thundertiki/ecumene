@@ -1,6 +1,6 @@
 {
-  "appId": "io.github.thundertiki.historyglobe",
-  "appName": "History Globe",
+  "appId": "io.github.thundertiki.ecumene",
+  "appName": "Ecumene",
   "webDir": "dist",
   "android": {
     "backgroundColor": "#080d15",

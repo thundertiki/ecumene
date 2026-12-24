@@ -1,4 +1,4 @@
-package io.github.thundertiki.historyglobe;
+package io.github.thundertiki.ecumene;
 
 import com.getcapacitor.BridgeActivity;
 

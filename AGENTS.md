@@ -1,11 +1,13 @@
-# history-globe: pick a date, see the world's borders on a 3D globe
+# ecumene: pick a date, see the world's borders on a 3D globe
 
 Free, open-source (GPL-3.0) web app; public repo (no personal paths or secrets in it). Web:
-https://thundertiki.github.io/history-globe/, deployed by `.github/workflows/pages.yml` on every push to `main`;
+https://thundertiki.github.io/ecumene/, deployed by `.github/workflows/pages.yml` on every push to `main`;
 installable offline app via `public/manifest.webmanifest` + `src/sw.js` (a template that `vite.config.ts` fills in;
 registered only on http(s) web, not in the artifact, Electron or Capacitor). Also a Claude artifact built from the
 same code (`npm run build:artifact`, publish `dist-artifact/page.html` + its files).
-Project state and Ben's next actions: Beacon project "History Globe".
+The old address `/history-globe/` (the app's former name) redirects from the `thundertiki.github.io` repo,
+folder `history-globe/`, so old share links keep working: don't create a repo of that name again.
+Project state and Ben's next actions: Beacon project "Ecumene".
 
 ## Layout
 - `src/`: Vite + TypeScript + MapLibre GL 5 (globe projection), no framework.

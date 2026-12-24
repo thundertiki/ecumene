@@ -4,7 +4,7 @@
 // where t is a decimal astronomical year (1 BC = 0) for filtering by date.
 import { writeFileSync } from 'node:fs';
 
-const UA = 'history-globe-pipeline/0.1 (open-source educational map)';
+const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const TYPES = {
   battle: { cls: 'wd:Q178561', date: 'P585|P580' },
   siege: { cls: 'wd:Q188055', date: 'P585|P580' },

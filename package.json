@@ -1,5 +1,5 @@
 {
-  "name": "history-globe",
+  "name": "ecumene",
   "version": "0.7.1",
   "description": "Pick a date, see the world's borders on a 3D globe",
   "scripts": {
@@ -43,12 +43,12 @@
     "electron@37.10.3": true
   },
   "main": "desktop/main.cjs",
-  "productName": "History Globe",
+  "productName": "Ecumene",
   "author": "Ben",
-  "homepage": "https://github.com/thundertiki/history-globe",
+  "homepage": "https://github.com/thundertiki/ecumene",
   "build": {
-    "appId": "io.github.thundertiki.historyglobe",
-    "productName": "History Globe",
+    "appId": "io.github.thundertiki.ecumene",
+    "productName": "Ecumene",
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -74,7 +74,7 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "artifactName": "History-Globe-Setup-${version}-x64.${ext}"
+      "artifactName": "Ecumene-Setup-${version}-x64.${ext}"
     }
   }
 }

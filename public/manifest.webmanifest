@@ -1,6 +1,6 @@
 {
-  "name": "History Globe",
-  "short_name": "History Globe",
+  "name": "Ecumene",
+  "short_name": "Ecumene",
   "description": "Pick a date and see the world's borders at that moment in history.",
   "start_url": "./",
   "scope": "./",

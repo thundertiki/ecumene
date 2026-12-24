@@ -1,6 +1,6 @@
 // About dialog: what the app is, how precise the borders are, and every data source's license.
 const HTML = `
-<h2>About History Globe</h2>
+<h2>About Ecumene</h2>
 <p>Pick a date to see the world's political borders at that moment. Tap a country for details.</p>
 <p><b>How precise is it?</b> Before 1886 borders come from about 40 world snapshots, so the map shows the latest
 snapshot at or before your date. From 1886 to 2019 borders change on the exact day. After 2019 the map shows

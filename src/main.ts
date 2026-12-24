@@ -16,7 +16,7 @@ import { TourPanel } from './tour-panel';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
 /** Share links always point at the public web app, whichever version (artifact, installer) made them. */
-const SITE = 'https://thundertiki.github.io/history-globe/';
+const SITE = 'https://thundertiki.github.io/ecumene/';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const now = new Date();
 const today: HDate = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
@@ -257,7 +257,7 @@ async function main() {
 
   $('share-btn').addEventListener('click', async () => {
     const url = SITE + writeHash();
-    const title = tourState ? `History Globe · ${tourState.tour.title}` : `History Globe · ${formatDate(date)}`;
+    const title = tourState ? `Ecumene · ${tourState.tour.title}` : `Ecumene · ${formatDate(date)}`;
     try {
       if (navigator.share) return await navigator.share({ title, url });
     } catch (e) {

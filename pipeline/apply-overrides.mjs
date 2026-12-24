@@ -3,7 +3,7 @@
 // Names whose title fails are listed so the override can be fixed. Then run summaries.mjs (incremental).
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const UA = 'history-globe-pipeline/0.1 (open-source educational map)';
+const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const overrides = JSON.parse(readFileSync('pipeline/entity-overrides.json', 'utf8'));
 const entities = JSON.parse(readFileSync('public/data/entities.json', 'utf8'));
 const unmatched = new Set(readFileSync('pipeline/unmatched.txt', 'utf8').split('\n').filter(Boolean));

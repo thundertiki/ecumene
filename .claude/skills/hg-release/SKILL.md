@@ -1,11 +1,11 @@
 ---
 name: hg-release
-description: Release a new History Globe version - bump the version, build the Windows installer, Android APK and Claude artifact, republish the artifact, tag, create the GitHub release and update the README Download table. Use when Ben asks to release, ship, publish or "make installers" for history-globe after a change.
+description: Release a new Ecumene version - bump the version, build the Windows installer, Android APK and Claude artifact, republish the artifact, tag, create the GitHub release and update the README Download table. Use when Ben asks to release, ship, publish or "make installers" for ecumene after a change.
 ---
 
-# Release History Globe
+# Release Ecumene
 
-Run from `history-globe`.
+Run from `ecumene`.
 
 **Web only for now** (Ben 2026-12-23: "we don't need the installers right now", to look at again before a store release):
 steps 1, 2, 4 and 6, with `npm run build:artifact` from step 3. The installer parts (3, 5, 7) are kept for that day.
@@ -17,18 +17,18 @@ steps 1, 2, 4 and 6, with `npm run build:artifact` from step 3. The installer pa
    yet), then build. From `hub`: Android and the artifact there; Windows over `ssh -n pc` in its clone of this repo (pull,
    `npm ci`, `npm run dist:win`), then `scp` the installer into `release/` here.
    **Build all three** (each writes to `release/` or `dist-artifact/`):
-   - `npm run dist:win` → `release/History-Globe-Setup-<v>-x64.exe`
-   - `npm run dist:android` → `release/History-Globe-<v>.apk` (paths in git-ignored
+   - `npm run dist:win` → `release/Ecumene-Setup-<v>-x64.exe`
+   - `npm run dist:android` → `release/Ecumene-<v>.apk` (paths in git-ignored
      `pipeline/android-build.local.json`)
    - `npm run build:artifact` → `dist-artifact/page.html` + `files.json`
-4. **Artifact:** publish `dist-artifact/page.html` with `root: history-globe/dist-artifact` to the same URL
+4. **Artifact:** publish `dist-artifact/page.html` with `root: ecumene/dist-artifact` to the same URL
    (https://claude.ai/artifact/3Ck65tQB94o5MNWLYACfxv), served as `index.html`. Pass only changed files in `files` (always
    `app.js`, `app.css`; plus any `data/...` the change touched; `files.json` lists them all). Untouched files are kept. The tool may refuse until it has seen the live
    version and the old `app.js`/`app.css`: publish again, then pass `overwrite_unread: ["app.js", "app.css"]`
    (they are build outputs of this repo, so replacing them is the point).
 5. **README:** replace the old version number in the Download table (`sed s/<old>/<new>/g README.md`).
 6. **Commit and push**, then `git tag v<v>` and `git push origin v<v>`.
-7. **GitHub release:** `gh release create v<v> --repo thundertiki/history-globe --title "History Globe <v>"`
+7. **GitHub release:** `gh release create v<v> --repo thundertiki/ecumene --title "Ecumene <v>"`
    with both installers, and notes in this shape: **New/Fixes** (Ben's words, user-facing), then **Downloads**
    with the SmartScreen ("More info → Run anyway") and Play Protect ("More details → Install anyway") tips.
 8. **Report:** the release link, what changed, and what was not tested on a real phone.

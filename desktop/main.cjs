@@ -15,7 +15,7 @@ function createWindow() {
     width: 1280,
     height: 860,
     backgroundColor: '#080d15',
-    title: 'History Globe',
+    title: 'Ecumene',
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true },
   });

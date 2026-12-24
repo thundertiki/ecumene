@@ -11,7 +11,7 @@ const body = html.match(/<body>([\s\S]*?)<\/body>/)[1];
 const all = (re) => [...head.matchAll(re)].map((m) => m[0]);
 const keep = [
   ...all(/<title>[\s\S]*?<\/title>/g),
-  '<meta name="claude:search" content="History Globe: a 3D globe of the world\'s borders on any date from 300,000 BC to today. Drag the timeline or type a date, tap a country for its name and history, and follow guided tours of the fall of Rome, the Mongol Empire, World War I and the breakup of the USSR. A dark interactive historical atlas, world history map or map of empires.">',
+  '<meta name="claude:search" content="Ecumene: a 3D globe of the world\'s borders on any date from 300,000 BC to today. Drag the timeline or type a date, tap a country for its name and history, and follow guided tours of the fall of Rome, the Mongol Empire, World War I and the breakup of the USSR. A dark interactive historical atlas, world history map or map of empires.">',
   ...all(/<link\b[^>]*>/g).filter((t) => !/rel="(icon|manifest|apple-touch-icon)"/.test(t)),
   ...all(/<style\b[\s\S]*?<\/style>/g),
   ...all(/<script\b[\s\S]*?<\/script>/g),
