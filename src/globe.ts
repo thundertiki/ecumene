@@ -215,7 +215,7 @@ export class Globe {
     });
     // Tours: alliance shading by bloc (feature-state `bloc` holds the colour).
     this.map.addLayer({
-      id: 'borders-bloc', type: 'fill', source: 'borders',
+      id: 'borders-bloc', type: 'fill', source: 'borders', layout: { visibility: 'none' },
       paint: { 'fill-color': ['coalesce', ['feature-state', 'bloc'], NEUTRAL], 'fill-opacity': 0 },
     });
     // Lakes, rivers and hill shading are added here by addPhysical() once the first map is up.
@@ -226,17 +226,17 @@ export class Globe {
     // Tours: lasting brass outline of the polities a stop is about, over a soft glow.
     const hl = (opacity: number) => ['case', ['boolean', ['feature-state', 'hl'], false], opacity, 0] as any;
     this.map.addLayer({
-      id: 'borders-hl-glow', type: 'line', source: 'borders', layout: { 'line-join': 'round' },
+      id: 'borders-hl-glow', type: 'line', source: 'borders', layout: { 'line-join': 'round', visibility: 'none' },
       paint: { 'line-color': BRASS, 'line-width': 7, 'line-blur': 5, 'line-opacity': hl(0.4) },
     });
     this.map.addLayer({
-      id: 'borders-hl', type: 'line', source: 'borders', layout: { 'line-join': 'round' },
+      id: 'borders-hl', type: 'line', source: 'borders', layout: { 'line-join': 'round', visibility: 'none' },
       paint: { 'line-color': BRASS, 'line-width': 1.7, 'line-opacity': hl(0.95) },
     });
     // Brief outline of polities that changed since the previous date (feature-state flash).
     this.map.addLayer({
       id: 'borders-flash', type: 'line', source: 'borders',
-      layout: { 'line-join': 'round' },
+      layout: { 'line-join': 'round', visibility: 'none' },
       paint: {
         'line-color': BRASS, 'line-width': 3,
         'line-opacity': ['case', ['boolean', ['feature-state', 'flash'], false], 1, 0],
@@ -436,6 +436,14 @@ export class Globe {
 
   private showSeq = 0;
 
+  /**
+   * Layers for marks (outlines, blocs) exist only while they mark something: a hidden one costs nothing, but a visible
+   * one is built again at every change of date, even when all of it is transparent.
+   */
+  private use(on: boolean, ...ids: string[]) {
+    for (const id of ids) if ((this.map.getLayoutProperty(id, 'visibility') !== 'none') !== on) this.map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  }
+
   // ---- Tour map state ----
   private blocIds: (number | string)[] = [];
   private hlIds: (number | string)[] = [];
@@ -445,6 +453,7 @@ export class Globe {
   setBlocs(colours: Map<number | string, string>) {
     // While blocs are shown they cover the normal colours: members in their bloc's colour, everyone else grey. Only
     // ever a plain number here: swapping it for an expression while tiles load throws inside MapLibre.
+    this.use(colours.size > 0, 'borders-bloc');
     this.map.setPaintProperty('borders-bloc', 'fill-opacity', colours.size ? 1 : 0);
     for (const id of this.blocIds) this.map.setFeatureState({ source: 'borders', id }, { bloc: null });
     this.blocIds = [...colours.keys()];
@@ -455,6 +464,7 @@ export class Globe {
   setHighlight(ids: (number | string)[]) {
     for (const id of this.hlIds) this.map.setFeatureState({ source: 'borders', id }, { hl: false });
     this.hlIds = ids;
+    this.use(ids.length > 0, 'borders-hl-glow', 'borders-hl');
     for (const id of ids) this.map.setFeatureState({ source: 'borders', id }, { hl: true });
   }
 
@@ -589,6 +599,7 @@ export class Globe {
     if (seq !== this.showSeq) return;
     if (this.shownFile !== url) {
       this.map.removeFeatureState({ source: 'borders' }); // ids repeat across files
+      this.use(false, 'borders-bloc', 'borders-hl-glow', 'borders-hl', 'borders-flash');
       this.flashed = [];
       this.blocIds = [];
       this.hlIds = [];
@@ -603,10 +614,31 @@ export class Globe {
     const yearly = pick.at !== undefined;
     const states: FilterSpecification | null = yearly ? [...alive, ['!', ['has', 'snap']]] as any : alive;
     for (const id of ['borders-hl-glow', 'borders-hl']) this.map.setFilter(id, alive);
-    for (const id of ['borders-fill', 'borders-bloc', 'borders-line']) this.map.setFilter(id, states);
+    for (const id of ['borders-fill', 'borders-bloc', 'borders-line', 'borders-flash']) this.map.setFilter(id, states);
     this.map.setFilter('states-ground', yearly ? states : OFF);
     for (const id of ['peoples-fill', 'peoples-line']) this.map.setFilter(id, yearly ? ([...alive, ['has', 'snap']] as any) : OFF);
     (this.map.getSource('labels') as GeoJSONSource).setData(now === undefined ? layers.labels : labelsOn(layers.labels, now));
+  }
+
+  /** Settles once the borders last shown are ready to draw, or after a second. */
+  drawn(): Promise<void> {
+    return new Promise((done) => {
+      let started = false; // the next frame starts the work, so before it "loaded" still means the previous borders
+      const check = (e: { type: string }) => {
+        if (e.type === 'render') started = true;
+        if (started && this.map.isSourceLoaded('borders')) end();
+      };
+      const end = () => {
+        clearTimeout(timer);
+        this.map.off('render', check);
+        this.map.off('sourcedata', check);
+        done();
+      };
+      const timer = setTimeout(end, 1000);
+      this.map.on('render', check);
+      this.map.on('sourcedata', check);
+      this.map.triggerRepaint();
+    });
   }
 
   /** Raw props of the CShapes polity with this gwcode that exists on the given day. */
@@ -621,10 +653,12 @@ export class Globe {
     clearTimeout(this.flashTimer);
     for (const id of this.flashed) this.map.setFeatureState({ source: 'borders', id }, { flash: false });
     this.flashed = ids;
+    this.use(ids.length > 0, 'borders-flash');
     for (const id of ids) this.map.setFeatureState({ source: 'borders', id }, { flash: true });
     this.flashTimer = setTimeout(() => {
       for (const id of ids) this.map.setFeatureState({ source: 'borders', id }, { flash: false });
       this.flashed = [];
+      setTimeout(() => !this.flashed.length && this.use(false, 'borders-flash'), 600); // once it has faded
     }, ms);
   }
   private flashed: (number | string)[] = [];

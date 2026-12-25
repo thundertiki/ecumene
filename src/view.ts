@@ -12,6 +12,7 @@ export class View {
   date: HDate;
   pick: Pick;
   private seq = 0;
+  private drawing: Promise<void> | null = null; // the borders last asked for, until they are on screen
   private drawn: { date: HDate; pick: Pick; features: any } | null = null; // what was on the map before this render
 
   /** The date changed (`moving`: the slider is being dragged or played); its borders are still loading. */
@@ -36,10 +37,20 @@ export class View {
     const seq = ++this.seq;
     this.onPrecision(precisionText(pick, date));
     this.onDate(moving);
+    // While dragging or playing, a new date waits until the last one is drawn: replacing it sooner would cancel every
+    // drawing before it shows, and the map would stand still. Only the latest of the waiting dates goes on.
+    while (moving && this.drawing) {
+      await this.drawing;
+      if (seq !== this.seq) return false;
+    }
     // Say so when a border file takes a moment (the first 1886–2019 load is about 0.8 MB).
     const slow = setTimeout(() => seq === this.seq && this.onPrecision(precisionText(pick, date) + ' · loading…'), 300);
     try {
-      await this.globe.show(pick);
+      const shown = this.globe.show(pick);
+      const drawing = (this.drawing = shown.then(() => this.globe.drawn()).catch(() => {}).then(() => {
+        if (this.drawing === drawing) this.drawing = null;
+      }));
+      await shown;
       if (seq === this.seq) {
         this.onPrecision(precisionText(pick, date));
         this.drawn = { date, pick, features: this.globe.current };

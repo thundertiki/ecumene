@@ -9,7 +9,7 @@
 
 ## Steps
 1. Data files get their own cache, checked by each file's own hash, so an update fetches only what changed. The app shell keeps
-   today's way. A half-updated copy must never mix old and new files that depend on each other (`index.json` and `borders/s/`).
+   today's way. `index.json` and `borders/s/` go together: the map breaks when one is old and the other new.
 2. Split `events.json` and `wiki.json` by era; load the one on show, then its neighbours.
 3. Perhaps "Keep everything offline" in the menu, with its size.
 

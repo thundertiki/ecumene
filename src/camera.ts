@@ -10,13 +10,21 @@ const paddingFor = (state: SheetState, height: number) => sheetPadding(state, he
 
 export class Camera {
   // While the sheet is open on a phone the map is also zoomed out a little, so the globe fits what is visible.
-  private sheetZoom: { before: number; applied: number } | null = null;
+  private sheetZoom: { before: number; applied: number; landing: boolean } | null = null;
   // While a stop's flight runs, sheet height changes only record the padding (applied when it lands).
   private flight: { pad: Padding | null } | null = null;
   /** Tapped spot to bring into view when the sheet opens. */
   tapped: [number, number] | undefined;
 
-  constructor(private map: MLMap) {}
+  constructor(private map: MLMap) {
+    // The zoom of an opening sheet is done when it gets there, or when the person zooms instead.
+    map.on('moveend', () => {
+      if (this.sheetZoom && Math.abs(map.getZoom() - this.sheetZoom.applied) < 0.01) this.sheetZoom.landing = false;
+    });
+    map.on('zoomstart', (e) => {
+      if (this.sheetZoom && (e as { originalEvent?: Event }).originalEvent) this.sheetZoom.landing = false;
+    });
+  }
 
   /** The opening view: a link's camera, or the whole globe, turned to a place if there is one to see. */
   start(cam?: { center: [number, number]; zoom: number }, face?: [number, number]) {
@@ -43,15 +51,15 @@ export class Camera {
     if (state === 'peek' || !phone.matches) {
       if (!this.sheetZoom && samePadding(pad, map.getPadding())) return;
       // Put the zoom back only if the person has not zoomed since the sheet opened.
-      const back = this.sheetZoom && Math.abs(map.getZoom() - this.sheetZoom.applied) < 0.05 ? { zoom: this.sheetZoom.before } : {};
+      const back = this.sheetZoom && (this.sheetZoom.landing || Math.abs(map.getZoom() - this.sheetZoom.applied) < 0.05) ? { zoom: this.sheetZoom.before } : {};
       this.sheetZoom = null;
       map.easeTo({ padding: pad, ...back, duration: 300 });
       return;
     }
-    // Zoom out once when the sheet opens; later height changes (summary loads, More) only move the padding.
-    const opening = !this.sheetZoom;
-    this.sheetZoom ??= { before: map.getZoom(), applied: Math.max(1, map.getZoom() - 0.3) };
-    map.easeTo({ padding: pad, ...(opening && { zoom: this.sheetZoom.applied }), ...(this.tapped && { center: this.tapped }), duration: 300 });
+    // Zoom out once when the sheet opens; later height changes (summary loads, More) only move the padding, unless they
+    // interrupt that zoom on its way: then they carry it on.
+    this.sheetZoom ??= { before: map.getZoom(), applied: Math.max(1, map.getZoom() - 0.3), landing: true };
+    map.easeTo({ padding: pad, ...(this.sheetZoom.landing && { zoom: this.sheetZoom.applied }), ...(this.tapped && { center: this.tapped }), duration: 300 });
     this.tapped = undefined;
   }
 

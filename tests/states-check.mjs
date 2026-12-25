@@ -52,6 +52,30 @@ if (wanted('map')) {
   await page.waitForFunction(() => /^Changed:/.test(document.getElementById('toast').textContent), null, { timeout: 20000 }).catch(() => {});
   const n = await page.evaluate(() => [document.getElementById('date-input').value, document.getElementById('toast').textContent]);
   check(n[0] === 'Jan 1806' && n[1].startsWith('Changed:'), `Next change from 1805: ${n.join(', ')}`);
+  // Dragging the slider quickly: the map changes on the way (a test machine without a graphics card manages few) and ends on the
+  // last date. Layers that mark nothing must be off: each visible one is built again at every change of date.
+  const off = await page.waitForFunction(() => ['borders-flash', 'borders-hl', 'borders-hl-glow', 'borders-bloc'].every((id) => window.hg.globe.map.getLayoutProperty(id, 'visibility') === 'none'), null, { timeout: 10000 }).then(() => true, () => false);
+  check(off, 'the outline of what changed goes off again, and no unused layer is on');
+  for (const [from, to] of [['1500', '1880'], ['1900-01-01', '2000-01-01']]) {
+    const d = await page.evaluate(async ([from, to]) => {
+      const m = window.hg.globe.map, s = document.getElementById('slider'), sleep = (t) => new Promise((r) => setTimeout(r, t));
+      const at = async (d) => { await window.hg.setDate(d); await sleep(1500); return Number(s.value); };
+      const end = await at(to), start = await at(from);
+      const drawn = new Set(), now = () => String(window.hg.globe.filtered.now);
+      m.on('data', (e) => e.sourceId === 'borders' && e.tile && drawn.add(now()));
+      const t0 = performance.now();
+      for (let f = 0; f < 1; f = (performance.now() - t0) / 4000) {
+        s.value = Math.round(start + (end - start) * f);
+        s.dispatchEvent(new Event('input'));
+        await sleep(16);
+      }
+      const during = drawn.size;
+      await sleep(3000);
+      const p = window.hg.pick();
+      return { during, last: now(), want: String(p.at ?? p.iso) };
+    }, [from, to]);
+    check(d.during >= 1 && d.last === d.want, `dragging ${from} to ${to} redraws on the way and ends on the last date (${JSON.stringify(d)})`);
+  }
   // Across the edges of the data: snapshots alone before 3400 BC, day-exact borders from 1886.
   for (const [date, peoples, words] of [['4000 BC', false, 'snapshot'], ['3000 BC', true, 'Borders in 3,000 BC'], ['1885-12', true, 'Borders in 1885'], ['1886-01-01', false, 'Borders on this day'], ['2024-01-01', false, 'Present-day']]) {
     await page.evaluate((d) => window.hg.setDate(d), date);
