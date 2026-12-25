@@ -28,8 +28,14 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - Before 1886 peoples and cultures are drawn at 40% under the states, with thin lines and paler names that give way to
   states' names, since their areas are rough. The words under the slider say both ("Borders in 1250 · peoples c. 1200").
 - Next change outlines the 12 largest changes before 1886, as many states are redrawn in the same year there.
-- Map, bottom to top: sea, graticule, coast glow, land, peoples (before 1886), countries, hill shading, lakes and rivers, borders, names,
-  events, then what a tour adds. Relief and rivers load after the first map, and the map works without them.
+- Map, bottom to top: sea (five real-depth bands from Natural Earth 10m bathymetry, darker as it gets deeper),
+  faint graticule, soft coast glow, land, peoples (before 1886), countries, hill shading, lakes and rivers, borders,
+  names, events, then what a tour adds. Sea depths, relief and rivers load after the first map, and the map works
+  without them. Behind the globe: a lit atmospheric rim, CSS starfield and faint starlight band (zero per-frame cost).
+- Early-human routes: smoothed Catmull-Rom curves with a fading mint glow and arrowheads, drawn from their start date
+  and gone after their era (deep-time routes clear by 3000 BC; later ocean voyages stay 300 years).
+- Card thumbnails: flags show whole in their own shape (no box, up to 96 px wide), coats of arms and emblems show whole
+  on a plain parchment ground, and photos stay cropped 64 × 64 px squares.
 - Events: a handful of the best-known ones from far away (at most 12 for the whole globe up to zoom 2), more with
   each half zoom level, all of them from zoom 7. Before that, dots sit at least 34 px apart (`src/events.ts`). Best
   known = most Wikipedia language editions; a city counts for a fifth, as its article is not about its founding. Names

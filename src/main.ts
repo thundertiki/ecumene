@@ -163,7 +163,10 @@ async function main() {
   };
   await view.show(view.date);
   strip?.outline();
-  globe.addPhysical(new URL(`${import.meta.env.BASE_URL}relief/`, location.href).href).catch((e) => console.warn('relief and rivers', e));
+  globe.addPhysical(
+    new URL(`${import.meta.env.BASE_URL}relief/`, location.href).href,
+    new URL(`${import.meta.env.BASE_URL}bathymetry/`, location.href).href
+  ).catch((e) => console.warn('relief and rivers', e));
   // A tour link opens that tour at that stop; an unknown tour or stop starts normally.
   if (tourLink) {
     if (await tours.openLink(tourLink)) return;

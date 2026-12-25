@@ -8,6 +8,20 @@ import { Rulers, rulerLines } from './rulers';
 
 type Entities = Record<string, { title: string; qid: string | null }>;
 
+const FLAG_RE = /\b(flag|flagge|bandeira|bandera|drapeau|vlag|ensign|pennant|standard|banner|gonfalon)\b/i;
+const COAT_RE = /\b(coat of arms|coa|emblem|seal|arms|heraldic|blason|escudo|wappen|crest|insignia|tamga)\b/i;
+
+/** Tell flags and coats of arms apart from photos by their Wikimedia file name so cards never crop a flag. */
+export function thumbKind(url: string): 'flag' | 'coat' | 'photo' {
+  const file = url.split('/').pop()?.split('?')[0] ?? '';
+  let decoded = file;
+  try { decoded = decodeURIComponent(file); } catch { /* leave as-is */ }
+  const clean = decoded.replace(/[_-]/g, ' ');
+  if (FLAG_RE.test(clean)) return 'flag';
+  if (COAT_RE.test(clean)) return 'coat';
+  return 'photo';
+}
+
 const PRECISION = ['', 'precise', 'moderately precise', 'approximate'];
 const STATUS: Record<string, string> = {
   colony: 'Colony', occupied: 'Occupied', mandate: 'Mandate', protectorate: 'Protectorate',
@@ -237,9 +251,11 @@ export class Panel {
     }
     // Thumbnails come from Wikimedia; where that host is blocked (the artifact) the image is simply removed.
     if (s.t) {
+      const kind = thumbKind(s.t);
+      const cls = kind === 'photo' ? 'thumb' : `thumb thumb-${kind}`;
       this.body.querySelector('.head')!.insertAdjacentHTML(
         'afterbegin',
-        `<img class="thumb" src="${esc(s.t)}" alt="" loading="lazy" onerror="this.remove()">`
+        `<img class="${cls}" src="${esc(s.t)}" alt="" loading="lazy" onerror="this.remove()">`
       );
     }
     const link = s.u ?? `https://en.wikipedia.org/wiki/${encodeURIComponent(title!.replace(/ /g, '_'))}`;

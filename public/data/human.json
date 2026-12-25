@@ -27,16 +27,16 @@
     { "name": "New Zealand settled", "lon": 174.8, "lat": -41.3, "t": 1280, "when": "c. AD 1280", "note": "The last major land mass to be settled by people.", "wiki": "Māori people" }
   ],
   "routes": [
-    { "label": "Early ventures out of Africa", "t": -178050, "when": "c. 180,000–120,000 years ago", "path": [[38, 8], [33.5, 29.5], [35, 32.7]] },
-    { "label": "Main dispersal out of Africa (southern route)", "t": -68050, "when": "c. 70,000–60,000 years ago", "path": [[40, 9], [43.3, 12.6], [55, 19], [68, 24], [78, 18], [92, 20], [100, 6]] },
-    { "label": "Crossing to Sahul (Australia and New Guinea)", "t": -61050, "when": "c. 65,000–50,000 years ago", "path": [[100, 6], [112, -7], [124, -9], [132.9, -12.5]] },
-    { "label": "Into Europe", "t": -45050, "when": "c. 47,000–45,000 years ago", "path": [[35, 33], [33, 38], [28.5, 41.2], [25.4, 43], [15, 47], [4.4, 44.4]] },
-    { "label": "Across Asia", "t": -43050, "when": "c. 45,000–40,000 years ago", "path": [[55, 38], [70, 41], [88, 43], [105, 40], [115.9, 39.7]] },
+    { "label": "Early ventures out of Africa", "t": -178050, "when": "c. 180,000–120,000 years ago", "path": [[38, 8], [35, 16], [33, 24], [33.5, 29.5], [35, 32.7]] },
+    { "label": "Main dispersal out of Africa (southern route)", "t": -68050, "when": "c. 70,000–60,000 years ago", "path": [[40, 9], [43.3, 12.6], [49, 14.5], [56.5, 22.5], [61, 25.2], [67.5, 24.8], [72.5, 21], [76, 12.5], [80.5, 13.5], [87.5, 21.5], [94.5, 18], [98.5, 12], [100.5, 6]] },
+    { "label": "Crossing to Sahul (Australia and New Guinea)", "t": -61050, "when": "c. 65,000–50,000 years ago", "path": [[100.5, 6], [105, -5.5], [114, -8.3], [124.5, -9.5], [132.9, -12.5]] },
+    { "label": "Into Europe", "t": -45050, "when": "c. 47,000–45,000 years ago", "path": [[35, 33], [33, 38], [28.5, 41.2], [25.4, 43], [20, 45.2], [15, 47], [4.4, 44.4]] },
+    { "label": "Across Asia", "t": -43050, "when": "c. 45,000–40,000 years ago", "path": [[51, 35.5], [60, 39], [72, 41.5], [88, 43], [104, 40], [115.9, 39.7]] },
     { "label": "Into Siberia and Beringia", "t": -32050, "when": "c. 32,000–25,000 years ago", "path": [[95, 55], [120, 63], [135.4, 70.7], [160, 67], [172, 66]] },
-    { "label": "Into the Americas", "t": -14050, "when": "c. 16,000–14,000 years ago (perhaps earlier)", "path": [[-168, 65], [-150, 59], [-133, 55], [-124, 45], [-117, 33], [-105, 20], [-80, 8], [-78, -5], [-71, -20], [-73.2, -41.5]] },
+    { "label": "Into the Americas", "t": -14050, "when": "c. 16,000–14,000 years ago (perhaps earlier)", "path": [[-168, 65], [-162, 60], [-145, 60], [-135, 56.5], [-128, 51], [-124, 43], [-120, 35], [-114, 28], [-104, 19], [-91, 14], [-80, 8.5], [-79.5, -2], [-75, -14], [-71, -24], [-73.2, -41.5]] },
     { "label": "Into Remote Oceania", "t": -1199, "when": "c. 1200–800 BC", "path": [[150.5, -3.5], [160, -9], [166.5, -15.5], [178, -18], [188, -13.8]] },
     { "label": "Across the Indian Ocean", "t": 500, "when": "c. AD 500", "path": [[110, -2], [95, -8], [75, -12], [60, -15], [47.5, -18.9]] },
-    { "label": "Polynesian triangle", "t": 1000, "when": "c. AD 1000–1300", "path": [[188, -13.8], [210.5, -17.5], [204.5, 19.6]] },
+    { "label": "Polynesian triangle", "t": 1000, "when": "c. AD 1000–1300", "path": [[188, -13.8], [210.5, -17.5], [208, 0], [204.5, 19.6]] },
     { "label": "To Rapa Nui", "t": 1200, "when": "c. AD 1200", "path": [[210.5, -17.5], [225, -23], [250.6, -27.1]] },
     { "label": "To Aotearoa New Zealand", "t": 1280, "when": "c. AD 1280", "path": [[210.5, -17.5], [200, -25], [185, -35], [174.8, -41.3]] }
   ]

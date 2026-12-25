@@ -10,6 +10,7 @@ import type { Arrow, Front } from './tours';
 import { INKS, assignInks, touchingKeys } from './palette';
 import { type EventRow, showFrom, stepFor } from './events';
 import { type CapitalRow, capitalSpans } from './capitals';
+import { catmullRom, arrowBearing, routeUntil } from './routes';
 
 /** Common shape for a border feature, whatever dataset it came from. Raw props kept for date lookups. */
 export interface Place {
@@ -150,6 +151,25 @@ function smooth(line: number[][]): number[][] {
   return line;
 }
 
+/** Small mint arrowhead (pointing north) for early-human route tips. */
+function arrowIcon(): ImageData {
+  const s = 28;
+  const c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d')!;
+  g.shadowColor = 'rgba(127, 209, 185, 0.7)';
+  g.shadowBlur = 4;
+  g.fillStyle = '#bff5e5';
+  g.beginPath();
+  g.moveTo(s / 2, 3);
+  g.lineTo(s - 5, s - 5);
+  g.lineTo(s / 2, s - 10);
+  g.lineTo(5, s - 5);
+  g.closePath();
+  g.fill();
+  return g.getImageData(0, 0, s, s);
+}
+
 /** What a tour stop marks on the map: the place it is about, towns for orientation, and front lines. */
 export interface Marks { pin?: { name: string; at: [number, number] }; towns: { name: string; at: [number, number] }[]; fronts: Front[] }
 
@@ -170,11 +190,11 @@ export class Globe {
         // Glyphs ship with the app (pipeline/fonts.mjs) so it works where other hosts are blocked.
         glyphs: 'hgfont://{fontstack}/{range}',
         sky: {
-          'sky-color': '#0c1829', 'horizon-color': '#1f3b5c', 'sky-horizon-blend': 0.4,
-          'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.5, 4.5, 0.4, 6.5, 0],
+          'sky-color': '#08101c', 'horizon-color': '#4f9bd0', 'sky-horizon-blend': 0.35,
+          'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.72, 4.5, 0.55, 6.5, 0],
         },
         sources: {},
-        layers: [{ id: 'ocean', type: 'background', paint: { 'background-color': '#122a45' } }],
+        layers: [{ id: 'ocean', type: 'background', paint: { 'background-color': '#143651' } }],
       },
       center: [20, 30],
       zoom: 1.6,
@@ -188,12 +208,12 @@ export class Globe {
     const empty = EMPTY;
     const land = await load(`${this.dataRoot}/borders/c/ne.json`, 'C');
     this.map.addSource('graticule', { type: 'geojson', data: graticule() });
-    this.map.addLayer({ id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': '#8aa4c2', 'line-opacity': 0.12, 'line-width': 0.7 } });
+    this.map.addLayer({ id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': '#8aa4c2', 'line-opacity': 0.05, 'line-width': 0.7 } });
     this.map.addSource('land', { type: 'geojson', data: land.borders });
-    // A soft pale edge in the water, as on printed atlases, then the land over it.
+    // A soft pale edge in the water along coasts, then the land over it.
     this.map.addLayer({
       id: 'coast', type: 'line', source: 'land', layout: { 'line-join': 'round' },
-      paint: { 'line-color': '#6f9cc4', 'line-opacity': 0.22, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 2.5, 6, 9], 'line-blur': ['interpolate', ['linear'], ['zoom'], 1, 2, 6, 7] },
+      paint: { 'line-color': '#7fb2dc', 'line-opacity': 0.16, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 2.2, 6, 8], 'line-blur': ['interpolate', ['linear'], ['zoom'], 1, 2, 6, 6] },
     });
     this.map.addLayer({ id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': LAND } });
     this.map.addSource('borders', { type: 'geojson', data: empty });
@@ -280,13 +300,50 @@ export class Globe {
     });
 
     // Overlays: early-human routes and sites (appear once their date is reached), then dated events.
-    this.map.addSource('human-routes', { type: 'geojson', data: empty });
+    if (!this.map.hasImage('route-arrow')) this.map.addImage('route-arrow', arrowIcon(), { pixelRatio: 2 });
+    this.map.addSource('human-routes', { type: 'geojson', data: empty, lineMetrics: true });
+    this.map.addSource('human-routes-head', { type: 'geojson', data: empty });
     this.map.addSource('human-sites', { type: 'geojson', data: empty });
     this.map.addSource('events', { type: 'geojson', data: empty });
     this.map.addLayer({
-      id: 'human-routes', type: 'line', source: 'human-routes', filter: ['boolean', false],
-      layout: { 'line-cap': 'round' },
-      paint: { 'line-color': '#7fd1b9', 'line-width': 2.5, 'line-opacity': 0.85, 'line-dasharray': [2, 1.5] },
+      id: 'human-routes-glow', type: 'line', source: 'human-routes', filter: OFF,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-width': ['interpolate', ['linear'], ['zoom'], 1, 8, 4, 12],
+        'line-blur': 4,
+        'line-gradient': [
+          'interpolate', ['linear'], ['line-progress'],
+          0, 'rgba(127, 209, 185, 0)',
+          0.25, 'rgba(127, 209, 185, 0.16)',
+          0.85, 'rgba(127, 209, 185, 0.34)',
+          1, 'rgba(127, 209, 185, 0.42)',
+        ],
+      },
+    });
+    this.map.addLayer({
+      id: 'human-routes', type: 'line', source: 'human-routes', filter: OFF,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: {
+        'line-width': ['interpolate', ['linear'], ['zoom'], 1, 2.2, 4, 3],
+        'line-gradient': [
+          'interpolate', ['linear'], ['line-progress'],
+          0, 'rgba(127, 209, 185, 0.08)',
+          0.25, 'rgba(127, 209, 185, 0.55)',
+          0.85, 'rgba(152, 232, 209, 0.92)',
+          1, 'rgba(191, 245, 229, 1)',
+        ],
+      },
+    });
+    this.map.addLayer({
+      id: 'human-routes-head', type: 'symbol', source: 'human-routes-head', filter: OFF,
+      layout: {
+        'icon-image': 'route-arrow',
+        'icon-rotate': ['get', 'rot'],
+        'icon-rotation-alignment': 'map',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.85, 4, 1.1],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
     });
     this.map.addLayer({
       id: 'human-sites', type: 'circle', source: 'human-sites', filter: ['boolean', false],
@@ -394,11 +451,21 @@ export class Globe {
   }
 
   /**
-   * Hill shading, lakes and rivers, under the border lines. Decoration: loaded after the first map, and the map
-   * works without them.
+   * Sea-floor depths, hill shading, lakes and rivers. Decoration: loaded after the first map, and the map works
+   * without them.
    */
-  async addPhysical(reliefRoot: string) {
+  async addPhysical(reliefRoot: string, bathymetryRoot: string) {
     await this.ready;
+    this.map.addSource('bathymetry', {
+      type: 'raster',
+      tiles: [`${bathymetryRoot}{z}/{x}-{y}.webp`],
+      tileSize: 512,
+      maxzoom: 2,
+    });
+    this.map.addLayer({
+      id: 'bathymetry', type: 'raster', source: 'bathymetry',
+      paint: { 'raster-fade-duration': 200 },
+    }, 'graticule');
     const [topo, tiles] = await Promise.all(
       [`${this.dataRoot}/physical.json`, `${reliefRoot}tiles.json`].map((u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(u)))))
     );
@@ -418,7 +485,7 @@ export class Globe {
       paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.45, 4, 0.6, 6, 0.45, 7.5, 0.25], 'raster-fade-duration': 200 },
     }, before);
     this.map.addSource('lakes', { type: 'geojson', data: feature(topo, topo.objects.lakes) as any });
-    this.map.addLayer({ id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#122a45' } }, before);
+    this.map.addLayer({ id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#143651' } }, before);
     this.map.addSource('rivers', { type: 'geojson', data: feature(topo, topo.objects.rivers) as any });
     // Bigger rivers (low rank) from further out.
     for (const [id, ranks, minzoom] of [['rivers', [0, 4], 2.6], ['rivers-mid', [5, 7], 4], ['rivers-small', [8, 12], 5.4]] as const) {
@@ -526,7 +593,7 @@ export class Globe {
     await this.ready;
     this.eventsOn = false;
     this.filterEvents();
-    for (const id of ['human-sites', 'human-sites-label', 'human-routes', 'capitals', 'capitals-label']) this.map.setFilter(id, OFF);
+    for (const id of ['human-sites', 'human-sites-label', 'human-routes-glow', 'human-routes', 'human-routes-head', 'capitals', 'capitals-label']) this.map.setFilter(id, OFF);
   }
 
   private eventsOn = false;
@@ -574,19 +641,28 @@ export class Globe {
       type: 'FeatureCollection',
       features: human.sites.map((s) => point([s.lon, s.lat], s)),
     });
-    (this.map.getSource('human-routes') as GeoJSONSource).setData({
-      type: 'FeatureCollection',
-      features: human.routes.map((r) => ({
-        type: 'Feature', geometry: { type: 'LineString', coordinates: r.path }, properties: { t: r.t, label: r.label, when: r.when },
-      })) as Feature[],
-    });
+    const routes: Feature[] = [];
+    const heads: Feature[] = [];
+    for (const r of human.routes) {
+      const curve = catmullRom(r.path);
+      const until = routeUntil(r.t, r.until);
+      routes.push({
+        type: 'Feature', geometry: { type: 'LineString', coordinates: curve },
+        properties: { t: r.t, until, label: r.label, when: r.when },
+      });
+      heads.push(point(curve[curve.length - 1], { t: r.t, until, rot: arrowBearing(curve) }));
+    }
+    (this.map.getSource('human-routes') as GeoJSONSource).setData({ type: 'FeatureCollection', features: routes });
+    (this.map.getSource('human-routes-head') as GeoJSONSource).setData({ type: 'FeatureCollection', features: heads });
   }
 
-  /** Early-human sites and routes from their decimal year on, before AD 1500 (after that they would only add clutter). */
+  /** Early-human sites (before AD 1500) and routes (bounded to their own era so they never cross later empires). */
   async showHuman(t: number) {
     await this.ready;
-    const filter: FilterSpecification = t < 1500 ? ['<=', ['get', 't'], t] : OFF;
-    for (const id of ['human-sites', 'human-sites-label', 'human-routes']) this.map.setFilter(id, filter);
+    const sites: FilterSpecification = t < 1500 ? ['<=', ['get', 't'], t] : OFF;
+    const routes: FilterSpecification = ['all', ['<=', ['get', 't'], t], ['>=', ['get', 'until'], t]];
+    for (const id of ['human-sites', 'human-sites-label']) this.map.setFilter(id, sites);
+    for (const id of ['human-routes-glow', 'human-routes', 'human-routes-head']) this.map.setFilter(id, routes);
   }
 
   /** Show the borders for a pick. Throws if the file fails to load (previous borders stay). */

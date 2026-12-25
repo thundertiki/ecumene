@@ -34,13 +34,10 @@
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
 #map {
   position: absolute; inset: 0;
-  /* Space behind the globe: a faint glow and a few still stars */
+  /* Space behind the globe: a still starfield (single cached SVG texture) and a faint starlight glow. */
   background:
-    radial-gradient(1px 1px at 12% 18%, #cfd9e6 50%, transparent), radial-gradient(1px 1px at 27% 71%, #8fa3bb 50%, transparent),
-    radial-gradient(1.5px 1.5px at 41% 9%, #aebdd0 50%, transparent), radial-gradient(1px 1px at 63% 26%, #8fa3bb 50%, transparent),
-    radial-gradient(1px 1px at 78% 62%, #cfd9e6 50%, transparent), radial-gradient(1.5px 1.5px at 91% 14%, #8fa3bb 50%, transparent),
-    radial-gradient(1px 1px at 7% 47%, #aebdd0 50%, transparent), radial-gradient(1px 1px at 88% 83%, #8fa3bb 50%, transparent),
-    radial-gradient(ellipse at 50% 42%, #14263c 0%, #0b1422 45%, var(--bg) 75%);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 800'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='20%25' stop-color='%234a76a8' stop-opacity='0'/%3E%3Cstop offset='46%25' stop-color='%236fa4d8' stop-opacity='.07'/%3E%3Cstop offset='54%25' stop-color='%234a76a8' stop-opacity='.04'/%3E%3Cstop offset='80%25' stop-color='%234a76a8' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='800' fill='url(%23b)'/%3E%3Cg fill='%23dce6f2'%3E%3Ccircle cx='32' cy='72' r='1.1'/%3E%3Ccircle cx='96' cy='208' r='1.1'/%3E%3Ccircle cx='328' cy='80' r='1.2'/%3E%3Ccircle cx='576' cy='88' r='1.2'/%3E%3Ccircle cx='728' cy='384' r='1.1'/%3E%3Ccircle cx='760' cy='592' r='1.2'/%3E%3Ccircle cx='176' cy='704' r='1'/%3E%3Ccircle cx='496' cy='680' r='1'/%3E%3Ccircle cx='64' cy='392' r='.9'/%3E%3Ccircle cx='616' cy='504' r='.9'/%3E%3C/g%3E%3Cg fill='%23ede3cf'%3E%3Ccircle cx='144' cy='120' r='1.2'/%3E%3Ccircle cx='472' cy='64' r='1'/%3E%3Ccircle cx='608' cy='176' r='1'/%3E%3Ccircle cx='88' cy='544' r='1.1'/%3E%3Ccircle cx='432' cy='744' r='.9'/%3E%3C/g%3E%3Cg fill='%23b4c6dc' opacity='.85'%3E%3Ccircle cx='112' cy='48' r='.85'/%3E%3Ccircle cx='232' cy='96' r='.85'/%3E%3Ccircle cx='424' cy='112' r='.85'/%3E%3Ccircle cx='680' cy='120' r='.85'/%3E%3Ccircle cx='736' cy='72' r='1.1'/%3E%3Ccircle cx='48' cy='248' r='.85'/%3E%3Ccircle cx='704' cy='224' r='.85'/%3E%3Ccircle cx='752' cy='272' r='.85'/%3E%3Ccircle cx='768' cy='440' r='.85'/%3E%3Ccircle cx='664' cy='568' r='1'/%3E%3Ccircle cx='32' cy='632' r='.85'/%3E%3Ccircle cx='304' cy='728' r='1.1'/%3E%3Ccircle cx='632' cy='672' r='1.2'/%3E%3Ccircle cx='696' cy='712' r='.85'/%3E%3Ccircle cx='408' cy='16' r='.85'/%3E%3C/g%3E%3Cg fill='%238ea4be' opacity='.72'%3E%3Ccircle cx='72' cy='168' r='.8'/%3E%3Ccircle cx='280' cy='56' r='.95'/%3E%3Ccircle cx='528' cy='32' r='.8'/%3E%3Ccircle cx='632' cy='48' r='.8'/%3E%3Ccircle cx='248' cy='176' r='.8'/%3E%3Ccircle cx='512' cy='200' r='.8'/%3E%3Ccircle cx='24' cy='344' r='.95'/%3E%3Ccircle cx='672' cy='352' r='.8'/%3E%3Ccircle cx='152' cy='512' r='.8'/%3E%3Ccircle cx='208' cy='584' r='.8'/%3E%3Ccircle cx='104' cy='672' r='.8'/%3E%3Ccircle cx='368' cy='688' r='.8'/%3E%3Ccircle cx='568' cy='720' r='.8'/%3E%3Ccircle cx='56' cy='752' r='.8'/%3E%3Ccircle cx='352' cy='144' r='.75'/%3E%3Ccircle cx='272' cy='768' r='.75'/%3E%3Ccircle cx='784' cy='328' r='.75'/%3E%3Ccircle cx='592' cy='608' r='.75'/%3E%3Ccircle cx='664' cy='24' r='.75'/%3E%3Ccircle cx='16' cy='552' r='.75'/%3E%3Ccircle cx='480' cy='776' r='.75'/%3E%3Ccircle cx='160' cy='168' r='.75'/%3E%3C/g%3E%3Cg fill='%236c819d' opacity='.6'%3E%3Ccircle cx='184' cy='32' r='.75'/%3E%3Ccircle cx='376' cy='40' r='.75'/%3E%3Ccircle cx='776' cy='152' r='.75'/%3E%3Ccircle cx='168' cy='232' r='.75'/%3E%3Ccircle cx='120' cy='328' r='.75'/%3E%3Ccircle cx='40' cy='496' r='.75'/%3E%3Ccircle cx='720' cy='528' r='.75'/%3E%3Ccircle cx='248' cy='648' r='.75'/%3E%3Ccircle cx='744' cy='760' r='.75'/%3E%3Ccircle cx='128' cy='432' r='.7'/%3E%3Ccircle cx='656' cy='264' r='.7'/%3E%3Ccircle cx='224' cy='136' r='.7'/%3E%3Ccircle cx='544' cy='136' r='.7'/%3E%3Ccircle cx='448' cy='152' r='.7'/%3E%3Ccircle cx='536' cy='768' r='.7'/%3E%3Ccircle cx='16' cy='192' r='.7'/%3E%3Ccircle cx='80' cy='296' r='.7'/%3E%3Ccircle cx='712' cy='456' r='.7'/%3E%3Ccircle cx='136' cy='616' r='.7'/%3E%3Ccircle cx='200' cy='752' r='.7'/%3E%3Ccircle cx='312' cy='24' r='.7'/%3E%3Ccircle cx='88' cy='104' r='.7'/%3E%3Ccircle cx='696' cy='160' r='.7'/%3E%3Ccircle cx='776' cy='672' r='.7'/%3E%3Ccircle cx='384' cy='776' r='.7'/%3E%3Ccircle cx='120' cy='728' r='.7'/%3E%3Ccircle cx='680' cy='624' r='.7'/%3E%3Ccircle cx='584' cy='120' r='.7'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat,
+    radial-gradient(ellipse at 50% 42%, #13253b 0%, #091220 48%, var(--bg) 78%);
 }
 
 button {
@@ -141,6 +138,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 .panel .titles { min-width: 0; flex: 1; }
 .panel .thumb {
   width: 64px; height: 64px; flex: none; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--raised);
+}
+.panel .thumb-flag {
+  width: auto; max-width: 96px; height: auto; max-height: 72px; object-fit: contain;
+  border: 0; border-radius: 3px; background: transparent; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+}
+.panel .thumb-coat {
+  width: 68px; height: 68px; padding: 5px; object-fit: contain;
+  border-radius: 8px; border: 1px solid var(--line); background: #e6e0d3;
 }
 .panel .summary {
   margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;

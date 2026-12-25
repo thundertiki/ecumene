@@ -23,8 +23,9 @@ Scripts in `pipeline/`, run in this order:
     a name: run `fonts.mjs` after it.
 11. `today.mjs` picks the opening date for each day of the year from `events.json` and the CShapes borders into
     `today.json` (after `event-weights.mjs` and `name-fixes.mjs`).
-12. `physical.mjs` makes `physical.json` (rivers and lakes) and `relief.py` makes `public/relief/` (hill shading
-    tiles; Python with numpy, and ImageMagick). Independent of the others; run only when their look changes.
+12. `physical.mjs` makes `physical.json` (rivers and lakes), `bathymetry.mjs` makes `public/bathymetry/` (Natural Earth
+    10m sea-floor depth tiles, z 0-2), and `relief.py` makes `public/relief/` (hill shading tiles; Python with numpy, and
+    ImageMagick). Independent of the others; run only when their look changes.
 13. `icon.mjs` draws the app icon and Android's start screen, every size, from the map data and `src/palette.ts`; run
     only when the icon changes.
 14. `artifact.mjs` packages the artifact.
