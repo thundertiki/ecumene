@@ -4,8 +4,6 @@ A design session: it decides what to build and in which order, and builds nothin
 
 ## Goal
 Pick a subject (farming, iron, writing, Buddhism, Islam, printing...) and watch it spread over the globe as the date moves.
-Ben 2026-12-27: "I'd also love for this app to be able to look at things like spread of technologies and cultures and religions. I know
-those are big builds." Then: "And languages for that matter; and anything else that would be interesting".
 
 ## Facts
 - The map shows one thing now, who holds or lives on the land. A spread is a second subject over or in place of it, and it overlaps:

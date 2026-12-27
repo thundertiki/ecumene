@@ -2,6 +2,11 @@
 
 Full ordered plan: `docs/roadmap.md`.
 
+## Not checked since the peoples were drawn by hand (10,000 BC to 1885)
+- The page checks for search, rulers, events, the wide tour and the buttons (`npm run check:pages -- search rulers events tours-ui ui`).
+- Start years of peoples who still exist (Naga, Baloch, Somalis and others in `pipeline/cultures.json`) are estimates where Wikipedia's
+  introduction gives none.
+
 ## Unverified on a real phone
 - How smooth the map is with relief and rivers; the tour sheet at half height and the strip left when it is swiped away.
 - Holding the date for the month and day picker: on Android and iPhone the phone's own long press must stay away.

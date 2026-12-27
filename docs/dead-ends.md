@@ -29,3 +29,5 @@
 - **Making MapLibre's own change of date fast** (2026-12-26, confirmed on an RTX 2070): a new filter took 77 ms, handing
   over only the date's shapes (`setData`) 97 ms; switching all shapes by feature-state did not finish in 90 s (that one on `hub`, without a graphics card). A layer of our own
   took 8 ms, one frame (`src/sweep.ts`). Revisit if: MapLibre filters on the graphics card.
+- **Clipping overlapping shapes in one mapshaper `-clip`** (2026-12-27, confirmed, mapshaper 0.7): an island that lies whole inside two of
+  the shapes is lost from the first. `drawnPeoples` clips in batches that do not overlap. Revisit if: a newer mapshaper keeps it.

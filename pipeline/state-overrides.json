@@ -1,6 +1,8 @@
 {
   "_about": "Fixes for the snapshot shapes that states.mjs would leave standing in the gaps between Cliopatria's states. Years are astronomical (1 BC = 0). drop: name -> [from, to] (null = open) in which the shape is left out, because the state was gone, the label is wrong or it is not a polity. same: snapshot name -> Cliopatria's name for the same state, where neither the name nor the article shows it. keep: names Cliopatria also has, kept after its state ended because the people lived on. reach: people -> how many years an old map may still speak for them, where the usual limit (BORROW in states.mjs) leaves their land empty and they are known to live there. early: people -> the map that first has them and the year from which they were already there; until that map they go over the peoples of the date's own. places: parts of shapes inside a box [west, south, east, north] that are wrong only there: left out in the years `drop`, or called `as`. Both `places` and `rename` also hold for the maps before the first states. rename: name -> [[from, to, new name], ...].",
   "drop": {
+    "Karasuk culture": [-798, null],
+    "Khoisan": [1530, null],
     "Indus valley civilization": [null, -3300],
     "Ur": [null, -3800],
     "Kerma": [null, -2500],

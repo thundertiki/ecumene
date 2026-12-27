@@ -2,11 +2,11 @@
 
 ## Goal
 From the first Homo sapiens (about 300,000 years ago) to 10,000 BC, the map shows who lived where and how people spread, with the
-ice sheets and the lower sea that explain it. Ben asked how far back the map could go for humans, and picked this (2026-12-27).
+ice sheets and the lower sea that explain it.
 
 ## Facts
-- Today there is one map for this stretch: `bc123000`, with ranges of Homo sapiens' relatives and ancestors. It stays up until the map of
-  10,000 BC. On top of it are the dated sites and routes of `public/data/human.json`, from 300,000 years ago.
+- From 10,000 BC on every year has its own map (`FIRST` in `pipeline/states.mjs`), with hand-drawn cultures in `pipeline/cultures.json`.
+  Before that there is one map: `bc123000`, with ranges of Homo sapiens' relatives and ancestors. On top of it are the dated sites and routes of `public/data/human.json`, from 300,000 years ago.
 - What can honestly be drawn: named cultures in the best-dug places from about 45,000 years ago (Aurignacian 43,000 to 26,000 years ago,
   Gravettian from about 33,000: Wikipedia), "people were here by now" elsewhere, and before that only ranges of species.
 - Ice and sea: PaleoMIST 1.0 (CC BY 4.0, https://doi.org/10.1594/PANGAEA.905800) has ice sheets and land height every 2,500 years for the

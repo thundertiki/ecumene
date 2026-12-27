@@ -18,6 +18,9 @@
   "peoples": [
     {"name": "Bantu peoples", "from": -499, "to": 499, "box": [8.5, -13, 34, 4.5], "article": "Bantu peoples", "over": true},
     {"name": "Cushitic peoples", "from": -1499, "to": 1529, "box": [35.5, -2, 52, 13], "article": "Cushitic-speaking peoples", "over": true},
+    {"name": "Bantu peoples", "from": 500, "to": 1529, "box": [26.5, -33, 34, -21.5], "article": "Bantu peoples", "over": true},
+    {"name": "Khoisan", "from": 1530, "to": 1885, "box": [11, -36, 26, -18.5], "article": "Khoisan"},
+    {"name": "Bantu peoples", "from": 1530, "to": 1885, "box": [22, -34, 41, -8], "article": "Bantu peoples"},
     {"name": "Plano cultures", "from": -9999, "to": -5999, "box": [-116, 30, -94, 55], "article": "Plano cultures"},
     {"name": "Dalton tradition", "from": -9999, "to": -8399, "box": [-98, 29, -79, 41], "article": "Dalton tradition"},
     {"name": "Western Stemmed Tradition", "from": -9999, "to": -6999, "box": [-124, 33, -110, 49], "article": "Western Stemmed Tradition"},
