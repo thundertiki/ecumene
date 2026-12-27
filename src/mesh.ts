@@ -34,6 +34,9 @@ const mercY = (lat: number) => {
   return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
 };
 
+/** A longitude and latitude on the map's square, 0 to 1. */
+export const mercator = ([lon, lat]: number[]): [number, number] => [mercX(lon), mercY(lat)];
+
 export function buildMesh(borders: FeatureCollection): Mesh {
   const shapes = borders.features.filter((f) => f.geometry);
   const dated = shapes.some((f) => typeof f.properties!.start === 'number'); // by year: peoples under states

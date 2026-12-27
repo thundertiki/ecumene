@@ -1,5 +1,5 @@
 // Info card for a tapped place: name at that date, what the dataset knows, and a live Wikipedia summary.
-import type { Place } from './globe';
+import type { Place, SourcedCard } from './globe';
 import { HDate, formatDate, yearLabel } from './dates';
 import type { Pick } from './borders';
 import { nameAt, nameList } from './names';
@@ -26,7 +26,7 @@ const PRECISION = ['', 'precise', 'moderately precise', 'approximate'];
 const STATUS: Record<string, string> = {
   colony: 'Colony', occupied: 'Occupied', mandate: 'Mandate', protectorate: 'Protectorate',
 };
-const esc = (s: string) =>
+export const esc = (s: string) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const isoDate = (s: string): HDate => {
   const [y, m, d] = s.split('-').map(Number);
@@ -181,6 +181,21 @@ export class Panel {
   async showInfo(name: string, meta: string[], text: string, wikiTitle?: string) {
     this.year = undefined;
     return this.render(name, meta, [], wikiTitle ? [wikiTitle] : [], undefined, text, wikiTitle);
+  }
+
+  /** Card for a dated place or the land of a subject of Spreads: all of it is in its own file. */
+  async showSourced(card: SourcedCard) {
+    this.token++;
+    this.el.classList.remove('expanded');
+    this.body.innerHTML = `
+      <div class="head"><div class="titles">
+        <h2>${esc(card.name)}</h2>
+        <div class="meta">${card.meta.map((m) => `<div>${esc(m)}</div>`).join('')}</div>
+      </div></div>
+      ${card.text ? `<p class="own">${esc(card.text)}</p>` : ''}
+      <p class="src">${card.source}</p>`;
+    this.el.hidden = false;
+    this.el.scrollTop = 0;
   }
 
   private async render(

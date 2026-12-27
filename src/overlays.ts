@@ -13,6 +13,8 @@ export class Overlays {
   private events = true;
   /** The opening event's article: its dot shows from far away while its years are on the map. */
   first: string | undefined;
+  /** A subject of Spreads is open: only the events go with it. */
+  plain = false;
 
   /** `rows`: every event, once the overlay data has loaded (none if it could not). */
   constructor(private globe: Globe, private view: View, private rows: Promise<EventRow[]>) {
@@ -36,11 +38,11 @@ export class Overlays {
    */
   refresh(moving: boolean) {
     const { date } = this.view;
-    const human = !moving || date.y < STATES_FROM;
-    if (moving) void this.globe.hideOverlays(human);
+    const human = !this.plain && (!moving || date.y < STATES_FROM);
+    if (moving || this.plain) void this.globe.hideOverlays(human);
     if (human) void this.globe.showHuman(decimalYear(date));
     if (moving) return;
-    void this.globe.showCapitals(ordinal(date));
+    if (!this.plain) void this.globe.showCapitals(ordinal(date));
     void this.rows.then((rows) => {
       if (this.view.date === date) void this.globe.setEvents(this.events ? eventsAround(rows, date, this.first) : null);
     });

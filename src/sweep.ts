@@ -4,10 +4,9 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MLMap } from 'maplibre-gl';
 import type { FeatureCollection } from 'geojson';
 import type { Tier } from './borders';
+import { type GL, Programs, setProjection, worldsOf } from './gl';
 import { type Mesh, choose } from './mesh';
 import MeshWorker from './mesh-worker?worker&inline';
-
-type GL = WebGL2RenderingContext;
 
 /** A border file ready for quick dates. */
 export interface Ready { mesh: Mesh; labels: FeatureCollection }
@@ -74,8 +73,7 @@ void main() {
   gl_Position = projectTile(a_pos + vec2(u_world, 0.0));
   gl_Position.xy += u_shift * gl_Position.w;
 }`;
-const FRAGMENT = `#version 300 es
-precision mediump float;
+const FRAGMENT = `precision mediump float;
 in vec4 v_colour;
 uniform vec4 u_line; // colour of the lines; transparent: a shape's own
 out vec4 colour;
@@ -85,6 +83,7 @@ void main() {
 }`;
 
 const LINE = [0x0d / 255, 0x14 / 255, 0x1e / 255];
+const PALE = [0xdf / 255, 0xe6 / 255, 0xef / 255];
 /** Where a line is drawn again, one pixel aside, to make it two pixels wide. */
 const SHIFTS = [[0, 0], [1, 0], [0, 1]];
 
@@ -93,7 +92,7 @@ interface OnCard { points: WebGLBuffer; colours: WebGLBuffer }
 export class Sweep {
   /** Fills and lines are separate layers: hills, lakes and rivers lie between them. */
   readonly fills: CustomLayerInterface = this.layer('sweep-fills', (gl, at) => {
-    this.pass(gl, at, [0, 0, 0, 0], this.fillCount, 0, [0, 0], gl.TRIANGLES);
+    if (!this.outlines) this.pass(gl, at, [0, 0, 0, 0], this.fillCount, 0, [0, 0], gl.TRIANGLES);
   });
   readonly lines: CustomLayerInterface = this.layer('sweep-lines', (gl, at) => {
     const width = Math.min(2.2, 0.5 + Math.max(0, this.map.getZoom() - 1) * 0.2) * this.map.getPixelRatio();
@@ -102,11 +101,17 @@ export class Sweep {
     const opacity = (o: number) => (shifts.length > 1 ? 1 - Math.sqrt(1 - o) : o);
     for (const [x, y] of shifts) {
       const shift: [number, number] = [(2 * x) / gl.drawingBufferWidth, (2 * y) / gl.drawingBufferHeight];
+      if (this.outlines) {
+        this.pass(gl, at, [...PALE, opacity(0.38)], this.statesCount, this.peoplesCount, shift, gl.LINES);
+        continue;
+      }
       this.pass(gl, at, [...LINE, opacity(0.35)], this.peoplesCount, 0, shift, gl.LINES);
       this.pass(gl, at, [...LINE, opacity(0.85)], this.statesCount, this.peoplesCount, shift, gl.LINES);
     }
   });
 
+  /** Under a subject of Spreads: the states as thin pale outlines, and nothing else. */
+  outlines = false;
   /** The border file and date on show; null while MapLibre draws the borders. */
   private shown: { mesh: Mesh; now: number } | null = null;
   private chosen: { fills: Uint32Array; lines: Uint32Array } = { fills: new Uint32Array(0), lines: new Uint32Array(0) };
@@ -116,7 +121,7 @@ export class Sweep {
   private stale = { fills: false, lines: false }; // chosen, but not on the card yet
   private index: { fills?: WebGLBuffer; lines?: WebGLBuffer } = {};
   private meshes = new Map<Mesh, OnCard>();
-  private programs = new Map<string, WebGLProgram>();
+  private programs = new Programs('sweep', VERTEX, FRAGMENT);
   private array: WebGLVertexArrayObject | null = null;
 
   constructor(private map: MLMap) {}
@@ -160,7 +165,7 @@ export class Sweep {
         if (!this.shown) return;
         const gl = context as GL;
         const kind = id === 'sweep-fills' ? 'fills' : 'lines';
-        const program = this.program(gl, args);
+        const program = this.programs.get(gl, args);
         gl.useProgram(program);
         gl.bindVertexArray((this.array ??= gl.createVertexArray()));
         const { points, colours } = this.upload(gl, this.shown.mesh);
@@ -190,18 +195,12 @@ export class Sweep {
 
   private pass(gl: GL, args: CustomRenderMethodInput, line: number[], count: number, first: number, shift: [number, number], mode: number) {
     if (!count) return;
-    const u = (name: string) => gl.getUniformLocation(this.program(gl, args), name);
-    const d = args.defaultProjectionData;
-    gl.uniformMatrix4fv(u('u_projection_matrix'), false, d.mainMatrix as Float32List);
-    gl.uniformMatrix4fv(u('u_projection_fallback_matrix'), false, d.fallbackMatrix as Float32List);
-    gl.uniform4f(u('u_projection_tile_mercator_coords'), ...d.tileMercatorCoords);
-    gl.uniform4f(u('u_projection_clipping_plane'), ...d.clippingPlane);
-    gl.uniform1f(u('u_projection_transition'), d.projectionTransition);
+    const program = this.programs.get(gl, args);
+    const u = (name: string) => gl.getUniformLocation(program, name);
+    setProjection(gl, program, args);
     gl.uniform4f(u('u_line'), line[0], line[1], line[2], line[3]);
     gl.uniform2f(u('u_shift'), ...shift);
-    // Zoomed in, the globe is a flat map: beside its edge the other side of the world goes on.
-    const worlds = d.projectionTransition > 0 ? [0] : [0, this.map.getCenter().lng > 0 ? 1 : -1];
-    for (const world of worlds) {
+    for (const world of worldsOf(this.map, args)) {
       gl.uniform1f(u('u_world'), world);
       gl.drawElements(mode, count, gl.UNSIGNED_INT, first * 4);
     }
@@ -222,26 +221,5 @@ export class Sweep {
       mesh.colours = new Uint8Array(0);
     }
     return on;
-  }
-
-  /** MapLibre's own projection code goes in front, which differs between the globe and the flat map. */
-  private program(gl: GL, { shaderData }: CustomRenderMethodInput): WebGLProgram {
-    let program = this.programs.get(shaderData.variantName);
-    if (!program) {
-      program = gl.createProgram()!;
-      for (const [type, source] of [
-        [gl.VERTEX_SHADER, `#version 300 es\n${shaderData.vertexShaderPrelude}\n${shaderData.define}\n${VERTEX}`],
-        [gl.FRAGMENT_SHADER, FRAGMENT],
-      ] as const) {
-        const shader = gl.createShader(type)!;
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        gl.attachShader(program, shader);
-      }
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) console.error('sweep', gl.getProgramInfoLog(program));
-      this.programs.set(shaderData.variantName, program);
-    }
-    return program;
   }
 }

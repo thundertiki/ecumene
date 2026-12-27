@@ -215,12 +215,34 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .dot.ev { background: #e2675c; box-shadow: 8px 0 0 -1px #e3b45c; margin-right: 9px; }
 /* Wide screens: bottom left, clear of the right-hand card. Phones: top right under the bar, clear of the sheet. */
+.map-btns { position: absolute; left: var(--edge); bottom: calc(var(--edge) + var(--safe-b)); z-index: 4; display: flex; gap: 8px; }
 .map-btn {
-  position: absolute; left: var(--edge); bottom: calc(var(--edge) + var(--safe-b)); z-index: 4; padding: 0 14px; font-size: 14px;
+  padding: 0 14px; font-size: 14px;
   background: var(--card); border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;
 }
 .map-btn.off { color: var(--muted); }
 .map-btn.off .dot { opacity: 0.3; }
+#spreads-btn svg { color: #c3dc78; }
+#spreads-btn[aria-pressed='true'] { border-color: #9dbf5f; }
+
+/* An open subject of Spreads: what the dots and the land mean */
+#spread-legend {
+  position: absolute; left: var(--edge); top: calc(62px + var(--safe-t)); z-index: 4; width: 248px; padding: 10px 14px 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+}
+#spread-legend h2 { margin: 0 32px 2px 0; font-size: 20px; }
+#spread-legend p { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+#spread-legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 13px; }
+#spread-legend li { display: flex; align-items: center; gap: 8px; }
+#spread-close { position: absolute; top: 0; right: 0; padding: 0; color: var(--muted); }
+.key { flex: none; width: 20px; height: 12px; display: inline-block; }
+.key.new { background: radial-gradient(circle, #fff 4.5px, transparent 5.2px); }
+.key.old { background: radial-gradient(circle, #dfeab8 2.7px, transparent 3.4px); }
+.key.land { border-radius: 3px; background: linear-gradient(90deg, #4a603f, #668747, #c3dc78); }
+#view-spread h2 { margin-bottom: 10px; }
+.panel p.own { margin: 0 0 4px; }
+.touring #spread-legend { display: none; }
+.spread-open:not(.touring) #peek { display: none; } /* it speaks of countries */
 .maplibregl-ctrl-group { background: var(--card) !important; border: 1px solid var(--line); border-radius: 10px !important; box-shadow: none !important; overflow: hidden; }
 .maplibregl-ctrl-group button { width: 40px !important; height: 40px !important; min-height: 40px; min-width: 40px; border-radius: 0; background: transparent; }
 .maplibregl-ctrl-group button + button { border-top: 1px solid var(--line) !important; }
@@ -248,7 +270,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 @media (max-width: 640px) {
   :root { --edge: 12px; }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; }
-  .map-btn { left: auto; right: var(--edge); bottom: auto; top: calc(60px + var(--safe-t)); }
+  .map-btns { left: auto; right: var(--edge); bottom: auto; top: calc(60px + var(--safe-t)); }
+  /* The legend takes the width under the top bar, and the buttons go under it. */
+  #spread-legend { right: var(--edge); width: auto; top: calc(58px + var(--safe-t)); padding: 8px 12px 9px; }
+  #spread-legend ul { display: flex; flex-wrap: wrap; gap: 3px 14px; }
+  #spread-legend li { gap: 6px; }
+  #spread-legend .key:not(.land) { width: 12px; }
+  .spread-open .map-btns { top: calc(66px + var(--safe-t) + var(--legend-h, 100px)); }
+  .sheet-full #spread-legend { display: none; }
   .topbar h1 { font-size: 20px; }
   .panel {
     left: var(--edge); right: var(--edge); width: auto; top: auto; bottom: calc(var(--timebar-h, 140px) + 8px);
@@ -259,7 +288,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
   .panel[data-sheet='full'] #view-search { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .panel[data-sheet='full'] #search-results { flex: 1; min-height: 0; }
   /* At full height the Events button would cover the close button. */
-  .sheet-full .map-btn { display: none; }
+  .sheet-full .map-btns { display: none; }
   .grab {
     display: block; width: 44px; height: 5px; border-radius: 3px; background: rgba(237, 231, 219, 0.3); margin: -14px auto -2px; flex: none;
     touch-action: none; cursor: grab; box-sizing: content-box; border: 12px solid transparent; background-clip: content-box;
@@ -267,7 +296,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
   .panel[data-view='tour'] .grab { margin: -6px auto -14px; position: relative; z-index: 1; }
 
   /* A tour has the whole bottom of the screen: no date bar, and one height, so the map does not jump between stops. */
-  .touring .timebar, .touring .map-btn { display: none; }
+  .touring .timebar, .touring .map-btns { display: none; }
   .touring .panel { bottom: calc(8px + var(--safe-b)); }
   .panel[data-view='tour'][data-sheet='half'] { height: 50%; max-height: none; }
 

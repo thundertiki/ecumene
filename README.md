@@ -9,6 +9,7 @@ name at that time, its status and capital (from 1886), and a Wikipedia summary.
   world maps ([historical-basemaps](https://github.com/aourednik/historical-basemaps)), or from an older one where that is empty.
 - 1886 to 2019: borders change on the exact day ([CShapes 2.0](https://icr.ethz.ch/data/cshapes/)).
 - From 2020: present-day borders ([Natural Earth](https://www.naturalearthdata.com/)).
+- Spreads: how farming went over the world, from about 2,000 dated places and the lists they come from.
 - Guided tours: the fall of Rome, the Mongol Empire, World War I and the breakup of the USSR, stop by stop on the map.
 
 Enjoying it? [Support on Ko-fi](https://ko-fi.com/J2Y62A9SV0): voluntary, nothing is locked behind it.

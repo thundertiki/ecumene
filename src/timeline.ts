@@ -38,14 +38,23 @@ export function changeDates(man: Manifest): HDate[] {
 /** Dates in order, to go from one to the next. */
 export class Stops {
   list: HDate[] = [];
+  private all: HDate[] = [];
+  private own = false;
 
   constructor(dates: HDate[]) {
     this.add(dates);
   }
 
+  /** Go by these dates alone (a subject of Spreads); null: by the changes of the map again. */
+  only(dates: HDate[] | null) {
+    this.own = dates !== null;
+    this.list = dates ?? this.all;
+  }
+
   add(dates: HDate[]) {
-    const all = new Map([...this.list, ...dates].map((h) => [ordinal(h), h]));
-    this.list = [...all].sort((a, b) => a[0] - b[0]).map(([, h]) => h);
+    const all = new Map([...this.all, ...dates].map((h) => [ordinal(h), h]));
+    this.all = [...all].sort((a, b) => a[0] - b[0]).map(([, h]) => h);
+    if (!this.own) this.list = this.all;
   }
 
   after(h: HDate): HDate | undefined {

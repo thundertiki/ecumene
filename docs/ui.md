@@ -27,7 +27,10 @@ Read before changing the layout, the map's look or adding a control. Current cho
   Links and tours open as they were.
 - Holding the date with a finger opens a month and day picker (`src/day-picker.ts`): days from 1886, months from 1500. A
   month applies at once, with the map visible above it; a day also closes it.
-- No "Layers" menu: each overlay gets its own map button (so far, Events). Bring a menu back only if there are more
+- **Spreads** (button beside Events; on phones both sit under the legend): opens the list of subjects in the sheet. An open one takes the map over: legend card
+  top left (✕ goes back), the line under the date counts its places, the ruler, strip, arrows and Play go by its dates. A tour, or going to a
+  country, closes it. From the list farming opens on 5500 BC, where most is moving; a link (`#-5499&spread=farming`) keeps its own date.
+- No "Layers" menu: each overlay gets its own map button (so far, Events and Spreads). Bring a menu back only if there are more
   than about three. Early-human sites have no toggle and show for dates before AD 1500.
 - Labels: sentence case, no terminal punctuation.
 
@@ -45,6 +48,10 @@ Read before changing the layout, the map's look or adding a control. Current cho
   without them. Behind the globe: a lit atmospheric rim, CSS starfield and faint starlight band (zero per-frame cost).
 - Early-human routes: smoothed Catmull-Rom curves with a fading mint glow and arrowheads, drawn from their start date
   and gone after their era (deep-time routes clear by 3000 BC; later ocean voyages stay 300 years).
+- Spreads: land grey with its hills, no country or people colours, states as pale outlines (38%) with names at 80%, no capitals or early humans. Land near a
+  dated place in six greens, brightest for the newest 1,000 years (`SHADES` in `spread-layer.ts`), under a pale bright front that also runs along the coasts.
+  Dots white and larger for 500 years, then small. Starting points ringed. No arrows: they would be drawn by hand. The front glides to a new date.
+  A tap: dot first, then event, then the land's rating. (Ben's pick from pictures, 2026-12-27: "B plus the best of A and C".)
 - Card thumbnails: flags show whole in their own shape (no box, up to 96 px wide), coats of arms and emblems show whole
   on a plain parchment ground, and photos stay cropped 64 × 64 px squares.
 - Events: a handful of the best-known ones from far away (at most 12 for the whole globe up to zoom 2), more with

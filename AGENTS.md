@@ -26,9 +26,13 @@ Project state and Ben's next actions: Beacon project "Ecumene".
     `capitals.ts`: capitals under their names of the time.
   - `palette.ts`: twelve inks; neighbours never share one, great powers keep theirs across datasets.
   - `borders.ts`: picks the tier for a date. `globe.ts`: map and layers. `panel.ts`: tap card. `about.ts`: credits.
+  - Spreads (how something went over the world, farming first): `spreads.ts` (the file, counts, ratings), `spread-layer.ts` (land,
+    front and dots, drawn by us from a grid of years), `spread-control.ts` (button, list, legend, cards). `gl.ts`: what that layer
+    and `sweep.ts` share.
   - Tours: hand-written `public/data/tours/<id>.json` + `index.json`; `tours.ts` (types, checks, `#tour=` links),
     `tour-panel.ts` (sheet view), `tour-control.ts` (`apply`, `exit`). Text rules and checks: `docs/tours.md`.
 - `pipeline/`: builds the committed, generated `public/data/`. Script order and rules: `docs/pipeline.md`.
+  `pipeline/spreads/` (Python) makes `public/data/spreads/`; its test ties every source to `LICENSES.md` and About.
 
 ## Data tiers (keep the About panel in sync)
 - A, before 1886-01-01: Cliopatria 0.2.2 (CC BY 4.0), states by year from 3400 BC, and in the land they leave empty the peoples of

@@ -1,0 +1,928 @@
+{
+ "id": "farming",
+ "title": "Farming",
+ "summary": "From several first homes to almost the whole world",
+ "dot": "First firm evidence, place by place",
+ "line": "First firm evidence of farming",
+ "kinds": {
+  "wheat": "An early farming settlement",
+  "rice": "Farmed rice",
+  "millet": "Farmed millet",
+  "maize": "Maize",
+  "squash": "Squash",
+  "roots": "Root crops and fruit",
+  "potato": "Potato",
+  "seeds": "Seed crops",
+  "sorghum": "Sorghum",
+  "pearl": "Pearl millet",
+  "cowpea": "Cowpea",
+  "colony": "A colony's first farm",
+  "bantu": "An early farming settlement"
+ },
+ "rated": {
+  "what": "Farming",
+  "levels": [
+   "No farming",
+   "Under 1% of the land farmed",
+   "Common, on 1 to 20% of the land",
+   "Widespread, on over 20% of the land"
+  ]
+ },
+ "sources": {
+  "pinhasi": {
+   "short": "Pinhasi and others 2005",
+   "credit": "Pinhasi R, Fort J, Ammerman AJ (2005)",
+   "title": "Tracing the Origin and Spread of Agriculture in Europe, PLoS Biology 3(12): e410, Table S1",
+   "url": "https://doi.org/10.1371/journal.pbio.0030410",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changed": "one date for each place, stray early dates left out"
+  },
+  "gangal": {
+   "short": "Gangal and others 2014",
+   "credit": "Gangal K, Sarson GR, Shukurov A (2014)",
+   "title": "The Near-Eastern Roots of the Neolithic in South Asia, PLoS ONE 9(5): e95714, Appendix",
+   "url": "https://doi.org/10.1371/journal.pone.0095714",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changed": "one date for each place, stray early dates left out"
+  },
+  "rice": {
+   "short": "Silva and others 2015",
+   "credit": "Silva F, Stevens CJ, Weisskopf A, Castillo C, Qin L, Bevan A, Fuller DQ (2015)",
+   "title": "Modelling the Geographical Origin of Rice Cultivation in Asia Using the Rice Archaeological Database, PLoS ONE 10(9): e0137024",
+   "url": "https://doi.org/10.1371/journal.pone.0137024",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changed": "one date for each place, stray early dates left out, only places judged to have farmed rice"
+  },
+  "bantu": {
+   "short": "Russell and others 2014",
+   "credit": "Russell T, Silva F, Steele J (2014)",
+   "title": "Modelling the Spread of Farming in the Bantu-Speaking Regions of Africa, PLoS ONE 9(1): e87854, Table S2",
+   "url": "https://doi.org/10.1371/journal.pone.0087854",
+   "licence": "CC BY 4.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "changed": "one date for each place, stray early dates left out"
+  },
+  "japan": {
+   "short": "Crema and others 2022",
+   "credit": "Crema ER, Stevens CJ, Shoda S (2022)",
+   "title": "Bayesian analyses of direct radiocarbon dates reveal geographic variations in the rate of rice farming dispersal in prehistoric Japan, Science Advances 8(38): eadc9171; data: github.com/ercrema/yayoi_rice_dispersal",
+   "url": "https://doi.org/10.1126/sciadv.adc9171",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "changed": "one date for each place, stray early dates left out, ages calibrated with IntCal20"
+  },
+  "p3k14c": {
+   "short": "Bird and others 2022",
+   "credit": "Bird D, Miranda L, Vander Linden M and others (2022)",
+   "title": "p3k14c, a synthetic global database of archaeological radiocarbon dates, Scientific Data 9: 27; release 2025.07",
+   "url": "https://doi.org/10.1038/s41597-022-01118-7",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changed": "one date for each place, stray early dates left out, only dates on crops, ages calibrated with IntCal20 and SHCal20",
+   "note": "Shown in the middle of its county or district, as in the list."
+  },
+  "archaeoglobe": {
+   "short": "ArchaeoGLOBE 2019",
+   "credit": "ArchaeoGLOBE Project: Stephens L, Fuller D, Boivin N and others (2019)",
+   "title": "Archaeological assessment reveals Earth's early transformation through land use, Science 365: 897-902; data: doi.org/10.7910/DVN/CNCANQ and doi.org/10.7910/DVN/CQWUBI",
+   "url": "https://doi.org/10.1126/science.aax1192",
+   "licence": "CC0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "changed": "the higher of the ratings for extensive and intensive farming, regions stored as a coarse grid"
+  },
+  "hand": {
+   "short": "Picked by hand",
+   "credit": "Ecumene",
+   "title": "Places and starting points picked by hand, each from a paper or article named on its card",
+   "url": "https://github.com/thundertiki/ecumene/blob/main/pipeline/spreads/farming.places.json",
+   "licence": "GPL-3.0",
+   "licenceUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "changed": "positions are to about a tenth of a degree"
+  },
+  "own": {
+   "short": "Worked out by us",
+   "credit": "Ecumene",
+   "title": "The front: land within about 400 km of a dated place, worked out from the places above",
+   "url": "https://github.com/thundertiki/ecumene/blob/main/pipeline/spreads/farming.py",
+   "licence": "GPL-3.0",
+   "licenceUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
+   "changed": ""
+  }
+ },
+ "starts": [
+  {
+   "name": "Fertile Crescent",
+   "at": [
+    39.0,
+    37.0
+   ],
+   "year": -9499,
+   "note": "Wheat, barley, lentils and peas, with sheep and goats: the first farmers of all, from about 9500 BC. Several places took part.",
+   "cite": "Wikipedia, Fertile Crescent",
+   "url": "https://en.wikipedia.org/wiki/Fertile_Crescent",
+   "source": "hand"
+  },
+  {
+   "name": "Yangtze",
+   "at": [
+    119.5,
+    29.5
+   ],
+   "year": -7999,
+   "note": "Rice, gathered wild for thousands of years, slowly became a farmed plant here from about 8000 BC.",
+   "cite": "Silva and others 2015",
+   "url": "https://doi.org/10.1371/journal.pone.0137024",
+   "source": "hand"
+  },
+  {
+   "name": "Yellow River",
+   "at": [
+    113.6,
+    35.6
+   ],
+   "year": -6749,
+   "note": "Two kinds of millet, grown on dry fields.",
+   "cite": "Lu and others 2009, PNAS 106",
+   "url": "https://doi.org/10.1073/pnas.0900158106",
+   "source": "hand"
+  },
+  {
+   "name": "Mexico",
+   "at": [
+    -98.0,
+    17.7
+   ],
+   "year": -7999,
+   "note": "Squash first, then maize from the Balsas valley, which spread over both Americas.",
+   "cite": "Smith 1997, Science 276; Piperno and others 2009, PNAS 106",
+   "url": "https://doi.org/10.1126/science.276.5314.932",
+   "source": "hand"
+  },
+  {
+   "name": "Andes",
+   "at": [
+    -78.6,
+    -7.3
+   ],
+   "year": -8049,
+   "note": "Squash, then peanut and cotton, and high in the mountains potato and quinoa.",
+   "cite": "Dillehay and others 2007, Science 316",
+   "url": "https://doi.org/10.1126/science.1141395",
+   "source": "hand"
+  },
+  {
+   "name": "New Guinea",
+   "at": [
+    144.6,
+    -6.2
+   ],
+   "year": -4999,
+   "note": "Taro, bananas and yams on drained and mounded swamp land.",
+   "cite": "Denham and others 2003, Science 301",
+   "url": "https://doi.org/10.1126/science.1085255",
+   "source": "hand"
+  },
+  {
+   "name": "Sahel",
+   "at": [
+    34.6,
+    14.2
+   ],
+   "year": -3499,
+   "note": "Sorghum in the east and pearl millet in the west, both south of the Sahara.",
+   "cite": "Winchell and others 2018, African Archaeological Review 35",
+   "url": "https://doi.org/10.1007/s10437-018-9314-2",
+   "source": "hand"
+  },
+  {
+   "name": "Eastern North America",
+   "at": [
+    -88.4,
+    38.4
+   ],
+   "year": -1849,
+   "note": "Sunflower, squash, marsh elder and goosefoot, long before maize arrived from Mexico.",
+   "cite": "Smith 2006, PNAS 103",
+   "url": "https://doi.org/10.1073/pnas.0604335103",
+   "source": "hand"
+  }
+ ],
+ "notBefore": [
+  {
+   "why": "Older dates in Britain and Ireland are of hunters: farming came about 4000 BC",
+   "boxes": [
+    [
+     -11,
+     50.2,
+     1.9,
+     61
+    ]
+   ],
+   "year": -4100
+  },
+  {
+   "why": "Southern Arabia had herders without crops",
+   "boxes": [
+    [
+     42,
+     12,
+     60,
+     29
+    ]
+   ],
+   "year": -3500
+  },
+  {
+   "why": "The Indus side got its date of 7000 BC from Mehrgarh, whose first farmers are now dated to 5200 BC (Mutin and others 2025)",
+   "boxes": [
+    [
+     60.5,
+     23,
+     75,
+     35
+    ]
+   ],
+   "year": -5199
+  },
+  {
+   "why": "North of the Alps farming began with the first Linear Pottery villages, about 5600 BC: older dates there are of hunters or belong to other places",
+   "boxes": [
+    [
+     5,
+     46.5,
+     18,
+     56
+    ]
+   ],
+   "year": -5690
+  },
+  {
+   "why": "Rice finds in Korea older than 2000 BC are disputed; wet rice came about 1500 BC (Whitman 2011)",
+   "boxes": [
+    [
+     125.5,
+     34,
+     129.4,
+     39
+    ]
+   ],
+   "year": -2000
+  }
+ ],
+ "drop": [
+  {
+   "name": "Ganj Dareh",
+   "source": "pinhasi",
+   "why": "Placed 500 km too far north there; right in the other list"
+  }
+ ],
+ "keep": [
+  {
+   "name": "Shangshan",
+   "why": "The oldest rice farming known, alone in its time"
+  },
+  {
+   "name": "Ganj Dareh",
+   "why": "Early goat herders and farmers of the Zagros"
+  }
+ ],
+ "known": [
+  "Jericho",
+  "Abu Hureyra",
+  "Göbekli Tepe",
+  "Çatalhöyük",
+  "Nevalı Çori",
+  "Ain Ghazal",
+  "Jarmo",
+  "Knossos",
+  "Franchthi Cave",
+  "Nea Nikomedeia",
+  "Sesklo",
+  "Karanovo",
+  "Bylany",
+  "Elsloo",
+  "Windmill Hill",
+  "Balbridie",
+  "Khirokitia",
+  "Harappa",
+  "Karuo",
+  "Begash",
+  "Shangshan",
+  "Bashidang",
+  "Hemudu",
+  "Yoshinogari",
+  "Itazuke",
+  "Toro",
+  "Silver Leaves",
+  "Broederstroom",
+  "Bat Cave",
+  "Hassuna",
+  "Barkær",
+  "Ganj Dareh",
+  "Cendres Cave",
+  "Jeitun",
+  "Matola IV"
+ ],
+ "places": [
+  [
+   "Guilá Naquitz Cave",
+   -96.31,
+   16.98,
+   -7999,
+   null,
+   "squash",
+   {
+    "note": "Squash seeds with the marks of farmed plants, 10,000 to 8,000 years old: the oldest known in the Americas.",
+    "cite": "Smith 1997, Science 276",
+    "url": "https://doi.org/10.1126/science.276.5314.932"
+   }
+  ],
+  [
+   "Xihuatoxtla",
+   -99.5,
+   18.35,
+   -6749,
+   null,
+   "maize",
+   {
+    "note": "Traces of maize on grinding stones in a rock shelter of the Balsas valley, where maize was first grown.",
+    "cite": "Piperno and others 2009, PNAS 106",
+    "url": "https://doi.org/10.1073/pnas.0812525106"
+   }
+  ],
+  [
+   "San Andrés",
+   -94.0,
+   18.2,
+   -5099,
+   null,
+   "maize",
+   {
+    "note": "Pollen of cultivated maize beside signs of cleared forest.",
+    "cite": "Pope and others 2001, Science 292",
+    "url": "https://doi.org/10.1126/science.292.5520.1370"
+   }
+  ],
+  [
+   "El Gigante",
+   -88.0,
+   14.2,
+   -2389,
+   null,
+   "maize",
+   {
+    "note": "Maize cobs, dated directly, already with 10 to 14 rows of grain.",
+    "cite": "Kennett and others 2017, PNAS 114",
+    "url": "https://doi.org/10.1073/pnas.1705052114"
+   }
+  ],
+  [
+   "Maya Mountains rock shelters",
+   -88.8,
+   16.5,
+   -2749,
+   null,
+   "maize",
+   {
+    "note": "The bones of people buried here show maize in their food from this time.",
+    "cite": "Kennett and others 2020, Science Advances 6",
+    "url": "https://doi.org/10.1126/sciadv.aba3245"
+   }
+  ],
+  [
+   "Aguadulce Shelter",
+   -80.4,
+   8.25,
+   -4999,
+   1000,
+   "roots",
+   {
+    "note": "Starch of manioc, yams and arrowroot on grinding stones 7,000 to 5,000 years old.",
+    "cite": "Piperno and others 2000, Nature 407",
+    "url": "https://doi.org/10.1038/35038055"
+   }
+  ],
+  [
+   "Las Vegas",
+   -80.95,
+   -2.22,
+   -8049,
+   null,
+   "squash",
+   {
+    "note": "Traces of squash larger than any wild kind, 12,000 to 10,000 years old.",
+    "cite": "Piperno and Stothert 2003, Science 299",
+    "url": "https://doi.org/10.1126/science.1080365"
+   }
+  ],
+  [
+   "Ñanchoc valley",
+   -79.24,
+   -6.96,
+   -8049,
+   null,
+   "squash",
+   {
+    "note": "Squash, and later peanut and cotton, dated directly.",
+    "cite": "Dillehay and others 2007, Science 316",
+    "url": "https://doi.org/10.1126/science.1141395"
+   }
+  ],
+  [
+   "Huaca Prieta and Paredones",
+   -79.31,
+   -7.92,
+   -4749,
+   null,
+   "maize",
+   {
+    "note": "Cobs, husks and stalks of maize from about 6,700 years ago.",
+    "cite": "Grobman and others 2012, PNAS 109",
+    "url": "https://doi.org/10.1073/pnas.1120270109"
+   }
+  ],
+  [
+   "Norte Chico",
+   -77.52,
+   -10.89,
+   -2999,
+   null,
+   "maize",
+   {
+    "note": "Pollen and food remains show maize widely grown around the towns of Caral and its neighbours.",
+    "cite": "Haas and others 2013, PNAS 110",
+    "url": "https://doi.org/10.1073/pnas.1219425110"
+   }
+  ],
+  [
+   "Jiskairumoko",
+   -69.7,
+   -16.1,
+   -3399,
+   null,
+   "potato",
+   {
+    "note": "Potato starch on grinding stones in a village near Lake Titicaca.",
+    "cite": "Rumold and Aldenderfer 2016, PNAS 113",
+    "url": "https://doi.org/10.1073/pnas.1604265113"
+   }
+  ],
+  [
+   "Llanos de Moxos",
+   -65.0,
+   -14.8,
+   -8399,
+   null,
+   "roots",
+   {
+    "note": "Manioc about 10,350 years ago, squash soon after and maize about 6,850 years ago, on forest islands made by people.",
+    "cite": "Lombardo and others 2020, Nature 581",
+    "url": "https://doi.org/10.1038/s41586-020-2162-7"
+   }
+  ],
+  [
+   "Teotonio",
+   -64.1,
+   -8.85,
+   -7049,
+   null,
+   "roots",
+   {
+    "note": "Manioc, squash and beans in layers 9,000 to 5,000 years old.",
+    "cite": "Watling and others 2018, PLoS ONE 13",
+    "url": "https://doi.org/10.1371/journal.pone.0199868"
+   }
+  ],
+  [
+   "Lake Caranã",
+   -54.9,
+   -2.6,
+   -2549,
+   null,
+   "maize",
+   {
+    "note": "Several crops grown among useful trees, from about 4,500 years ago.",
+    "cite": "Maezumi and others 2018, Nature Plants 4",
+    "url": "https://doi.org/10.1038/s41477-018-0205-y"
+   }
+  ],
+  [
+   "Raised fields of the Guianas",
+   -52.9,
+   5.3,
+   650,
+   null,
+   "maize",
+   {
+    "note": "Raised beds along the marshy coast, farmed from about AD 650 to 1400.",
+    "cite": "Rostain 2008, Études rurales 181",
+    "url": "https://doi.org/10.4000/etudesrurales.8602"
+   }
+  ],
+  [
+   "Los Ajos",
+   -53.95,
+   -33.7,
+   -2749,
+   null,
+   "maize",
+   {
+    "note": "The earliest crops known in southern South America, in a village around a plaza.",
+    "cite": "Iriarte and others 2004, Nature 432",
+    "url": "https://doi.org/10.1038/nature02983"
+   }
+  ],
+  [
+   "Gruta del Indio",
+   -68.37,
+   -34.77,
+   -549,
+   null,
+   "maize",
+   {
+    "note": "Pollen about 2,500 years old left by farmers, as farming reached the region.",
+    "cite": "Wikipedia, Gruta del Indio",
+    "url": "https://en.wikipedia.org/wiki/Gruta_del_Indio"
+   }
+  ],
+  [
+   "Riverton",
+   -87.57,
+   39.02,
+   -1849,
+   null,
+   "seeds",
+   {
+    "note": "At least five farmed seed plants together, among them sunflower, marsh elder and goosefoot.",
+    "cite": "Smith and Yarnell 2009, PNAS 106",
+    "url": "https://doi.org/10.1073/pnas.0901846106"
+   }
+  ],
+  [
+   "Grand River, Ontario",
+   -79.9,
+   42.95,
+   540,
+   null,
+   "maize",
+   {
+    "note": "The first maize around the lower Great Lakes, dated directly.",
+    "cite": "Crawford and others 1997, American Antiquity 62",
+    "url": "https://doi.org/10.2307/282382"
+   }
+  ],
+  [
+   "Cerro Juanaqueña",
+   -107.9,
+   30.6,
+   -1049,
+   null,
+   "maize",
+   {
+    "note": "A hill with 8 km of terrace walls and maize about 3,000 years old.",
+    "cite": "Hard and Roney 1998, Science 279",
+    "url": "https://doi.org/10.1126/science.279.5357.1661"
+   }
+  ],
+  [
+   "KG23, Butana",
+   35.9,
+   15.1,
+   -3499,
+   500,
+   "sorghum",
+   {
+    "note": "Prints of sorghum chaff in pottery, some of it changed by farming: the oldest farmed sorghum known (4th millennium BC).",
+    "cite": "Winchell and others 2017, Current Anthropology 58",
+    "url": "https://doi.org/10.1086/693898"
+   }
+  ],
+  [
+   "Tilemsi valley",
+   0.2,
+   16.9,
+   -2499,
+   500,
+   "pearl",
+   {
+    "note": "Prints of farmed pearl millet in pottery of the 3rd millennium BC: the oldest known.",
+    "cite": "Fuller and others 2021, African Archaeological Review 38",
+    "url": "https://doi.org/10.1007/s10437-021-09428-8"
+   }
+  ],
+  [
+   "Dhar Tichitt",
+   -9.41,
+   18.45,
+   -1899,
+   null,
+   "pearl",
+   {
+    "note": "Pearl millet farmed around stone villages from about 1900 to 1700 BC.",
+    "cite": "Wikipedia, Dhar Tichitt",
+    "url": "https://en.wikipedia.org/wiki/Dhar_Tichitt"
+   }
+  ],
+  [
+   "Fayum",
+   30.7,
+   29.55,
+   -5399,
+   null,
+   "wheat",
+   {
+    "note": "Farmed plants and animals from about 5400 BC, in a lake basin where fishing stayed the main living.",
+    "cite": "Linseele and others 2014, PLoS ONE 9",
+    "url": "https://doi.org/10.1371/journal.pone.0108517"
+   }
+  ],
+  [
+   "Middle Nile cemeteries",
+   30.45,
+   19.1,
+   -5049,
+   null,
+   "wheat",
+   {
+    "note": "Traces of wheat or barley in graves at least 7,000 years old in northern Sudan.",
+    "cite": "Madella and others 2014, PLoS ONE 9",
+    "url": "https://doi.org/10.1371/journal.pone.0110177"
+   }
+  ],
+  [
+   "Zinkekra",
+   12.8,
+   26.5,
+   -899,
+   null,
+   "wheat",
+   {
+    "note": "Wheat, barley, dates and grapes of the Garamantes, 900 to 400 BC.",
+    "cite": "Van der Veen 1992, Libyan Studies 23",
+    "url": "https://doi.org/10.1017/s0263718900001722"
+   }
+  ],
+  [
+   "Mezber",
+   39.67,
+   14.68,
+   -1599,
+   null,
+   "wheat",
+   {
+    "note": "A farming and herding village lived in from about 1600 BC.",
+    "cite": "Wikipedia, Mezber",
+    "url": "https://en.wikipedia.org/wiki/Mezber"
+   }
+  ],
+  [
+   "Kakapel",
+   34.3,
+   0.6,
+   -349,
+   null,
+   "cowpea",
+   {
+    "note": "Cowpea, a West African crop, about 2,300 years old.",
+    "cite": "Goldstein and others 2024, Proceedings of the Royal Society B 291",
+    "url": "https://doi.org/10.1098/rspb.2023.2747"
+   }
+  ],
+  [
+   "Canary Islands",
+   -15.6,
+   28.0,
+   150,
+   null,
+   "wheat",
+   {
+    "note": "Barley, wheat, lentils and beans brought by Amazigh settlers from North Africa about 1,800 years ago.",
+    "cite": "Morales and others 2023, Vegetation History and Archaeobotany",
+    "url": "https://doi.org/10.1007/s00334-023-00920-6"
+   }
+  ],
+  [
+   "Kvietiniai, Lithuania",
+   21.2,
+   55.7,
+   -1249,
+   140,
+   "wheat",
+   {
+    "note": "A barley grain, dated directly: the first sure crop of the eastern Baltic.",
+    "cite": "Grikpėdis and Motuzaitė Matuzevičiūtė 2017, European Journal of Archaeology",
+    "url": "https://doi.org/10.1017/eaa.2017.36"
+   }
+  ],
+  [
+   "Cishan",
+   114.2,
+   36.7,
+   -6749,
+   null,
+   "millet",
+   {
+    "note": "Storage pits of millet. Traces go back 8,700 years, by one study even 10,300.",
+    "cite": "Lu and others 2009, PNAS 106",
+    "url": "https://doi.org/10.1073/pnas.0900158106"
+   }
+  ],
+  [
+   "Dadiwan",
+   105.91,
+   35.01,
+   -5949,
+   null,
+   "millet",
+   {
+    "note": "Millet stored for people and their dogs, 7,900 to 7,200 years ago.",
+    "cite": "Barton and others 2009, PNAS 106",
+    "url": "https://doi.org/10.1073/pnas.0809960106"
+   }
+  ],
+  [
+   "West Liao River",
+   120.3,
+   42.4,
+   -5499,
+   500,
+   "millet",
+   {
+    "note": "Both Chinese millets grown by at least the 6th millennium BC.",
+    "cite": "Li and others 2020, Archaeological Research in Asia 22",
+    "url": "https://doi.org/10.1016/j.ara.2020.100177"
+   }
+  ],
+  [
+   "Krounovka 1",
+   131.8,
+   43.75,
+   -3449,
+   80,
+   "millet",
+   {
+    "note": "The first millet of the Russian Far East, dated by charcoal beside it.",
+    "cite": "Sergusheva and others 2021, Quaternary International",
+    "url": "https://doi.org/10.1016/j.quaint.2021.08.002"
+   }
+  ],
+  [
+   "Southern Korea",
+   127.0,
+   36.3,
+   -1499,
+   null,
+   "rice",
+   {
+    "note": "Wet rice fields arrive with the Mumun culture. Set in the middle of the region, as the source names no single place.",
+    "cite": "Whitman 2011, Rice 4",
+    "url": "https://doi.org/10.1007/s12284-011-9080-0"
+   }
+  ],
+  [
+   "Nanguanli",
+   120.3,
+   23.1,
+   -2999,
+   null,
+   "millet",
+   {
+    "note": "Millet and rice of the first farmers of Taiwan, about 5,000 years ago.",
+    "cite": "Tsang and others 2017, Botanical Studies 58",
+    "url": "https://doi.org/10.1186/s40529-016-0158-2"
+   }
+  ],
+  [
+   "Kuk Swamp",
+   144.33,
+   -5.78,
+   -4999,
+   null,
+   "roots",
+   {
+    "note": "Mounds for bananas and other crops by about 6,950 years ago, and some planting 10,000 years ago: farming that began here on its own.",
+    "cite": "Denham and others 2003, Science 301",
+    "url": "https://doi.org/10.1126/science.1085255"
+   }
+  ],
+  [
+   "Emaotfer Swamp, Efate",
+   168.4,
+   -17.8,
+   -849,
+   null,
+   "roots",
+   {
+    "note": "Traces of taro gardens in lake mud: the first sure farming of the open Pacific.",
+    "cite": "Camperio and others 2024, Communications Earth & Environment 5",
+    "url": "https://doi.org/10.1038/s43247-024-01831-8"
+   }
+  ],
+  [
+   "Kohala fields, Hawaii",
+   -155.8,
+   20.2,
+   1350,
+   null,
+   "roots",
+   {
+    "note": "Dry fields on the slopes of the big island, begun as early as the 14th century.",
+    "cite": "Ladefoged and Graves 2008, Current Anthropology 49",
+    "url": "https://doi.org/10.1086/591424"
+   }
+  ],
+  [
+   "Triangle Flat, New Zealand",
+   172.7,
+   -40.6,
+   1350,
+   null,
+   "roots",
+   {
+    "note": "Sweet potato, taro and yam planted by the first Māori settlers in the 14th century.",
+    "cite": "Barber and Benham 2024, Antiquity 98",
+    "url": "https://doi.org/10.15184/aqy.2024.143"
+   }
+  ],
+  [
+   "Pūrākaunui, New Zealand",
+   170.6,
+   -45.75,
+   1445,
+   15,
+   "roots",
+   {
+    "note": "Pits for storing sweet potatoes, the furthest south in the old Pacific world.",
+    "cite": "Barber and Higham 2021, PLoS ONE 16",
+    "url": "https://doi.org/10.1371/journal.pone.0247643"
+   }
+  ],
+  [
+   "Farm Cove, Sydney",
+   151.22,
+   -33.86,
+   1788,
+   null,
+   "colony",
+   {
+    "note": "The first farm of the British colony. Aboriginal people had long tended and gathered plants here, which these lists do not count.",
+    "cite": "Wikipedia, Farm Cove, New South Wales",
+    "url": "https://en.wikipedia.org/wiki/Farm_Cove,_New_South_Wales"
+   }
+  ],
+  [
+   "Company's Garden, Cape Town",
+   18.42,
+   -33.93,
+   1652,
+   null,
+   "colony",
+   {
+    "note": "A garden planted by the Dutch East India Company to feed its ships.",
+    "cite": "Wikipedia, Company's Garden",
+    "url": "https://en.wikipedia.org/wiki/Company's_Garden"
+   }
+  ],
+  [
+   "Mehrgarh",
+   67.61,
+   29.38,
+   -5099,
+   100,
+   "wheat",
+   {
+    "note": "Long thought to be from 7000 BC. New dates on the teeth of its first farmers put them at 5200 to 4900 BC.",
+    "cite": "Mutin and others 2025, Scientific Reports 15",
+    "url": "https://doi.org/10.1038/s41598-025-92621-5"
+   }
+  ],
+  [
+   "Dongsam-dong",
+   129.08,
+   35.07,
+   -3499,
+   null,
+   "millet",
+   {
+    "note": "A grain of farmed foxtail millet, dated directly to the Middle Jeulmun (3500 to 2000 BC), among people who mostly fished.",
+    "cite": "Wikipedia, Jeulmun pottery period",
+    "url": "https://en.wikipedia.org/wiki/Jeulmun_pottery_period"
+   }
+  ]
+ ],
+ "rename": {
+  "Göbekli": "Göbekli Tepe",
+  "Çatalhöyük East": "Çatalhöyük",
+  "Khirokitia/Shillourokambos": "Khirokitia",
+  "Broederstroom, 24/73 K": "Broederstroom",
+  "Ba?ja": "Ba'ja",
+  "Nevali Cori": "Nevalı Çori",
+  "Kimmel Mine No. 1 (PASS name Gerald Kimmel #1)": "Kimmel Mine",
+  "Mutema's Sacred Grove/Muntema's grove, Melsetter": "Mutema's Sacred Grove",
+  "Kongemosen 3 (Kongemos": "Kongemosen 3",
+  "Argissa PPN": "Argissa"
+ }
+}

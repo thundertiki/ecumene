@@ -18,6 +18,7 @@
     "data:capitals": "node pipeline/capitals.mjs",
     "data:today": "node pipeline/today.mjs",
     "data:search": "node pipeline/search.mjs",
+    "data:spreads": "bash pipeline/spreads/fetch.sh && python3 -I pipeline/spreads/farming.py",
     "data:fonts": "node pipeline/fonts.mjs",
     "data:summaries": "node pipeline/summaries.mjs",
     "desktop": "vite build && electron .",

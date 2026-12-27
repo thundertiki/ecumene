@@ -1,7 +1,7 @@
 // MapLibre globe: a present-day land base, plus swappable "borders" polygons and "labels" points for the date.
 import maplibregl, { Map as MLMap, GeoJSONSource, FilterSpecification } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { feature } from 'topojson-client';
+import { feature, mesh as arcs } from 'topojson-client';
 import type { Topology } from 'topojson-specification';
 import type { FeatureCollection, Feature } from 'geojson';
 import type { Pick, Tier } from './borders';
@@ -12,6 +12,8 @@ import type { Arrow, Front } from './tours';
 import { type EventRow, showFrom, stepFor } from './events';
 import { type CapitalRow, capitalSpans } from './capitals';
 import { catmullRom, arrowBearing, routeUntil } from './routes';
+import { type LandMesh, SpreadLayer, landMesh } from './spread-layer';
+import type { SpreadFile } from './spreads';
 import { Meshes, Sweep } from './sweep';
 
 /** Common shape for a border feature, whatever dataset it came from. Raw props kept for date lookups. */
@@ -25,7 +27,11 @@ export type Hit =
   | { kind: 'place'; place: Place }
   | { kind: 'event'; props: Record<string, any> }
   | { kind: 'capital'; props: { city: number; span: number } }
-  | { kind: 'site'; props: Record<string, any> };
+  | { kind: 'site'; props: Record<string, any> }
+  | { kind: 'spread'; card: SourcedCard };
+
+/** A card whose text names its own source. `source` is HTML. */
+export interface SourcedCard { name: string; meta: string[]; text: string; source: string }
 
 const cache = new Map<string, Promise<Layers>>();
 
@@ -67,6 +73,8 @@ const OFF: FilterSpecification = ['boolean', false];
 const NAMES_MS = 120;
 /** The layers that draw the borders at rest; while the date moves, sweep.ts does. */
 const AT_REST = ['peoples-fill', 'peoples-line', 'states-ground', 'borders-fill', 'borders-line'];
+/** Peoples' names are paler than states'. */
+const LABEL_OPACITY = ['case', ['has', 'old'], 0.62, ['has', 'snap'], 0.75, 1] as any;
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const DARK = 'rgba(8, 13, 21, 0.88)';
 const BRASS = '#f0c467';
@@ -175,8 +183,10 @@ export class Globe {
       this.isReady = true;
     });
     this.quick = new Sweep(this.map);
+    this.spread = new SpreadLayer(this.map);
     this.map.on('webglcontextrestored', () => {
       this.quick.lost();
+      this.spread.lost();
       this.meshes.clear();
       this.map.once('styledata', () => this.addSweep());
     });
@@ -185,6 +195,9 @@ export class Globe {
   private addSweep() {
     if (!this.map.getLayer('sweep-fills')) this.map.addLayer(this.quick.fills, 'borders-bloc');
     if (!this.map.getLayer('sweep-lines')) this.map.addLayer(this.quick.lines, 'borders-hl-glow');
+    if (!this.map.getLayer('spread-fill')) this.map.addLayer(this.spread.fill, 'borders-bloc');
+    if (!this.map.getLayer('spread-front')) this.map.addLayer(this.spread.front, 'borders-line');
+    if (!this.map.getLayer('spread-dots')) this.map.addLayer(this.spread.dots, 'spread-start-ring');
   }
 
   private async addBase() {
@@ -261,7 +274,7 @@ export class Globe {
         // When labels collide, larger territories keep theirs (lower sort key is placed first), states before peoples.
         'symbol-sort-key': ['-', ['case', ['has', 'snap'], 1e8, 0], ['coalesce', ['get', 'area'], 0]],
       },
-      paint: { 'text-opacity': ['case', ['has', 'old'], 0.62, ['has', 'snap'], 0.75, 1], 'text-color': '#f2ece1', 'text-halo-color': DARK, 'text-halo-width': 1.4, 'text-halo-blur': 0.4 },
+      paint: { 'text-opacity': LABEL_OPACITY, 'text-color': '#f2ece1', 'text-halo-color': DARK, 'text-halo-width': 1.4, 'text-halo-blur': 0.4 },
     });
 
     // Capitals, under every other overlay: names that do not fit beside a country's name are left out.
@@ -370,6 +383,36 @@ export class Globe {
     });
     // Polity names stay readable above the dots.
     this.map.moveLayer('labels');
+
+    // Spreads: starting points and the names of places (their dots, the land and its front: spread-layer.ts).
+    this.map.addSource('spread-starts', { type: 'geojson', data: empty });
+    this.map.addSource('spread-places', { type: 'geojson', data: empty });
+    this.map.addLayer({
+      id: 'spread-start-ring', type: 'circle', source: 'spread-starts', filter: OFF,
+      paint: { 'circle-radius': 9, 'circle-color': 'rgba(11, 16, 24, 0.35)', 'circle-stroke-color': '#f2ffcf', 'circle-stroke-width': 1.8 },
+    });
+    this.map.addLayer({
+      id: 'spread-start', type: 'circle', source: 'spread-starts', filter: OFF,
+      paint: { 'circle-radius': 4.5, 'circle-color': '#f2ffcf', 'circle-stroke-color': '#0b1018', 'circle-stroke-width': 1.2 },
+    });
+    this.map.addLayer({
+      id: 'spread-places-label', type: 'symbol', source: 'spread-places', minzoom: 3.4, filter: OFF,
+      layout: {
+        'symbol-sort-key': ['get', 'rank'], // the best known first
+        'text-field': ['step', ['zoom'], ['case', ['get', 'known'], ['get', 'name'], ''], 5.5, ['get', 'name']],
+        'text-font': ['OpenSansSemibold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3.4, 11, 6, 12.5],
+        'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.6, 'text-justify': 'auto', 'text-max-width': 9,
+      },
+      paint: { 'text-color': '#ffffff', 'text-halo-color': DARK, 'text-halo-width': 1.4 },
+    });
+    this.map.addLayer({
+      id: 'spread-start-label', type: 'symbol', source: 'spread-starts', filter: OFF,
+      layout: {
+        'text-field': ['get', 'name'], 'text-font': ['OpenSansSemibold'], 'text-size': 12.5, 'text-max-width': 9,
+        'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 1, 'text-justify': 'auto',
+      },
+      paint: { 'text-color': '#f2ffcf', 'text-halo-color': DARK, 'text-halo-width': 1.6 },
+    });
 
     // Tours: front lines, then treaty lines between capitals, then the places a stop names.
     this.map.addSource('tour-fronts', { type: 'geojson', data: empty });
@@ -691,7 +734,68 @@ export class Globe {
   }
 
   private rest(on: boolean) {
-    this.use(on, ...AT_REST);
+    this.use(on && !this.spreadFile, ...AT_REST.filter((id) => id !== 'borders-line'));
+    this.use(on, 'borders-line');
+  }
+
+  // ---- Spreads ----
+  private spread: SpreadLayer;
+  private spreadFile: SpreadFile | null = null;
+  private land: Promise<LandMesh> | null = null;
+  private spreadYear = NaN;
+  private startsShown = -1;
+  /** What a tap means while a subject is open: a dot wins over an event, an event over the land. */
+  spreadHits: { dot(at: maplibregl.Point): Hit | undefined; land(at: maplibregl.LngLat, point: maplibregl.Point): Hit | null } | undefined;
+
+  /** The shape of today's land, made once. */
+  private landMesh(): Promise<LandMesh> {
+    this.land ??= (async () => {
+      const url = `${this.dataRoot}/borders/c/ne.json`;
+      const [land, topo] = await Promise.all([load(url, 'C'), fetch(url).then((r) => r.json() as Promise<Topology>)]);
+      return landMesh(land.borders, arcs(topo, topo.objects.borders as any, (a, b) => a === b));
+    })();
+    this.land.catch(() => (this.land = null));
+    return this.land;
+  }
+
+  /** Lay a subject over grey land: no colours or peoples, the states as thin outlines. Null: back to the normal map. */
+  async setSpread(file: SpreadFile | null, year = 0) {
+    await this.ready;
+    const land = file?.front ? await this.landMesh() : null;
+    this.spreadFile = file;
+    this.spreadYear = NaN;
+    this.startsShown = -1;
+    this.quick.outlines = Boolean(file);
+    this.spread.open(file, land, year);
+    (this.map.getSource('spread-starts') as GeoJSONSource).setData({ type: 'FeatureCollection', features: (file?.starts ?? []).map((s) => point(s.at, { name: s.name, year: s.year })) });
+    (this.map.getSource('spread-places') as GeoJSONSource).setData({
+      type: 'FeatureCollection',
+      features: (file?.places ?? []).map(([name, lon, lat, year, , , , extra], i) => point([lon, lat], { name, year, known: Boolean(extra?.known), rank: extra?.known ? i - 1e5 : i })),
+    });
+    this.rest(!this.quick.on);
+    this.map.setPaintProperty('borders-line', 'line-color', file ? '#dfe6ef' : '#0d141e');
+    this.map.setPaintProperty('borders-line', 'line-opacity', file ? 0.38 : 0.85);
+    this.map.setFilter('labels', file ? ['!', ['has', 'snap']] : null);
+    this.map.setPaintProperty('labels', 'text-opacity', file ? 0.8 : LABEL_OPACITY);
+    if (!file) for (const id of ['spread-start-ring', 'spread-start', 'spread-start-label', 'spread-places-label']) this.map.setFilter(id, OFF);
+  }
+
+  /** The open subject at a year. Names of places come once the date stands still. */
+  showSpread(year: number, moving: boolean) {
+    if (!this.spreadFile || !this.isReady) return;
+    this.spread.show(year);
+    const by: FilterSpecification = ['<=', ['get', 'year'], year];
+    const starts = this.spreadFile.starts.filter((s) => s.year <= year).length;
+    if (starts !== this.startsShown) for (const id of ['spread-start-ring', 'spread-start', 'spread-start-label']) this.map.setFilter(id, by);
+    this.startsShown = starts;
+    const names = moving ? NaN : year;
+    if (!Object.is(names, this.spreadYear)) this.map.setFilter('spread-places-label', moving ? OFF : by);
+    this.spreadYear = names;
+  }
+
+  /** Whether a point is on today's land. */
+  onLand(at: maplibregl.Point): boolean {
+    return this.map.queryRenderedFeatures(at, { layers: ['land'] }).length > 0;
   }
 
   /** All shapes of the file for a pick. */
@@ -813,12 +917,16 @@ export class Globe {
         const arrow = this.map.queryRenderedFeatures(near, { layers: ['tour-arrows', 'tour-arrows-label'] })[0];
         if (arrow) return this.arrowCb(String(arrow.properties.arrow));
       }
-      const over = this.map.queryRenderedFeatures(box, { layers: ['human-sites', 'events'] })[0];
       const at = { lngLat: e.lngLat, point: e.point };
+      const spread = this.spreadFile && this.spreadHits;
+      const dot = spread ? spread.dot(e.point) : undefined;
+      if (dot) return cb(dot, at);
+      const over = this.map.queryRenderedFeatures(box, { layers: ['human-sites', 'events'] })[0];
       if (over) {
         this.select(undefined);
         return cb({ kind: over.layer.id === 'events' ? 'event' : 'site', props: over.properties }, at);
       }
+      if (spread) return cb(spread.land(e.lngLat, e.point), at);
       const c = 7;
       const close: [maplibregl.PointLike, maplibregl.PointLike] = [[e.point.x - c, e.point.y - c], [e.point.x + c, e.point.y + c]];
       const capital = this.map.queryRenderedFeatures(close, { layers: ['capitals', 'capitals-label'] })[0];

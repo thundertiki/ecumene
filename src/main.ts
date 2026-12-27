@@ -27,6 +27,7 @@ import { openingFor } from './opening-day';
 import { Overlays } from './overlays';
 import { Playback } from './playback';
 import { SearchView } from './search-view';
+import { SpreadControl } from './spread-control';
 import { TourControl } from './tour-control';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
@@ -77,7 +78,7 @@ async function main() {
     });
 
   // The bottom sheet (phones) and the right-hand card (wide screens) are the same element.
-  const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour') }, (state, height) => {
+  const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour'), spread: $('view-spread') }, (state, height) => {
     document.body.classList.toggle('sheet-full', state === 'full');
     if (state === 'peek') {
       // Closed by any route (close button, Escape, swipe, date change): clear the outline and the search state.
@@ -92,8 +93,8 @@ async function main() {
   const stopPlay = () => play.stop();
   const menu = new Menu();
   const view = new View(globe, manifest, normalize(link.date ?? opening?.date ?? { y: 1914, m: 7, d: 28 }, today));
-  const tours = new TourControl({ globe, view, camera, sheet, today, json, stopPlay, closeMenu: menu.close, writeHash });
-  const cards = new Cards({ globe, panel, sheet, camera, view, tours, today, stopPlay, writeHash, presence: () => presence, capitals: () => capitals });
+  const tours = new TourControl({ globe, view, camera, sheet, today, json, stopPlay, closeMenu: menu.close, writeHash, begin: () => spreads.close() });
+  const cards = new Cards({ globe, panel, sheet, camera, view, tours, today, stopPlay, writeHash, leaveSpread: () => spreads.close(), presence: () => presence, capitals: () => capitals });
   const searchView = new SearchView({ rows, view, camera, cards, sheet, tours, today, stopPlay, closeMenu: menu.close });
   $('more-btn').addEventListener('click', () => searchView.close());
   const play = new Playback(view, stops, () => {
@@ -104,23 +105,25 @@ async function main() {
   const setDate = (h: HDate, how?: { moving?: boolean; flash?: boolean; far?: boolean }) => {
     tours.exit();
     cards.clear();
-    return view.show(h, how);
+    return view.show(h, spreads.file ? { ...how, flash: false } : how); // what changed on the map is not what is on show
   };
   const bar = new DateBar({ view, stops, today, setDate, stopPlay });
   const overlays = new Overlays(globe, view, events);
   overlays.first = opening?.kind === 'event' ? opening.key : undefined;
+  const spreads = new SpreadControl({ globe, view, sheet, stops, overlays, bar, tours, today, json, stopPlay, writeHash, setDate, clearCard: () => cards.clear() });
   const strip = opening && new Opening(opening, { view, globe, cards, camera, events });
-  view.onPrecision = (text) => bar.setPrecision(text);
+  view.onPrecision = (text) => bar.setPrecision(spreads.line ?? text);
   view.onDate = (moving) => {
     bar.sync(view.date);
     if (!moving) writeHash();
+    spreads.sync(moving);
     overlays.refresh(moving);
     strip?.sync();
   };
 
   /** Keep the address a shareable link to this view: date, camera and the open polity card, or the tour's stop. */
   function writeHash(): string {
-    const h = tours.hash ?? viewHash(view.date, map.getCenter(), map.getZoom(), cards.linkedPlace);
+    const h = tours.hash ?? viewHash(view.date, map.getCenter(), map.getZoom(), cards.linkedPlace, spreads.file?.id);
     try {
       history.replaceState(null, '', h);
     } catch {
@@ -132,7 +135,7 @@ async function main() {
 
   $('share-btn').addEventListener('click', async () => {
     const url = SITE + writeHash();
-    const title = `Ecumene · ${tours.current ? tours.current.tour.title : formatDate(view.date)}`;
+    const title = `Ecumene · ${tours.current ? tours.current.tour.title : spreads.file ? `${spreads.file.title}, ${formatDate(view.date)}` : formatDate(view.date)}`;
     try {
       if (navigator.share) return await navigator.share({ title, url });
     } catch (e) {
@@ -166,6 +169,7 @@ async function main() {
     tour: () => (tours.current ? { id: tours.current.tour.id, stop: tours.current.stop } : null),
     tourReady: () => tours.ready,
     stops: () => stops.list,
+    spread: () => spreads.file?.id ?? null,
   };
   await view.show(view.date);
   strip?.outline();
@@ -180,6 +184,10 @@ async function main() {
     if (await tours.openLink(tourLink)) return;
     showToast('Tour not found');
     writeHash();
+    return;
+  }
+  if (link.spread) {
+    if (!(await spreads.open(link.spread))) writeHash();
     return;
   }
   // A shared link with a polity opens its card (the link already set the camera).

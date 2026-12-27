@@ -36,6 +36,7 @@
       <button id="back-to-tour" class="ghost back" hidden>◀ Back to tour</button>
       <div id="panel-body"></div>
       <div id="view-tour" hidden></div>
+      <div id="view-spread" hidden></div>
       <div id="view-search" hidden>
         <input id="search-input" type="search" placeholder="Find a country or empire…" aria-label="Search by name" autocomplete="off" spellcheck="false" />
         <ul id="search-results" role="listbox"></ul>
@@ -54,7 +55,22 @@
       </div>
     </div>
 
-    <button id="events-btn" class="map-btn" aria-pressed="true" aria-label="Show battles, treaties and cities" title="Battles, treaties and cities"><span class="dot ev"></span>Events</button>
+    <section id="spread-legend" aria-labelledby="spread-title" hidden>
+      <h2 id="spread-title"></h2>
+      <button id="spread-close" class="ghost" aria-label="Back to the normal map">✕</button>
+      <p id="spread-dot"></p>
+      <ul>
+        <li><span class="key new"></span><span id="spread-fresh"></span></li>
+        <li><span class="key old"></span>Earlier</li>
+        <li id="spread-land"><span class="key land"></span>Land near it, newest bright</li>
+      </ul>
+    </section>
+
+    <div class="map-btns">
+      <button id="events-btn" class="map-btn" aria-pressed="true" aria-label="Show battles, treaties and cities" title="Battles, treaties and cities"><span class="dot ev"></span>Events</button>
+      <button id="spreads-btn" class="map-btn" aria-pressed="false" aria-label="How things spread" title="How things spread over the world">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="2.6" fill="currentColor" stroke="none"/><path d="M6 11a7 7 0 0 1 7 7M6 5a13 13 0 0 1 13 13"/></svg>Spreads</button>
+    </div>
 
     <dialog id="day-picker" aria-labelledby="day-title"></dialog>
 

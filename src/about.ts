@@ -1,5 +1,5 @@
 // About dialog: what the app is, how precise the borders are, and every data source's license.
-const HTML = `
+export const ABOUT = `
 <h2>About Ecumene</h2>
 <p>Pick a date to see the world's political borders at that moment. Tap a country for details.</p>
 <p><b>How precise is it?</b> Before 1886 the map shows the states of the year you pick. Where no state is
@@ -41,6 +41,30 @@ present-day borders. Ancient borders are approximate.</p>
   <li>Without a link to a date, the app opens on a day when something happened on today's date: a battle, siege, treaty or
     founding, or a change of borders since 1886.</li>
 </ul>
+<h3>Spreads</h3>
+<p>A dot is a place with the first firm evidence of farming there, not the day everybody near it farmed. The coloured land
+lies within about 400 km of a dated place, worked out for this app by letting farming move 1.1 km a year from every
+place. Grey land has no dated place in these lists; it does not mean that nobody farmed. The lists are full in Europe and
+thin in Africa and South America. Dates far earlier than all others around them are left out.</p>
+<ul>
+  <li>Pinhasi R, Fort J, Ammerman AJ (2005), <a href="https://doi.org/10.1371/journal.pbio.0030410" target="_blank" rel="noopener">Tracing the Origin and Spread of Agriculture in Europe, PLoS Biology 3(12): e410, Table S1</a>
+    (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>): 668 places in Europe and the Near East. Changed for this app: one date for each place, stray early dates left out.</li>
+  <li>Gangal K, Sarson GR, Shukurov A (2014), <a href="https://doi.org/10.1371/journal.pone.0095714" target="_blank" rel="noopener">The Near-Eastern Roots of the Neolithic in South Asia, PLoS ONE 9(5): e95714, Appendix</a>
+    (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>): 216 places from Iran to India. Changed for this app: one date for each place, stray early dates left out.</li>
+  <li>Silva F, Stevens CJ, Weisskopf A, Castillo C, Qin L, Bevan A, Fuller DQ (2015), <a href="https://doi.org/10.1371/journal.pone.0137024" target="_blank" rel="noopener">Modelling the Geographical Origin of Rice Cultivation in Asia Using the Rice Archaeological Database, PLoS ONE 10(9): e0137024</a>
+    (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>): 335 places in Asia with farmed rice. Changed for this app: one date for each place, stray early dates left out, only places judged to have farmed rice.</li>
+  <li>Russell T, Silva F, Steele J (2014), <a href="https://doi.org/10.1371/journal.pone.0087854" target="_blank" rel="noopener">Modelling the Spread of Farming in the Bantu-Speaking Regions of Africa, PLoS ONE 9(1): e87854, Table S2</a>
+    (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>): 88 places from central to southern Africa. Changed for this app: one date for each place, stray early dates left out.</li>
+  <li>Crema ER, Stevens CJ, Shoda S (2022), <a href="https://doi.org/10.1126/sciadv.adc9171" target="_blank" rel="noopener">Bayesian analyses of direct radiocarbon dates reveal geographic variations in the rate of rice farming dispersal in prehistoric Japan, Science Advances 8(38): eadc9171; data: github.com/ercrema/yayoi_rice_dispersal</a>
+    (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>): 196 places in Japan with dated rice grains. Changed for this app: one date for each place, stray early dates left out, ages calibrated with IntCal20.</li>
+  <li>Bird D, Miranda L, Vander Linden M and others (2022), <a href="https://doi.org/10.1038/s41597-022-01118-7" target="_blank" rel="noopener">p3k14c, a synthetic global database of archaeological radiocarbon dates, Scientific Data 9: 27; release 2025.07</a>
+    (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>): 449 places with dated maize, millet, wheat, barley, rice or sorghum, mostly in the USA and China. Changed for this app: one date for each place, stray early dates left out, only dates on crops, ages calibrated with IntCal20 and SHCal20.</li>
+  <li>ArchaeoGLOBE Project: Stephens L, Fuller D, Boivin N and others (2019), <a href="https://doi.org/10.1126/science.aax1192" target="_blank" rel="noopener">Archaeological assessment reveals Earth's early transformation through land use, Science 365: 897-902; data: doi.org/10.7910/DVN/CNCANQ and doi.org/10.7910/DVN/CQWUBI</a>
+    (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>): how common farming was in 146 regions at 10 dates, on the card of a tapped spot. Changed for this app: the higher of the ratings for extensive and intensive farming, regions stored as a coarse grid.</li>
+  <li><a href="https://github.com/thundertiki/ecumene/blob/main/pipeline/spreads/farming.places.json" target="_blank" rel="noopener">45 places and 8 starting points</a> picked by hand where no open list exists,
+    each from the paper or article on its card, and <a href="https://github.com/thundertiki/ecumene/blob/main/pipeline/spreads/farming.py" target="_blank" rel="noopener">the front</a>
+    (<a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">GPL-3.0</a>, like the app).</li>
+</ul>
 <h3>Names and summaries</h3>
 <ul>
   <li>From 1886, names are matched to the period from the historical-basemaps snapshots, so 1914 shows the
@@ -60,6 +84,6 @@ present-day borders. Ancient borders are approximate.</p>
 
 export function initAbout() {
   const dlg = document.getElementById('about') as HTMLDialogElement;
-  dlg.innerHTML = HTML;
+  dlg.innerHTML = ABOUT;
   document.getElementById('about-btn')!.addEventListener('click', () => dlg.showModal());
 }

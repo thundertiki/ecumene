@@ -63,6 +63,25 @@ Scripts in `pipeline/`, run in this order:
 - `presence.json` (the card's timeline) and `states.json` (articles) come from here too.
 - After running it: `search.mjs`, `apply-overrides.mjs`, `summaries.mjs`, `rulers.mjs`, then `npm test`.
 
+## Spreads: `pipeline/spreads/`
+A subject is one file, `public/data/spreads/<id>.json`, listed in `index.json`. The app needs no new code for the next one. Its fields are the types in
+`src/spreads.ts`; in short:
+- `places`: `[name, lon, lat, year, plus or minus, kind, source, extra]`, in order of year. `kinds` says what was found. `extra`: `note`, `cite` and `url`
+  for a place picked by hand (source `hand`), `known` for a name that shows from zoom 3.4 (the others from 5.5).
+- `sources`: credit, title, link, licence, what we changed. `tests/spreads-data.test.mjs` fails when a place, start, front or rating names none, or
+  when `LICENSES.md` or About lacks the link, licence or credit of one.
+- `starts`: the ringed starting points. `opens`: the date the list opens it on. `every`: the arrows' and Play's step. `fresh`: years a dot stays white.
+- `front` (left out: dots only): a half-degree grid with the year each spot was reached, in base64, not shapes: every year has its own front, in 0.1 MB.
+- `rated` (optional): regions as runs of cells, and a level for each rated year.
+- Years only so far. A subject by day (the Black Death) needs its days as numbers in `year`, and the labels for them.
+
+Farming: `npm run data:spreads` (downloads, then `farming.py`; on `hub` with `~/venvs/ecumene/bin/python -I pipeline/spreads/farming.py`, `-v` prints the strays). Needs xlrd,
+python-docx, numpy, scipy, shapely, pyshp, pyproj and `pdftotext`. `lists.py` reads the seven lists and calibrates; `farming.places.json` is the part
+kept by hand: places, starting points, `drop`, `keep`, `rename`, `known` and `notBefore` (a region and the year before which its dates are mistakes, with why).
+- An early date counts only when two others within 450 km are at most 400 years later. `keep` has the true firsts that stand alone.
+- p3k14c puts places in the middle of a county or district: where another list has the same place, that position is used, else one dot a spot, the earliest.
+- "before its region" in the output: a dot long before the experts of ArchaeoGLOBE see any farming there. The four it prints now are known and sourced.
+
 `public/data/human.json` (early human sites and routes) is hand-written: keep dates hedged.
 `public/data/` is generated, but committed so the site builds without running the pipeline.
 npm shortcuts: `npm run data:fetch`, `data:build`, `data:entities`, `data:summaries`, `data:fonts`,

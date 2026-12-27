@@ -82,6 +82,11 @@ export class View {
     return seq === this.seq;
   }
 
+  /** Say again how exact the borders are. */
+  say() {
+    this.onPrecision(precisionText(this.pick, this.date));
+  }
+
   /** The date stopped moving: draw it in full, with everything that goes over the borders. */
   settle(): Promise<void> {
     if (this.moving) this.settling = this.show(this.date).then(() => {});

@@ -1,4 +1,4 @@
-// The address of a view: `#<date>/<lng>,<lat>,<zoom>/<place>`. A tour's address is in tours.ts.
+// The address of a view: `#<date>/<lng>,<lat>,<zoom>/<place>`, and `&spread=<id>` with a subject of Spreads open. A tour's address is in tours.ts.
 import { HDate, parseDate } from './dates';
 
 export function hashOf(h: HDate): string {
@@ -8,17 +8,19 @@ export function hashOf(h: HDate): string {
 
 /** The last two parts, camera and place, are optional. */
 export function parseHash(hash: string) {
-  const [d = '', cam = '', place = ''] = hash.replace(/^#/, '').split('/').map((x) => decodeURIComponent(x));
+  const spread = hash.match(/&spread=([\w-]+)$/)?.[1];
+  const [d = '', cam = '', place = ''] = hash.replace(/^#/, '').replace(/&spread=[\w-]*$/, '').split('/').map((x) => decodeURIComponent(x));
   const [lng, lat, zoom] = cam.split(',').map(Number);
   return {
     date: parseDate(d),
     cam: cam && [lng, lat, zoom].every(Number.isFinite) ? { center: [lng, lat] as [number, number], zoom } : undefined,
     place: place || undefined,
+    spread,
   };
 }
 
-export function viewHash(date: HDate, c: { lng: number; lat: number }, zoom: number, place?: string): string {
-  return `#${hashOf(date)}/${c.lng.toFixed(2)},${c.lat.toFixed(2)},${zoom.toFixed(1)}${place === undefined ? '' : `/${encodeURIComponent(place)}`}`;
+export function viewHash(date: HDate, c: { lng: number; lat: number }, zoom: number, place?: string, spread?: string): string {
+  return `#${hashOf(date)}/${c.lng.toFixed(2)},${c.lat.toFixed(2)},${zoom.toFixed(1)}${place === undefined ? '' : `/${encodeURIComponent(place)}`}${spread ? `&spread=${spread}` : ''}`;
 }
 
 /** The key a link uses for a polity: its name before 1886, its CShapes code to 2019, its name after. */

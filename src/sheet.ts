@@ -1,7 +1,7 @@
 // The bottom sheet shared by the info card and search. On phones it sits above the date bar at one of three
 // heights, on wide screens it is the right-hand card; the map is padded so its centre stays in the visible area.
 export type SheetState = 'peek' | 'half' | 'full';
-export type View = 'card' | 'search' | 'tour';
+export type View = 'card' | 'search' | 'tour' | 'spread';
 
 export interface Padding { top: number; bottom: number; left: number; right: number }
 

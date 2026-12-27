@@ -20,7 +20,7 @@ ice sheets and the lower sea that explain it.
 1. Settle sources and licences, and look at how others draw this (atlases, other globes). Write down what each date range can show.
 2. Ice sheets and the old coastline by date, as quiet layers: Beringia, Sahul, Doggerland. Check drawing speed and download size.
 3. Species ranges that grow and shrink with dates (Homo sapiens, Neanderthals, Denisovans, Homo erectus, others), each with a source.
-4. The spread of Homo sapiens as a moving front, tied to the dated sites; debated dates say so, as `human.json` does. The look and the drawing of a front Ben picked for farming: `docs/plans/globe-spreads-farming.md`.
+4. The spread of Homo sapiens as a moving front, tied to the dated sites; debated dates say so, as `human.json` does. The look and the drawing of a front as farming has them: `docs/ui.md` (Spreads), `src/spread-layer.ts`.
 5. Cultures from about 45,000 years ago where digs define them, in the same form as the hand-drawn areas of later dates.
 6. The date bar over 300,000 years: today it is made for the last 5,000 or so.
 

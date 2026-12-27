@@ -24,6 +24,8 @@ export interface CardDeps {
   today: HDate;
   stopPlay(): void;
   writeHash(): void;
+  /** Back to the normal map, for a card about a polity on it. */
+  leaveSpread(): void;
   /** The capitals (capitals.json), empty until loaded. */
   capitals(): CapitalRow[];
   /** Years each polity is on the map before 1886 (presence.json), empty until it has loaded. */
@@ -92,6 +94,7 @@ export class Cards {
     const { globe, view } = this.d;
     const f = view.find(key);
     if (!f) return undefined;
+    this.d.leaveSpread();
     globe.select(f.id);
     return this.show({ kind: 'place', place: { tier: view.pick.tier, props: f.properties! } });
   }
@@ -112,6 +115,7 @@ export class Cards {
       const c = capitalCard(this.d.capitals()[hit.props.city], hit.props.span);
       return panel.showInfo(c.name, c.meta, c.text, c.title);
     }
+    if (hit.kind === 'spread') return panel.showSourced(hit.card);
     if (hit.kind === 'site') {
       const p = hit.props;
       return panel.showInfo(p.name, [p.when, 'Early human spread · approximate, some dates debated'], p.note, p.wiki);

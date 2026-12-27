@@ -22,6 +22,8 @@ export interface TourDeps {
   stopPlay(): void;
   closeMenu(): void;
   writeHash(): void;
+  /** A tour starts: what does not go with it ends. */
+  begin(): void;
 }
 
 export class TourControl {
@@ -161,6 +163,7 @@ export class TourControl {
     if (!s) return;
     const still = () => this.current?.tour === t && this.current.stop === id;
     this.d.stopPlay();
+    this.d.begin();
     this.current = { tour: t, stop: id };
     this.ready = false;
     this.syncChrome(); // hides the date bar on phones, before the sheet is measured
