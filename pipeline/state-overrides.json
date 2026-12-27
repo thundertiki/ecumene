@@ -80,6 +80,8 @@
   },
   "keep": ["Alans", "Scythians", "Kushites", "Tibetans", "Cyrenaica"],
   "rename": {
+    "Thai": [[null, null, "Tai peoples"]],
+    "Scythians": [[-298, null, "Sakas"]],
     "Bantu": [[null, null, "Hunters-gatherers"]],
     "Canada": [[1815, 1866, "British North America"]],
     "Luisiana": [[1783, 1799, "Spanish Louisiana"]],
