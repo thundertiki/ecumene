@@ -13,4 +13,6 @@ Full ordered plan: `docs/roadmap.md`.
 - 0.5.0: sheet drag and heights, keyboard with full-height search.
 - The date bar: flicking the ruler, and how smoothly the map follows the strip (measured on a computer's graphics card: every
   date asked for is drawn, 50 to 60 a second, about 10 with the processor slowed six times).
+- Spreads: how smoothly the front follows a drag (60 pictures a second on a computer's graphics card, about 22 with a phone-size
+  screen and the processor slowed four times).
 - Older: Share button (share sheet / copy).

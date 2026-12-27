@@ -1,7 +1,7 @@
 # How things spread: the subjects after farming
 
-Farming is built: how it works is in `docs/pipeline.md` (Spreads), how it looks in `docs/ui.md`. Ben wants a short tour for each subject as well as the
-button. "Make sure we track these for attribution" (Ben 2026-12-27) holds for each: the test in `tests/spreads-data.test.mjs` sees to it.
+Farming is built: how it works is in `docs/pipeline.md` (Spreads), how it looks in `docs/ui.md`. Each subject also gets a short tour. Every source
+is credited in the app and `LICENSES.md`: `tests/spreads-data.test.mjs` checks it.
 
 ## Open for farming
 - No open list was found for West Africa south of the Niger, the Caribbean, Colombia, Madagascar, the Philippines and Indonesia: they stay mostly grey.
