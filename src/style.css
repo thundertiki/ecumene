@@ -29,8 +29,8 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-/* Text colour set on body and the card too: the Claude artifact wraps the page in its own body, whose
-   (light-theme) text colour otherwise wins and turns the card text black. */
+/* Text colour set on body and the card too, so that no default of a host's wins and
+   turns the card text black. */
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
 #map {
   position: absolute; inset: 0;
@@ -58,7 +58,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 /* ---- Top bar and menu ---- */
 .topbar {
   position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
-  /* Clear the phone's status bar and side insets (artifact, browser; the APK also gets native margins) */
+  /* Clear the phone's status bar and side insets (browser; the APK also gets native margins) */
   padding: max(8px, var(--safe-t)) max(var(--edge), env(safe-area-inset-right, 0px)) 20px max(var(--edge), env(safe-area-inset-left, 0px));
   background: linear-gradient(rgba(8, 13, 21, 0.8), rgba(8, 13, 21, 0));
   pointer-events: none;

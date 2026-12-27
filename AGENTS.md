@@ -3,8 +3,7 @@
 Free, open-source (GPL-3.0) web app; public repo (no personal paths or secrets in it). Web:
 https://thundertiki.github.io/ecumene/, deployed by `.github/workflows/pages.yml` on every push to `main`;
 installable offline app via `public/manifest.webmanifest` + `src/sw.js` (a template that `vite.config.ts` fills in;
-registered only on http(s) web, not in the artifact, Electron or Capacitor). Also a Claude artifact built from the
-same code (`npm run build:artifact`, publish `dist-artifact/page.html` + its files).
+registered only on http(s) web, not in Electron or Capacitor).
 The old address `/history-globe/` (the app's former name) redirects from the `thundertiki.github.io` repo,
 folder `history-globe/`, so old share links keep working: don't create a repo of that name again.
 Project state and Ben's next actions: Beacon project "Ecumene".
@@ -58,10 +57,10 @@ Project state and Ben's next actions: Beacon project "Ecumene".
 The only rules are the hard lines in the global core (`../agents/global-core.md`). Everything here and in
 `docs/` is the current design, open to proposals.
 - Layout rules (read before changing the UI): `docs/ui.md`.
-- No runtime calls to other sites (the artifact blocks them): Wikipedia text and glyphs are prebuilt.
+- No runtime calls to other sites (it works offline): Wikipedia text and glyphs are prebuilt.
 - Data licences: `public/data/LICENSES.md`. CShapes is non-commercial, so no ads or paid features.
 - Say how precise the borders are wherever a date is shown.
 - In flight: `docs/next.md`. Ordered plan: `docs/roadmap.md`. Failed approaches: `docs/dead-ends.md`.
   Data alternatives, competitors, monetization: `docs/market-research.md`.
-- Releases: follow the `hg-release` skill (version bump, Windows + Android + artifact builds, artifact republish,
+- Releases: follow the `hg-release` skill (version bump, Windows + Android builds,
   tag, GitHub release, README Download table).

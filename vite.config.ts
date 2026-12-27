@@ -31,19 +31,5 @@ function serviceWorker(): Plugin {
   };
 }
 
-// Relative base so the built site works from any path (GitHub Pages, the Claude artifact).
-// `vite build --mode artifact` writes fixed file names to dist-artifact/ for pipeline/artifact.mjs.
-export default defineConfig(({ mode }) =>
-  mode === 'artifact'
-    ? {
-        base: './',
-        build: {
-          outDir: 'dist-artifact',
-          emptyOutDir: true,
-          chunkSizeWarningLimit: 2000,
-          assetsInlineLimit: 100_000, // the two fonts go into app.css: fixed file names leave room for one asset per type
-          rollupOptions: { output: { entryFileNames: 'app.js', assetFileNames: 'app[extname]', inlineDynamicImports: true } },
-        },
-      }
-    : { base: './', plugins: [serviceWorker()], build: { chunkSizeWarningLimit: 2000 } }
-);
+// Relative base so the built site works from any path (GitHub Pages, app://, Capacitor).
+export default defineConfig({ base: './', plugins: [serviceWorker()], build: { chunkSizeWarningLimit: 2000 } });

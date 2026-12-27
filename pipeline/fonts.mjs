@@ -1,5 +1,5 @@
 // Download the label font's glyph ranges that the map's names actually use, into public/fonts/.
-// The app serves glyphs itself so it works where other hosts are blocked (e.g. the Claude artifact).
+// The app serves glyphs itself so it works offline.
 // Source: MapLibre demo tiles fonts (Open Sans, Apache-2.0). Run after build.mjs.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,7 +26,7 @@ const ranges = [...new Set([...codepoints].filter((c) => c <= 0xffff).map((c) =>
 let got = 0;
 for (const r of ranges) {
   const name = `${r}-${r + 255}.pbf`;
-  // Stored as a base64 JSON string: some hosts (the Claude artifact) refuse to serve .pbf files.
+  // Stored as a base64 JSON string: some hosts refuse to serve .pbf files.
   const out = `${r}-${r + 255}.json`;
   const dest = join(OUT, out);
   if (existsSync(dest)) continue;

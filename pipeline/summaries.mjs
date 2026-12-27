@@ -1,5 +1,5 @@
 // Fetch Wikipedia intro summaries at build time, so the app makes no live calls to other sites
-// (needed for the Claude artifact, whose sandbox blocks them). Run after entities.mjs.
+// (so it works offline). Run after entities.mjs.
 // Output: public/data/wiki.json = { qids: {Q123: title}, pages: {title: {e: extract, t: thumbnail, u: url}} }
 // Text is from Wikipedia, CC BY-SA 4.0; the app credits and links each article.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';

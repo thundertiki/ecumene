@@ -29,7 +29,6 @@ Scripts in `pipeline/`, run in this order:
     ImageMagick). Independent of the others; run only when their look changes.
 13. `icon.mjs` draws the app icon and Android's start screen, every size, from the map data and `src/palette.ts`; run
     only when the icon changes.
-14. `artifact.mjs` packages the artifact.
 
 ## Before 1886: `states.mjs`
 - States are Cliopatria's, by year, in files by era (`borders/s/`). Each shape has the years it shows in, so the app only

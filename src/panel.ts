@@ -279,7 +279,7 @@ export class Panel {
         <p class="src"><a href="https://en.wikipedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">Search Wikipedia</a></p>`;
       return;
     }
-    // Thumbnails come from Wikimedia; where that host is blocked (the artifact) the image is simply removed.
+    // Thumbnails come from Wikimedia; where that host is blocked or offline the image is simply removed.
     if (s.t) {
       const kind = thumbKind(s.t);
       const cls = kind === 'photo' ? 'thumb' : `thumb thumb-${kind}`;

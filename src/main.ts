@@ -31,7 +31,7 @@ import { SpreadControl } from './spread-control';
 import { TourControl } from './tour-control';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
-/** Share links always point at the public web app, whichever version (artifact, installer) made them. */
+/** Share links always point at the public web app, whichever version (web, installer) made them. */
 const SITE = 'https://thundertiki.github.io/ecumene/';
 const now = new Date();
 const today: HDate = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
@@ -195,9 +195,9 @@ async function main() {
   if (place) cards.openPlace(place);
 }
 
-// Offline cache and "Install app" for the web version only: not in dev, the Claude artifact, the Electron
+// Offline cache and "Install app" for the web version only: not in dev, the Electron
 // app (app://, not a secure web origin) or the Android app (Capacitor injects window.Capacitor).
-if (import.meta.env.PROD && import.meta.env.MODE !== 'artifact' && 'serviceWorker' in navigator &&
+if (import.meta.env.PROD && 'serviceWorker' in navigator &&
     window.isSecureContext && location.protocol.startsWith('http') && !(window as any).Capacitor) {
   navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('service worker', e));
 }
