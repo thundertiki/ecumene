@@ -13,8 +13,7 @@ Read before changing the layout, the map's look or adding a control. Current cho
   - **The strip** goes far: all of history at once, higher where borders change more often. It stops at changes only, so
     every movement shows another map. It took the place of the slider and the era tabs (Ben 2026-12-26: "We can completely
     redesign the picker, and don't need the era buttons if they no longer make sense").
-- Whatever the date bar offers, the map shows (Ben 2026-12-24: "if it doesn't support the scroll bar speed it shouldnt be
-  an option"). Play goes from change to change, 1, 2, 4 or 8 a second, waits until each map is drawn, and leaves out
+- Play goes from change to change, 1, 2, 4 or 8 a second, waits until each map is drawn, and leaves out
   the speeds this device has not kept up with. Before 3400 BC people reaching a new place are stops too.
 - The border files load in the background after the first map (2.5 MB), so that a drag finds them ready.
 - Everything else that is not the map goes in the one sheet (`src/sheet.ts`: card, search, tour). Phones (up to
