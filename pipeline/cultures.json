@@ -90,7 +90,7 @@
     {"name": "Shijiahe culture", "from": -2499, "to": -1999, "box": [108, 28, 117, 34], "article": "Shijiahe culture"},
     {"name": "Hoabinhian", "from": -9999, "to": -1999, "box": [91, -3, 110, 28], "article": "Hoabinhian"},
     {"name": "Jeulmun", "from": -7999, "to": -1499, "box": [122, 33, 132, 44], "article": "Jeulmun pottery period"},
-    {"name": "Mehrgarh", "from": -6999, "to": -2499, "box": [61, 24, 73, 34], "article": "Mehrgarh"},
+    {"name": "Mehrgarh", "from": -5199, "to": -2499, "box": [61, 24, 73, 34], "article": "Mehrgarh"},
     {"name": "Jeitun culture", "from": -7199, "to": -4499, "box": [52, 34, 65, 42], "article": "Jeitun"},
     {"name": "Natufian culture", "from": -9999, "to": -9499, "box": [32, 28, 41, 37], "article": "Natufian culture"},
     {"name": "Pre-Pottery Neolithic A", "from": -9999, "to": -8799, "box": [31, 28, 45, 39], "article": "Pre-Pottery Neolithic A"},
