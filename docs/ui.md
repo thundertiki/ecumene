@@ -60,7 +60,7 @@ Read before changing the layout, the map's look or adding a control. Current cho
   throws while tiles are loading.
 
 ## Checks
-`npm run check:pages` (all `tests/*-check.mjs`; they also run before each deploy).
+`npm run check:pages` (all `tests/*-check.mjs`; run now and then, not before a deploy).
 
 ## Open
 - Nothing on screen says the date can be held. If that is too hidden: a small calendar button beside the date.

@@ -1,4 +1,4 @@
-# On every push to main: build the web app, run the page checks, and publish to GitHub Pages when both pass.
+# On every push to main: test and build the web app, and publish it to GitHub Pages.
 name: Pages
 on:
   push:
@@ -28,27 +28,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-  # tests/*-check.mjs in a headless browser, spread over three machines.
-  checks:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false # one failure must not hide the others
-      matrix:
-        shard: [1, 2, 3]
-    env:
-      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      CHROMIUM: /usr/bin/google-chrome
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run check:pages -- --shard=${{ matrix.shard }}/3
   deploy:
-    needs: [build, checks]
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages

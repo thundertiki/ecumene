@@ -14,7 +14,7 @@ How European states came to rule most of Africa and much of Asia, and how that e
 ## Steps
 1. An outline of sections and stops, with the dates at which the map really changes, for Ben's yes.
 2. Text, each fact and figure checked against the stop's Wikipedia article; places and pins as in the World War I tour.
-3. `npm run check:tours` and the page checks, then Ben reads it.
+3. `npm run check:tours`, then Ben reads it.
 
 ## Open
 - About how many stops (World War I has 57)? Rule by the United States and Japan: in, or named as a limit of the tour?

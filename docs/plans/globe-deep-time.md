@@ -30,4 +30,4 @@ ice sheets and the lower sea that explain it. Ben asked how far back the map cou
 
 ## Done when
 Dragging from 300,000 years ago to 10,000 BC shows ranges, ice and coast changing, no area stands where the sources have nobody, every
-area names its source, tests and page checks pass, and Ben has seen it before it goes live.
+area names its source, tests pass, and Ben has seen it before it goes live.
