@@ -283,7 +283,8 @@
     {"name": "Hunter-gatherers of the Tibetan Plateau", "from": -9999, "to": -1999, "box": [75, 26, 104, 41], "article": "Neolithic Tibet"},
     {"name": "Stone Age peoples of South Asia", "from": -9999, "to": -1999, "box": [60, 5, 99, 37], "article": "South Asian Stone Age"},
     {"name": "Peoples of prehistoric Anatolia", "from": -9999, "to": -2000, "box": [25, 35, 46, 43], "article": "Prehistory of Anatolia"},
-    {"name": "Peoples of prehistoric Arabia", "from": -9999, "to": -1999, "box": [33, 11, 61, 34], "article": "Prehistoric Arabia"},
+    {"name": "Peoples of prehistoric Iran", "from": -9999, "to": -1499, "box": [43, 24, 75, 40], "article": "Prehistory of Iran"},
+    {"name": "Peoples of prehistoric Arabia", "from": -9999, "to": -1999, "box": [39.5, 12, 61, 33], "article": "Prehistoric Arabia"},
     {"name": "Peoples of the Green Sahara", "from": -8999, "to": -2999, "box": [-18, 14, 37, 33], "article": "African humid period"},
     {"name": "Stone Age peoples of North Africa", "from": -9999, "to": -1999, "box": [-19, 13, 38, 39], "article": "Prehistoric North Africa"},
     {"name": "Stone Age peoples of West Africa", "from": -9999, "to": -1499, "box": [-19, 2, 18, 18], "article": "Prehistoric West Africa"},
@@ -297,7 +298,6 @@
     {"name": "Archaic peoples of North America", "from": -5999, "to": -999, "box": [-172, 27, -56, 70], "article": "Archaic period (North America)"},
     {"name": "Archaic peoples of Mesoamerica", "from": -7999, "to": -1999, "box": [-118, 6, -86, 32], "article": "Mesoamerican chronology"},
     {"name": "Early peoples of South America", "from": -9999, "to": -1499, "box": [-91, -57, -33, 15], "article": "Archaic stage"},
-    {"name": "Peoples of prehistoric Iran", "from": -9999, "to": -1499, "box": [43, 24, 75, 40], "article": "Prehistory of Iran"},
     {"name": "Hunter-gatherers and herders of Central Asia", "from": -9999, "to": -1500, "box": [47, 34, 97, 58], "article": "History of Central Asia"}
   ]
 }
