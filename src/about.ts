@@ -5,7 +5,7 @@ const HTML = `
 <p><b>How precise is it?</b> Before 1886 the map shows the states of the year you pick. Where no state is
 recorded, it shows peoples and cultures in fainter colours: their areas are rough and come from the nearest earlier of
 about 40 world maps. Where that map shows nobody, a people from a map up to 400 years older stands in, fainter still, or
-from further back for those known to have stayed; its card says how old. Land that is still empty after AD 1 shows peoples drawn by hand from archaeology, languages and
+from further back for those known to have stayed; its card says how old. Land that is still empty after 2000 BC shows peoples drawn by hand from archaeology, languages and
 written sources, with rough outlines on purpose; their card says so. Land without colour was ice, had nobody yet, or has no entry. From 1886 to 2019 borders change on the exact day. After 2019 the map shows
 present-day borders. Ancient borders are approximate.</p>
 <h3>Sources</h3>

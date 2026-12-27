@@ -52,8 +52,8 @@ Scripts in `pipeline/`, run in this order:
   `peoples.mjs` turns the box into a rounded outline, rough on purpose, cut to the land. Earlier entries go over later ones, so narrow and
   dated peoples come first and broad language groups last. `over` puts one above the old maps, where those are wrong (Khoisan in the
   Congo in AD 100, West African farmers in Somalia). In the files they have `drawn`, and their card says they are drawn from archaeology.
-- Land left empty (without Antarctica): 3 to 5% in every year measured from AD 1 on, of which Greenland's ice is 1.4. Before AD 1: 6 to 17% from
-  2000 BC, about 77% before that.
+- Land left empty (without Antarctica): 3 to 6% in every year measured from 2000 BC on, of which Greenland's ice is 1.4. Before that about
+  77%.
 - Years are astronomical in the files (1 BC = 0); Cliopatria counts 1 BC as -1.
 - One ink per name for all of history, chosen here, so nobody changes colour between two files.
 - `old-names.json`: what a link shared before Cliopatria joined (it names a snapshot's place) opens now, by year.

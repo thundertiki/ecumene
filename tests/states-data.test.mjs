@@ -65,7 +65,7 @@ describe('borders before 1886', () => {
   const shapesOf = (file) => { const topo = read(`borders/${file}`); return feature(topo, topo.objects.borders).features; };
   it('leave little land empty', () => {
     const land = covered(shapesOf('c/ne.json').filter((f) => f.properties.name !== 'Antarctica'));
-    for (const [y, most] of [[100, 7], [300, 7], [500, 7], [750, 6], [1000, 5], [1250, 6], [1492, 5], [1650, 5], [1783, 5], [1860, 5]]) {
+    for (const [y, most] of [[-1999, 8], [-1499, 6], [-999, 6], [-499, 6], [0, 6], [100, 7], [300, 7], [500, 7], [750, 6], [1000, 5], [1250, 6], [1492, 5], [1650, 5], [1783, 5], [1860, 5]]) {
       const grid = covered(shapesOf(files.find((f) => y <= f.to).file).filter(({ properties: p }) => p.s <= y && p.e >= y));
       let all = 0, empty = 0;
       for (let c = 0; c < CELLS; c++) if (land[c]) { all += weight[rowOf(c)]; if (!grid[c]) empty += weight[rowOf(c)]; }
