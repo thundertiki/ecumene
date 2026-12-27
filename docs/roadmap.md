@@ -18,7 +18,7 @@ holds it back: a newcomer meets a map with no story. The plan follows from that.
 - [ ] Clean `pipeline/unmatched.txt`, then give peoples and cultures a plain card without a Wikipedia link.
 
 ## Later
-- [ ] More spreads after farming: the Black Death, early Islam, printing (sources: `docs/plans/globe-spreads-farming.md`), and a short tour for each.
+- [ ] More spreads after farming: the Black Death, early Islam, printing (sources: `docs/archive/globe-spreads-farming.md`), and a short tour for each.
 - [ ] WWII tour. Wars as dated areas, grown from the tours' blocs and front lines.
 - [ ] Load `events.json` (1.1 MB) by era. Keep data files in the offline cache across releases: now each release throws
       the whole cache away.
