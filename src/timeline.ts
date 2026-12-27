@@ -1,126 +1,182 @@
-// Non-linear slider: deep time in 1,000- then 100-year steps back to 300,000 BC (earliest Homo sapiens),
-// single years from 3000 BC, months from 1500, days from 1886 (when day-exact borders begin) to today.
-// Each segment gets a fixed share of the slider track.
-import { HDate, dayIndex, fromDayIndex } from './dates';
+// Which dates there are (from 300,000 BC to today, exact to the year, from 1500 to the month, from 1886 to the day),
+// the ones on which the map changes, and where a date sits on the two parts of the date bar: the ruler (every year has
+// its own width) and the strip (all of history at once).
+import type { Manifest } from './borders';
+import { type HDate, dayIndex, fromDayIndex, ordinal, parseDate, yearLabel } from './dates';
 
 export const MIN_YEAR = -299999; // 300,000 BC
-export const YEAR_START = -2999; // 3000 BC: single-year steps from here
-export const SLIDER_MAX = 1_000_000;
 export const MONTH_START = 1500;
 export const DAY_START = 1886; // CShapes day-exact borders start here
+const HUNDREDS_FROM = -9999; // 10,000 BC: the ruler goes by centuries from here, by thousands of years before
+const YEARS_FROM = -2999; // 3000 BC: by years from here
 
-interface Segment {
-  f0: number; // track fraction where the segment starts
-  f1: number;
-  count: number;
-  toDate(i: number): HDate;
-  index(h: HDate): number;
+/** A date as the app keeps it: within the range, and no more exact than its time allows. */
+export function normalize(h: HDate, today: HDate): HDate {
+  if (h.y < MIN_YEAR) return { y: MIN_YEAR };
+  if (ordinal(h) >= ordinal(today)) return { ...today };
+  if (h.y < MONTH_START) return { y: h.y };
+  if (h.y < DAY_START) return h.m ? { y: h.y, m: h.m } : { y: h.y };
+  return fromDayIndex(dayIndex(h));
 }
 
-// Deep-time stops: every 1,000 years to 10,000 BC, then every 100 years to 3000 BC.
-const DEEP: number[] = [];
-for (let y = MIN_YEAR; y < -9999; y += 1000) DEEP.push(y);
-for (let y = -9999; y < YEAR_START; y += 100) DEEP.push(y);
+/** A date as a year with a fraction. */
+export function yearOf(h: HDate): number {
+  if (h.y < DAY_START) return h.y + ((h.m ?? 1) - 1) / 12;
+  const first = dayIndex({ y: h.y });
+  return h.y + (dayIndex(h) - first) / (dayIndex({ y: h.y + 1 }) - first);
+}
 
-export function segments(today: HDate): Segment[] {
+/** Every date on which the borders change, first to last. */
+export function changeDates(man: Manifest): HDate[] {
   return [
-    {
-      f0: 0, f1: 0.12, count: DEEP.length,
-      toDate: (i) => ({ y: DEEP[i] }),
-      index: (h) => {
-        let i = 0;
-        while (i + 1 < DEEP.length && DEEP[i + 1] <= h.y) i++;
-        return i;
-      },
-    },
-    {
-      f0: 0.12, f1: 0.42, count: MONTH_START - YEAR_START,
-      toDate: (i) => ({ y: YEAR_START + i }),
-      index: (h) => h.y - YEAR_START,
-    },
-    {
-      f0: 0.42, f1: 0.62, count: (DAY_START - MONTH_START) * 12,
-      toDate: (i) => ({ y: MONTH_START + Math.floor(i / 12), m: (i % 12) + 1 }),
-      index: (h) => (h.y - MONTH_START) * 12 + ((h.m ?? 1) - 1),
-    },
-    {
-      f0: 0.62, f1: 1, count: dayIndex(today) + 1,
-      toDate: (i) => fromDayIndex(i),
-      index: (h) => dayIndex(h),
-    },
+    ...[...man.tierA.map((s) => s.year), man.states.from, ...man.states.changes].map((y) => ({ y })),
+    ...man.tierB.changes.map((d) => parseDate(d)!),
+    { y: 2020, m: 1, d: 1 },
   ];
 }
 
-function segFor(h: HDate, segs: Segment[]): Segment {
-  if (h.y < YEAR_START) return segs[0];
-  if (h.y < MONTH_START) return segs[1];
-  if (h.y < DAY_START) return segs[2];
-  return segs[3];
-}
+/** Dates in order, to go from one to the next. */
+export class Stops {
+  list: HDate[] = [];
 
-const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-
-/** Slider position -> date at that segment's precision. */
-export function posToDate(pos: number, today: HDate): HDate {
-  const segs = segments(today);
-  const f = clamp(pos, 0, SLIDER_MAX) / SLIDER_MAX;
-  const s = segs.find((x) => f < x.f1) ?? segs[segs.length - 1];
-  const i = clamp(Math.floor(((f - s.f0) / (s.f1 - s.f0)) * s.count), 0, s.count - 1);
-  return s.toDate(i);
-}
-
-/** Date -> slider position. Snaps the date to its segment's precision and clamps to the range. */
-export function dateToPos(h: HDate, today: HDate): number {
-  const segs = segments(today);
-  const s = segFor(h, segs);
-  const i = clamp(s.index(h), 0, s.count - 1);
-  // Middle of the bucket, so float rounding can't land in a neighbour. The very last date maps to the end.
-  if (s === segs[segs.length - 1] && i === s.count - 1) return SLIDER_MAX;
-  return Math.round((s.f0 + ((i + 0.5) / s.count) * (s.f1 - s.f0)) * SLIDER_MAX);
-}
-
-/** The date as the slider would show it (precision of its segment, clamped to range). */
-export function normalize(h: HDate, today: HDate): HDate {
-  return posToDate(dateToPos(h, today), today);
-}
-
-/** Move one unit (year, month or day, depending on the segment) forward or back. */
-export function step(h: HDate, dir: 1 | -1, today: HDate): HDate {
-  const segs = segments(today);
-  const n = normalize(h, today);
-  const s = segFor(n, segs);
-  const i = s.index(n) + dir;
-  if (i < 0) {
-    const prev = segs[segs.indexOf(s) - 1];
-    return prev ? prev.toDate(prev.count - 1) : n;
+  constructor(dates: HDate[]) {
+    this.add(dates);
   }
-  if (i >= s.count) {
-    const next = segs[segs.indexOf(s) + 1];
-    return next ? next.toDate(0) : n;
+
+  add(dates: HDate[]) {
+    const all = new Map([...this.list, ...dates].map((h) => [ordinal(h), h]));
+    this.list = [...all].sort((a, b) => a[0] - b[0]).map(([, h]) => h);
   }
-  return s.toDate(i);
+
+  after(h: HDate): HDate | undefined {
+    return this.list.find((s) => ordinal(s) > ordinal(h));
+  }
+
+  before(h: HDate): HDate | undefined {
+    return this.list.filter((s) => ordinal(s) < ordinal(h)).pop();
+  }
 }
 
-/** Era tabs: each narrows the slider to one stretch of history so a date is easier to find. */
-export const ERAS = [
-  { label: 'Prehistory', short: 'Early', tiny: 'Early', start: MIN_YEAR },
-  { label: 'Ancient', short: 'Ancient', tiny: 'Anc.', start: YEAR_START },
-  { label: 'Medieval', short: 'Medieval', tiny: 'Med.', start: 500 },
-  { label: '1500–1800', short: '1500+', tiny: '1500+', start: 1500 },
-  { label: '1800–1945', short: '1800+', tiny: '1800+', start: 1800 },
-  { label: '1945–now', short: '1945+', tiny: '1945+', start: 1945 },
-];
-
-/** Index of the era a date falls in. */
-export function eraOf(h: HDate): number {
-  let i = 0;
-  for (let k = 0; k < ERAS.length; k++) if (h.y >= ERAS[k].start) i = k;
-  return i;
+/** A line from years to places through these points, straight between them. */
+function scale(points: [year: number, at: number][]) {
+  const between = (v: number, from: 0 | 1) => {
+    const to = from ? 0 : 1;
+    const i = Math.max(1, points.findIndex((p, k) => k > 0 && v <= p[from]));
+    const k = v > points[points.length - 1][from] ? points.length - 1 : i;
+    const [a, b] = [points[k - 1], points[k]];
+    return a[to] + ((v - a[from]) / (b[from] - a[from])) * (b[to] - a[to]);
+  };
+  return { at: (year: number) => between(year, 0), year: (at: number) => between(at, 1) };
 }
 
-/** Slider track range [min, max] for an era; each era ends where the next begins. */
-export function eraRange(i: number, today: HDate): [number, number] {
-  const lo = i === 0 ? 0 : dateToPos({ y: ERAS[i].start }, today);
-  const hi = i + 1 < ERAS.length ? dateToPos({ y: ERAS[i + 1].start }, today) - 1 : SLIDER_MAX;
-  return [lo, hi];
+// ---- The ruler ----
+/** Pixels: 8 for a thousand years, then 10 for a century, 7 or 8 for a year, 3 for a month. */
+const RULER = scale([[MIN_YEAR, 0], [HUNDREDS_FROM, 2320], [YEARS_FROM, 3020], [MONTH_START, 34513], [DAY_START, 37601], [DAY_START + 1000, 73601]]);
+export const rulerAt = (h: HDate) => RULER.at(yearOf(h));
+
+/** Where a change is this near (pixels) and years are close together or far apart, the ruler takes its exact date. */
+const SNAP = 4;
+
+/** The date at a place on the ruler: a change close by, else the nearest thousand years, century, year or month. */
+export function rulerDate(at: number, stops: HDate[], today: HDate, snap = SNAP): HDate {
+  const y = Math.max(MIN_YEAR, RULER.year(at));
+  const byYear = y >= YEARS_FROM && y < DAY_START;
+  if (!byYear || snap > SNAP) {
+    const near = nearest(stops, (s) => Math.abs(rulerAt(s) - at));
+    if (near && Math.abs(rulerAt(near) - at) <= snap) return near;
+  }
+  if (y >= DAY_START) {
+    const month = Math.round(y * 12);
+    return normalize({ y: Math.floor(month / 12), m: (month % 12) + 1, d: 1 }, today);
+  }
+  const step = y < HUNDREDS_FROM ? 1000 : y < YEARS_FROM ? 100 : 1;
+  return normalize({ y: Math.round((y - 1) / step) * step + 1 }, today);
+}
+
+/** One step along the ruler, for the arrow keys. */
+export function rulerStep(h: HDate, by: 1 | -1, today: HDate): HDate {
+  // The step of the stretch it goes into: from 10,000 BC back by a thousand years, on by a century.
+  const y = by < 0 ? yearOf(h) - 1e-6 : yearOf(h);
+  if (y >= DAY_START) return normalize({ y: h.y, m: (h.m ?? 1) + (by > 0 || (h.d ?? 1) === 1 ? by : 0), d: 1 }, today);
+  const step = y < HUNDREDS_FROM ? 1000 : y < YEARS_FROM ? 100 : 1;
+  const k = (yearOf(h) - 1) / step;
+  return normalize({ y: (by > 0 ? Math.floor(k) + 1 : Math.ceil(k) - 1) * step + 1 }, today);
+}
+
+export interface Tick { at: number; size: 0 | 1 | 2; label?: string }
+
+/** The ruler's lines between two places. */
+export function rulerTicks(from: number, to: number, today: HDate): Tick[] {
+  const out: Tick[] = [];
+  const last = yearOf(today);
+  const every = (lo: number, hi: number, step: number, offset: number, kind: (y: number) => Omit<Tick, 'at'>) => {
+    const [a, b] = [Math.max(lo, RULER.year(from)), Math.min(hi, last + 1e-9, RULER.year(to))];
+    for (let k = Math.ceil((a - offset) / step - 1e-9); k * step + offset <= b; k++) {
+      const y = k * step + offset;
+      if (y < hi) out.push({ at: RULER.at(y), ...kind(y) });
+    }
+  };
+  // Round years are counted from 1 BC, which is year 0: 10,000 BC is -9999.
+  const round = (y: number, n: number) => (y <= 0 ? 1 - y : y) % n === 0;
+  const year = (minor: number, major: number) => (y: number): Omit<Tick, 'at'> =>
+    round(y, major) ? { size: 2, label: yearLabel(y) } : { size: round(y, minor) ? 1 : 0 };
+  every(MIN_YEAR, HUNDREDS_FROM, 1000, 1, year(5000, 10000));
+  every(HUNDREDS_FROM, YEARS_FROM, 100, 1, year(500, 1000));
+  every(YEARS_FROM, DAY_START, 1, 0, year(5, 10));
+  every(DAY_START, Infinity, 0.25, 0, (y) => (Number.isInteger(y) ? { size: 2, label: String(y) } : { size: 0 }));
+  return out;
+}
+
+// ---- The strip ----
+/** Shares of its width: a century gets more the more is known about it. */
+const stripScale = (today: HDate) =>
+  scale([[MIN_YEAR, 0], [HUNDREDS_FROM, 0.07], [YEARS_FROM, 0.13], [1, 0.32], [1000, 0.47], [1500, 0.6], [1800, 0.75], [1900, 0.86], [yearOf(today), 1]]);
+
+/** The years written under the strip. */
+export const STRIP_YEARS: [year: number, label: string][] = [[YEARS_FROM, '3000 BC'], [1, 'AD 1'], [1000, '1000'], [1500, '1500'], [1800, '1800'], [1900, '1900']];
+
+export class Strip {
+  private scale: ReturnType<typeof stripScale>;
+  private places: [at: number, h: HDate][] = [];
+
+  constructor(private stops: Stops, private today: HDate) {
+    this.scale = stripScale(today);
+    this.refresh();
+  }
+
+  /** The stops changed. The two ends are places to go to as well. */
+  refresh() {
+    this.places = [{ y: MIN_YEAR }, ...this.stops.list, this.today].map((h) => [this.at(h), h]);
+  }
+
+  /** Where a date is, from 0 to 1. */
+  at(h: HDate): number {
+    return this.scale.at(yearOf(h));
+  }
+
+  /** The change nearest to a place: between two changes the map stays the same. */
+  date(at: number): HDate {
+    return nearest(this.places, ([x]) => Math.abs(x - at))![1];
+  }
+}
+
+function nearest<T>(list: T[], far: (x: T) => number): T | undefined {
+  let best: T | undefined;
+  let least = Infinity;
+  for (const x of list) {
+    const d = far(x);
+    if (d < least) [best, least] = [x, d];
+  }
+  return best;
+}
+
+// ---- Play ----
+/** Changes a second. */
+export const SPEEDS = [1, 2, 4, 8];
+
+/** The speeds a device manages, from how long its last changes took to draw (milliseconds): the slowest always. */
+export function speedsFor(took: number[]): number[] {
+  if (took.length < 3) return SPEEDS;
+  const typical = [...took].sort((a, b) => a - b)[Math.floor(took.length * 0.75)];
+  return SPEEDS.filter((s, i) => !i || typical <= 1000 / s);
 }

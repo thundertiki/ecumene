@@ -6,11 +6,13 @@ import { decimalYear, ordinal } from './dates';
 import { type EventRow, eventsAround } from './events';
 import type { View } from './view';
 
+/** 3400 BC: the first states. */
+const STATES_FROM = -3399;
+
 export class Overlays {
   private events = true;
   /** The opening event's article: its dot shows from far away while its years are on the map. */
   first: string | undefined;
-  private timer: ReturnType<typeof setTimeout> | undefined;
 
   /** `rows`: every event, once the overlay data has loaded (none if it could not). */
   constructor(private globe: Globe, private view: View, private rows: Promise<EventRow[]>) {
@@ -28,18 +30,20 @@ export class Overlays {
     });
   }
 
-  /** Dots follow the date; while the slider is moving they hide and return once it settles (no flicker). */
+  /**
+   * Dots follow the date; while it moves they hide and return once it settles (no flicker). In deep time the borders
+   * hardly change, and people spreading over the world is what there is to see: that moves along.
+   */
   refresh(moving: boolean) {
-    clearTimeout(this.timer);
-    const apply = () => this.rows.then((rows) => {
-      const { date } = this.view;
-      void this.globe.setEvents(this.events ? eventsAround(rows, date, this.first) : null);
-      void this.globe.showCapitals(ordinal(date));
-      void this.globe.showHuman(decimalYear(date));
+    const { date } = this.view;
+    const human = !moving || date.y < STATES_FROM;
+    if (moving) void this.globe.hideOverlays(human);
+    if (human) void this.globe.showHuman(decimalYear(date));
+    if (moving) return;
+    void this.globe.showCapitals(ordinal(date));
+    void this.rows.then((rows) => {
+      if (this.view.date === date) void this.globe.setEvents(this.events ? eventsAround(rows, date, this.first) : null);
     });
-    if (!moving) return void apply();
-    void this.globe.hideOverlays();
-    this.timer = setTimeout(apply, 250);
   }
 
   private showButton() {

@@ -26,7 +26,7 @@ present-day borders. Ancient borders are approximate.</p>
 </ul>
 <h3>Deep time and layers</h3>
 <ul>
-  <li>Before 3000 BC the slider moves in 100- and 1,000-year steps back to 300,000 BC. Maps that far back show the
+  <li>Before 3000 BC the ruler moves in 100- and 1,000-year steps back to 300,000 BC. Maps that far back show the
     rough ranges of human species and early cultures, and are speculative.</li>
   <li>The early-humans layer marks key sites and schematic migration routes, from the first Homo sapiens in Africa
     to the settlement of New Zealand. Dates are approximate and several are debated.</li>

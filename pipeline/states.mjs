@@ -182,7 +182,7 @@ for (const x of early) copyFileSync(`pipeline/raw/a/${x.file}`, `${OUT}/borders/
 manifest.tierA = early.map((x) => ({ year: x.year, file: `a/${x.file}` }));
 manifest.states = {
   from: FIRST, files,
-  // Every year in which something on the map changes ("Next change"), and the snapshots the peoples come from.
+  // Every year in which something on the map changes (the marks on the date bar), and the snapshots the peoples come from.
   changes: [...new Set(all.flatMap((x) => [x.s, x.e + 1]))].filter((y) => y > FIRST && y <= LAST).sort((a, b) => a - b),
   snapshots: slices.filter((x, i) => (slices[i + 1]?.year ?? LAST + 1) > FIRST).map((x) => x.year),
 };

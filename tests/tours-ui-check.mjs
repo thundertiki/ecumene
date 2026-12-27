@@ -149,18 +149,18 @@ for (const width of [390, 1280]) {
   check(after.proj === 'globe' && !after.blocs && !after.hl && !after.arrows, `${tag} ✕ clears shading, highlight, lines and flat view`);
   check(/^#-?\d/.test(await page.evaluate(() => location.hash)), `${tag} the normal link is back`);
 
-  // Moving the slider during a tour ends it.
+  // Moving through time during a tour ends it.
   await page.click('#tours-btn');
   await page.waitForSelector('.tour-row');
   await page.locator('.tour-row').nth(row).click();
   await page.waitForFunction(() => window.hg.tour());
   await page.evaluate(() => {
-    const s = document.getElementById('slider');
-    s.value = String(Number(s.value) - 5);
-    s.dispatchEvent(new Event('input'));
+    const el = document.getElementById('strip'), { left } = el.getBoundingClientRect();
+    el.setPointerCapture = () => {};
+    for (const type of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(type, { clientX: left + 100, pointerId: 1 }));
   });
   await page.waitForTimeout(300);
-  check(!(await tourState(page)), `${tag} moving the slider ends the tour`);
+  check(!(await tourState(page)), `${tag} moving through time ends the tour`);
   await page.close();
 }
 

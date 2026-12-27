@@ -194,8 +194,13 @@ writeFileSync(join(RAW, 'a', 'index.json'), JSON.stringify(slices.map((s) => ({ 
   console.log('C ne', kb(out), 'KB');
 }
 
+/** Every day on which a border changes: a shape's first day, and the day after its last (land that is left empty). */
+const dayAfter = (iso) => new Date(Date.parse(iso) + 864e5).toISOString().slice(0, 10);
+const shapes = JSON.parse(read(join(OUT, 'b', 'cshapes.json'))).objects.borders.geometries.map((g) => g.properties);
+const changes = [...new Set(shapes.flatMap((p) => [p.start, dayAfter(p.end)]))].filter((d) => d <= '2019-12-31').sort();
+
 const manifest = {
-  tierB: { start: '1886-01-01', end: '2019-12-31', file: 'b/cshapes.json' },
+  tierB: { start: '1886-01-01', end: '2019-12-31', file: 'b/cshapes.json', changes },
   tierC: { file: 'c/ne.json' },
 };
 writeFileSync(join(OUT, 'index.json'), JSON.stringify(manifest, null, 1));

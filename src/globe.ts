@@ -5,12 +5,14 @@ import { feature } from 'topojson-client';
 import type { Topology } from 'topojson-specification';
 import type { FeatureCollection, Feature } from 'geojson';
 import type { Pick, Tier } from './borders';
+import { type Layers, fetchLayers } from './border-file';
+import { dateNumber } from './mesh';
 import { labelsOn } from './names';
 import type { Arrow, Front } from './tours';
-import { INKS, assignInks, touchingKeys } from './palette';
 import { type EventRow, showFrom, stepFor } from './events';
 import { type CapitalRow, capitalSpans } from './capitals';
 import { catmullRom, arrowBearing, routeUntil } from './routes';
+import { Meshes, Sweep } from './sweep';
 
 /** Common shape for a border feature, whatever dataset it came from. Raw props kept for date lookups. */
 export interface Place {
@@ -25,56 +27,11 @@ export type Hit =
   | { kind: 'capital'; props: { city: number; span: number } }
   | { kind: 'site'; props: Record<string, any> };
 
-function colorKey(tier: Tier, p: Record<string, any>): string {
-  if (tier === 'A') return p.SUBJECTO || p.NAME;
-  if (tier === 'B') return String(p.status === 'independent' ? p.gwcode : p.owner ?? p.gwcode);
-  return p.sov || p.name;
-}
-
-interface Layers {
-  borders: FeatureCollection;
-  labels: FeatureCollection;
-}
-
 const cache = new Map<string, Promise<Layers>>();
-
-/**
- * A file from pipeline/states.mjs: states and peoples of many years, with short names for their properties. Everything
- * the pipeline could work out is in there: the ink, the area and the label's place.
- */
-function yearly(topo: Topology): Layers {
-  const borders = feature(topo, topo.objects.borders) as unknown as FeatureCollection;
-  const labels: Feature[] = [];
-  borders.features.forEach((f, id) => {
-    const { n, s, e, a, at, c, of, snap } = f.properties!;
-    f.id = id;
-    f.properties = { NAME: n, start: s, end: e, area: a, _c: INKS[c], ...(of && { SUBJECTO: of }), ...(snap !== undefined && { snap }) };
-    labels.push(point(at, { ...f.properties, _name: n }));
-  });
-  return { borders, labels: { type: 'FeatureCollection', features: labels } };
-}
 
 function load(url: string, tier: Tier): Promise<Layers> {
   if (!cache.has(url)) {
-    const p = fetch(url)
-      .then((r) => {
-        if (!r.ok) throw new Error(`${r.status} ${url}`);
-        return r.json() as Promise<Topology>;
-      })
-      .then((topo) => {
-        if (!topo.objects.labels) return yearly(topo);
-        const borders = feature(topo, topo.objects.borders) as unknown as FeatureCollection;
-        const labels = feature(topo, topo.objects.labels) as unknown as FeatureCollection;
-        const keyOf = (p: Record<string, any>) => String(colorKey(tier, p));
-        const inks = assignInks(borders.features.map((f) => keyOf(f.properties ?? {})), touchingKeys(topo, keyOf));
-        borders.features.forEach((f: Feature, i) => {
-          f.id = i;
-          f.properties = { ...f.properties, _c: inks.get(keyOf(f.properties ?? {})) };
-        });
-        // Tier A and C labels are already one per polity; tier B gets its names per day in show().
-        for (const f of labels.features) f.properties = { ...f.properties, _name: f.properties?.NAME ?? f.properties?.name };
-        return { borders, labels };
-      });
+    const p = fetchLayers(url, tier);
     p.catch(() => cache.delete(url));
     cache.set(url, p);
   }
@@ -106,6 +63,10 @@ maplibregl.addProtocol('hgfont', async (params) => {
 });
 
 const OFF: FilterSpecification = ['boolean', false];
+/** Shortest time between two sets of names, less than between two changes at the highest speed of Play. */
+const NAMES_MS = 120;
+/** The layers that draw the borders at rest; while the date moves, sweep.ts does. */
+const AT_REST = ['peoples-fill', 'peoples-line', 'states-ground', 'borders-fill', 'borders-line'];
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 const DARK = 'rgba(8, 13, 21, 0.88)';
 const BRASS = '#f0c467';
@@ -179,6 +140,14 @@ export class Globe {
   private shownFile = '';
   current: FeatureCollection | null = null;
   private filtered: { url?: string; now?: string | number } = {}; // what the layers show
+  private named = ''; // the borders the names belong to
+  private namedAt = 0;
+  private nameTimer: ReturnType<typeof setTimeout> | undefined;
+  private isReady = false;
+  private meshes = new Meshes();
+  private quick: Sweep;
+  /** Settles once MapLibre's own layers show the borders again after quick changes of date. */
+  private atRest: Promise<void> = Promise.resolve();
 
   constructor(container: string, private dataRoot: string, fontsUrl: string) {
     fontsBase = fontsUrl;
@@ -201,7 +170,21 @@ export class Globe {
       attributionControl: { compact: true },
     });
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-    this.ready = new Promise<void>((res) => this.map.on('load', () => res())).then(() => this.addBase());
+    this.ready = new Promise<void>((res) => this.map.on('load', () => res())).then(() => this.addBase()).then(() => {
+      this.addSweep();
+      this.isReady = true;
+    });
+    this.quick = new Sweep(this.map);
+    this.map.on('webglcontextrestored', () => {
+      this.quick.lost();
+      this.meshes.clear();
+      this.map.once('styledata', () => this.addSweep());
+    });
+  }
+
+  private addSweep() {
+    if (!this.map.getLayer('sweep-fills')) this.map.addLayer(this.quick.fills, 'borders-bloc');
+    if (!this.map.getLayer('sweep-lines')) this.map.addLayer(this.quick.lines, 'borders-hl-glow');
   }
 
   private async addBase() {
@@ -588,12 +571,16 @@ export class Globe {
     this.setFlat(false);
   }
 
-  /** Hide the overlay dots while the date is dragged or played (setEvents, showHuman and showCapitals bring them back). */
-  async hideOverlays() {
+  /**
+   * Hide the overlay dots while the date is dragged or played (setEvents, showHuman and showCapitals bring them back).
+   * `human`: the early-human sites and routes stay.
+   */
+  async hideOverlays(human: boolean) {
     await this.ready;
     this.eventsOn = false;
     this.filterEvents();
-    for (const id of ['human-sites', 'human-sites-label', 'human-routes-glow', 'human-routes', 'human-routes-head', 'capitals', 'capitals-label']) this.map.setFilter(id, OFF);
+    const people = ['human-sites', 'human-sites-label', 'human-routes-glow', 'human-routes', 'human-routes-head'];
+    for (const id of ['capitals', 'capitals-label', ...(human ? [] : people)]) this.map.setFilter(id, OFF);
   }
 
   private eventsOn = false;
@@ -665,10 +652,61 @@ export class Globe {
     for (const id of ['human-routes-glow', 'human-routes', 'human-routes-head']) this.map.setFilter(id, routes);
   }
 
-  /** Show the borders for a pick. Throws if the file fails to load (previous borders stay). */
+  private url(pick: Pick) {
+    return new URL(`${this.dataRoot}/borders/${pick.file}`, location.href).href;
+  }
+
+  /** Get a border file ready for quick changes of date. False when that does not work here. */
+  async prepare(pick: Pick): Promise<boolean> {
+    return Boolean(await this.meshes.load(this.url(pick), pick.tier));
+  }
+
+  /** Draw the borders for a pick at once, for a date that is changing. False when its file is not ready for that. */
+  sweep(pick: Pick): boolean {
+    const url = this.url(pick);
+    const file = this.meshes.ready(url);
+    if (!file || !this.isReady) return false;
+    this.showSeq++; // whatever show() was doing is out of date
+    if (this.flashed.length) this.flash([]);
+    this.rest(false);
+    const now = pick.iso ?? pick.at;
+    this.quick.show(file.mesh, dateNumber(now));
+    // Names cost more than the borders: while a finger drags they follow a little less often.
+    clearTimeout(this.nameTimer);
+    const wait = this.namedAt + NAMES_MS - performance.now();
+    if (wait <= 0) this.name(url, now, file.labels);
+    else this.nameTimer = setTimeout(() => this.name(url, now, file.labels), wait);
+    return true;
+  }
+
+  /** The names of the polities on the map. */
+  private name(url: string, now: string | number | undefined, labels: FeatureCollection) {
+    const key = `${url} ${now}`;
+    clearTimeout(this.nameTimer);
+    if (key === this.named) return;
+    this.named = key;
+    this.namedAt = performance.now();
+    (this.map.getSource('labels') as GeoJSONSource).setData(now === undefined ? labels : labelsOn(labels, now));
+  }
+
+  private rest(on: boolean) {
+    this.use(on, ...AT_REST);
+  }
+
+  /** All shapes of the file for a pick. */
+  async features(pick: Pick): Promise<FeatureCollection> {
+    return (await load(this.url(pick), pick.tier)).borders;
+  }
+
+  /** Settles once the last quick change is on the map, its names included. */
+  painted(): Promise<void> {
+    return this.drawn('labels');
+  }
+
+  /** Show the borders for a pick, to stay. Throws if the file fails to load (previous borders stay). */
   async show(pick: Pick): Promise<void> {
     await this.ready;
-    const url = `${this.dataRoot}/borders/${pick.file}`;
+    const url = this.url(pick);
     const seq = ++this.showSeq;
     const layers = await load(url, pick.tier);
     // A later call may have finished first (its file was cached): never let an older, slower file replace it.
@@ -683,7 +721,15 @@ export class Globe {
       this.shownFile = url;
       this.current = layers.borders;
     }
+    // Quick drawing stays until MapLibre has these borders ready.
+    this.rest(true);
+    if (this.quick.on) {
+      this.atRest = this.drawn('borders', 10_000).then(() => {
+        if (seq === this.showSeq) this.quick.hide();
+      });
+    }
     const now = pick.iso ?? pick.at;
+    this.name(url, now, layers.labels);
     if (url === this.filtered.url && now === this.filtered.now) return;
     this.filtered = { url, now };
     const alive = now === undefined ? null : (['all', ['<=', ['get', 'start'], now], ['>=', ['get', 'end'], now]] as any);
@@ -693,16 +739,15 @@ export class Globe {
     for (const id of ['borders-fill', 'borders-bloc', 'borders-line', 'borders-flash']) this.map.setFilter(id, states);
     this.map.setFilter('states-ground', yearly ? states : OFF);
     for (const id of ['peoples-fill', 'peoples-line']) this.map.setFilter(id, yearly ? ([...alive, ['has', 'snap']] as any) : OFF);
-    (this.map.getSource('labels') as GeoJSONSource).setData(now === undefined ? layers.labels : labelsOn(layers.labels, now));
   }
 
-  /** Settles once the borders last shown are ready to draw, or after a second. */
-  drawn(): Promise<void> {
+  /** Settles once the borders (or names) last asked for are ready to draw, or after a second. */
+  drawn(source: 'borders' | 'labels' = 'borders', most = 1000): Promise<void> {
     return new Promise((done) => {
       let started = false; // the next frame starts the work, so before it "loaded" still means the previous borders
       const check = (e: { type: string }) => {
         if (e.type === 'render') started = true;
-        if (started && this.map.isSourceLoaded('borders')) end();
+        if (started && this.map.isSourceLoaded(source)) end();
       };
       const end = () => {
         clearTimeout(timer);
@@ -710,7 +755,7 @@ export class Globe {
         this.map.off('sourcedata', check);
         done();
       };
-      const timer = setTimeout(end, 1000);
+      const timer = setTimeout(end, most);
       this.map.on('render', check);
       this.map.on('sourcedata', check);
       this.map.triggerRepaint();
@@ -750,10 +795,15 @@ export class Globe {
 
   /**
    * Taps: an event or early-human site wins over the country underneath (with a finger-sized hit box). A capital has a
-   * smaller one, or small countries could not be tapped.
+   * smaller one, or small countries could not be tapped. `settle`: stop a date that is still moving, as only the borders
+   * at rest answer taps.
    */
-  onPick(cb: (hit: Hit | null, at: { lngLat: maplibregl.LngLat; point: maplibregl.Point }) => void, tierNow: () => Tier) {
-    this.map.on('click', (e) => {
+  onPick(cb: (hit: Hit | null, at: { lngLat: maplibregl.LngLat; point: maplibregl.Point }) => void, tierNow: () => Tier, settle: () => Promise<void>) {
+    this.map.on('click', async (e) => {
+      if (this.quick.on) {
+        await settle();
+        await this.atRest;
+      }
       const r = 12;
       const box: [maplibregl.PointLike, maplibregl.PointLike] = [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]];
       if (this.arrowCb) {

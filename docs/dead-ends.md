@@ -26,3 +26,6 @@
   file instead. Revisit if: never.
 - **Hand-building day-exact borders worldwide** (2026-11-07, unconfirmed): CShapes has well over a thousand shapes
   for 1886 to 2019, so it is a multi-year job alone. Revisit if: a community (e.g. OpenHistoricalMap) fills it in.
+- **Making MapLibre's own change of date fast** (2026-12-26, confirmed on an RTX 2070): a new filter took 77 ms, handing
+  over only the date's shapes (`setData`) 97 ms; switching all shapes by feature-state did not finish in 90 s (that one on `hub`, without a graphics card). A layer of our own
+  took 8 ms, one frame (`src/sweep.ts`). Revisit if: MapLibre filters on the graphics card.

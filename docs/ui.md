@@ -5,14 +5,24 @@ Read before changing the layout, the map's look or adding a control. Current cho
 ## Layout
 - Aim: every control reachable without sideways scrolling, the map stays the star. Exploring time, looking things up
   and guided learning get equal space.
-- Top bar: title, Tours, Search and a ⋯ menu. The date bar holds play (long-press changes speed), the step arrows, the
-  date, Next change, the era tabs (one row, full names in `aria-label`s) and the slider.
+- Top bar: title, Tours, Search and a ⋯ menu.
+- The date bar: Play, ‹ and › (the change of borders before and after, outlined), the date (tap to type, hold for the
+  picker) and the speed; the words on precision; then two ways to move:
+  - **The ruler** goes near: the years slide under a needle, with a brass mark at every change. Pull, flick or tap it.
+    Any year can be chosen, any month from 1886; close to a mark it takes that day.
+  - **The strip** goes far: all of history at once, higher where borders change more often. It stops at changes only, so
+    every movement shows another map. It took the place of the slider and the era tabs (Ben 2026-12-26: "We can completely
+    redesign the picker, and don't need the era buttons if they no longer make sense").
+- Whatever the date bar offers, the map shows (Ben 2026-12-24: "if it doesn't support the scroll bar speed it shouldnt be
+  an option"). Play goes from change to change, 1, 2, 4 or 8 a second, waits until each map is drawn, and leaves out
+  the speeds this device has not kept up with. Before 3400 BC people reaching a new place are stops too.
+- The border files load in the background after the first map (2.5 MB), so that a drag finds them ready.
 - Everything else that is not the map goes in the one sheet (`src/sheet.ts`: card, search, tour). Phones (up to
   640 px wide) get peek, half and full heights; wider screens get a right-hand card. The map is always padded, so its
   centre is the middle of what is left visible (`sheetPadding`).
 - **During a tour** the heading, progress line and Back / Next stay put and only the text scrolls. On phones the date
   bar and the Events button go, the sheet takes half the screen at every stop, and with the text swiped away a strip
-  with ◀ title ▶ remains. On wide screens the date bar shrinks to the date and the slider. Arrow keys step.
+  with ◀ title ▶ remains. On wide screens the date bar shrinks to the date and the strip. Arrow keys step.
 - Without a link to a date the app opens on this day of the year in the past (`src/opening.ts`), turned to the place, with
   a strip above the date bar saying what happened. Tapping it opens the card; another date or ✕ puts the usual hint back.
   Links and tours open as they were.
@@ -26,8 +36,8 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - Dark sea, twelve muted inks for countries (`src/palette.ts`), ivory text, brass (`--accent`) only for what is chosen,
   active or the main action. Newsreader for headings and the date, DM Sans for the rest. Values: `:root` in `style.css`.
 - Before 1886 peoples and cultures are drawn at 40% under the states, with thin lines and paler names that give way to
-  states' names, since their areas are rough. The words under the slider say both ("Borders in 1250 · peoples c. 1200").
-- Next change outlines the 12 largest changes before 1886, as many states are redrawn in the same year there.
+  states' names, since their areas are rough. The words under the date say both ("Borders in 1250 · peoples c. 1200").
+- ‹ and › outline the 12 largest changes before 1886, as many states are redrawn in the same year there.
 - Map, bottom to top: sea (five real-depth bands from Natural Earth 10m bathymetry, darker as it gets deeper),
   faint graticule, soft coast glow, land, peoples (before 1886), countries, hill shading, lakes and rivers, borders,
   names, events, then what a tour adds. Sea depths, relief and rivers load after the first map, and the map works
@@ -52,5 +62,4 @@ Read before changing the layout, the map's look or adding a control. Current cho
 
 ## Open
 - Nothing on screen says the date can be held. If that is too hidden: a small calendar button beside the date.
-- If long-press for speed is too hidden, the fallback is a small "1x" label under the play button.
 - Sheet heights, and how smooth the relief and rivers are, are to be judged on a real phone.

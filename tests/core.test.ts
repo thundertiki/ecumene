@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseDate, formatDate, yearLabel, isoDay, dayIndex, fromDayIndex } from '../src/dates';
-import { posToDate, dateToPos, step, normalize, SLIDER_MAX, MIN_YEAR } from '../src/timeline';
+import { MIN_YEAR, Stops, Strip, normalize, rulerAt, rulerDate, rulerStep, rulerTicks } from '../src/timeline';
 import { onMap, pickBorders, precisionText, Manifest } from '../src/borders';
 
 const today = { y: 2026, m: 11, d: 3 };
@@ -31,37 +31,81 @@ describe('dates', () => {
 });
 
 describe('timeline', () => {
-  it('ends are the range limits', () => {
-    expect(posToDate(0, today)).toEqual({ y: MIN_YEAR });
-    expect(posToDate(SLIDER_MAX, today)).toEqual(today);
-  });
-  it('precision grows toward the present', () => {
+  const stops = new Stops([{ y: 1772 }, { y: 0 }, { y: -9999 }, { y: 1990, m: 10, d: 3 }, { y: 1775 }, { y: 0 }]);
+  it('keeps dates in range and as exact as their time allows', () => {
     expect(normalize({ y: 800, m: 5, d: 2 }, today)).toEqual({ y: 800 });
     expect(normalize({ y: 1700, m: 5, d: 2 }, today)).toEqual({ y: 1700, m: 5 });
+    expect(normalize({ y: 1700 }, today)).toEqual({ y: 1700 });
     expect(normalize({ y: 1890, m: 10, d: 3 }, today)).toEqual({ y: 1890, m: 10, d: 3 });
-    expect(normalize({ y: 1990, m: 10, d: 3 }, today)).toEqual({ y: 1990, m: 10, d: 3 });
+    expect(normalize({ y: 1914 }, today)).toEqual({ y: 1914, m: 1, d: 1 });
+    expect(normalize({ y: 1914, m: 2, d: 30 }, today)).toEqual({ y: 1914, m: 3, d: 2 });
+    expect(normalize({ y: 2999 }, today)).toEqual(today);
+    expect(normalize({ y: -900000 }, today)).toEqual({ y: MIN_YEAR });
   });
-  it('round-trips every year, a sample of months and days', () => {
-    for (let y = -2999; y < 1500; y += 7) expect(posToDate(dateToPos({ y }, today), today)).toEqual({ y });
-    for (const y of [MIN_YEAR, -150999, -9999, -3099]) expect(posToDate(dateToPos({ y }, today), today)).toEqual({ y });
-    for (let i = 0; i < 386 * 12; i += 13) {
-      const h = { y: 1500 + Math.floor(i / 12), m: (i % 12) + 1 };
-      expect(posToDate(dateToPos(h, today), today)).toEqual(h);
+  it('goes from one change to the next, in order and once each', () => {
+    expect(stops.list.map((h) => h.y)).toEqual([-9999, 0, 1772, 1775, 1990]);
+    expect(stops.after({ y: 1772 })).toEqual({ y: 1775 });
+    expect(stops.before({ y: 1772, m: 5 })).toEqual({ y: 1772 });
+    expect(stops.before({ y: 1990, m: 10, d: 3 })).toEqual({ y: 1775 });
+    expect(stops.after({ y: 1990, m: 10, d: 3 })).toBeUndefined();
+    expect(stops.before({ y: -9999 })).toBeUndefined();
+  });
+  it('the ruler finds every year, month and stop again at its place', () => {
+    for (let y = -2999; y < 1886; y += 7) expect(rulerDate(rulerAt({ y }), stops.list, today)).toEqual({ y });
+    for (const y of [MIN_YEAR, -150999, -10999, -9899, -3099]) expect(rulerDate(rulerAt({ y }), stops.list, today)).toEqual({ y });
+    for (let i = 0; i < 140 * 12; i += 5) {
+      const h = { y: 1886 + Math.floor(i / 12), m: (i % 12) + 1, d: 1 };
+      expect(rulerDate(rulerAt(h), [], today)).toEqual(h);
     }
-    for (let i = 0; i <= dayIndex(today); i += 97) {
-      const h = fromDayIndex(i);
-      expect(posToDate(dateToPos(h, today), today)).toEqual(h);
+    for (const h of stops.list) expect(rulerDate(rulerAt(h), stops.list, today)).toEqual(h);
+    expect(rulerDate(1e9, stops.list, today)).toEqual(today);
+    expect(rulerDate(-50, stops.list, today)).toEqual({ y: MIN_YEAR });
+  });
+  it('near a change the ruler takes its day; between years it stays exact', () => {
+    expect(rulerDate(rulerAt({ y: 1990, m: 10, d: 3 }) + 3, stops.list, today)).toEqual({ y: 1990, m: 10, d: 3 });
+    expect(rulerDate(rulerAt({ y: 1773 }), stops.list, today)).toEqual({ y: 1773 });
+    expect(rulerDate(rulerAt({ y: 1773 }), stops.list, today, 14)).toEqual({ y: 1772 });
+  });
+  it('arrow keys step across the edges of the ruler, there and back', () => {
+    for (const [a, b] of [
+      [{ y: 1885 }, { y: 1886, m: 1, d: 1 }], [{ y: 1886, m: 1, d: 1 }, { y: 1886, m: 2, d: 1 }], [{ y: 1913, m: 12, d: 1 }, { y: 1914, m: 1, d: 1 }],
+      [{ y: 0 }, { y: 1 }], [{ y: -3099 }, { y: -2999 }], [{ y: -2999 }, { y: -2998 }], [{ y: -10999 }, { y: -9999 }], [{ y: -9999 }, { y: -9899 }],
+    ]) {
+      expect(rulerStep(a, 1, today)).toEqual(b);
+      expect(rulerStep(b, -1, today)).toEqual(a);
+    }
+    expect(rulerStep(today, 1, today)).toEqual(today);
+    expect(rulerStep({ y: 1914, m: 7, d: 28 }, -1, today)).toEqual({ y: 1914, m: 7, d: 1 });
+    expect(rulerStep({ y: 1700, m: 5 }, -1, today)).toEqual({ y: 1700 });
+  });
+  it('the ruler names round years, in both ways of counting', () => {
+    const labels = (y0: number, y1: number) => rulerTicks(rulerAt({ y: y0 }), rulerAt({ y: y1 }), today).filter((t) => t.label).map((t) => t.label);
+    expect(labels(-25, 25)).toEqual(['20 BC', '10 BC', 'AD 10', 'AD 20']);
+    expect(labels(1870, 1889)).toEqual(['1870', '1880', '1886', '1887', '1888', '1889']);
+    expect(labels(-60000, -9999)).toEqual(['60,000 BC', '50,000 BC', '40,000 BC', '30,000 BC', '20,000 BC', '10,000 BC']);
+    expect(labels(2025, 2400)).toEqual(['2025', '2026']);
+  });
+  it('the strip reaches from 300,000 BC to today and stops at changes', () => {
+    const strip = new Strip(stops, today);
+    expect(strip.date(0)).toEqual({ y: MIN_YEAR });
+    expect(strip.date(1)).toEqual(today);
+    for (const h of stops.list) expect(strip.date(strip.at(h))).toEqual(h);
+    expect(strip.date(strip.at({ y: 1700 }))).toEqual({ y: 1772 });
+    let last = -1;
+    for (const h of [{ y: MIN_YEAR }, ...stops.list, today]) {
+      expect(strip.at(h)).toBeGreaterThan(last);
+      last = strip.at(h);
     }
   });
-  it('steps across segment boundaries', () => {
-    expect(step({ y: 1499 }, 1, today)).toEqual({ y: 1500, m: 1 });
-    expect(step({ y: 1500, m: 1 }, -1, today)).toEqual({ y: 1499 });
-    expect(step({ y: 1885, m: 12 }, 1, today)).toEqual({ y: 1886, m: 1, d: 1 });
-    expect(step({ y: 0 }, -1, today)).toEqual({ y: -1 });
-    expect(step({ y: -2999 }, -1, today)).toEqual({ y: -3099 });
-    expect(step({ y: -9999 }, -1, today)).toEqual({ y: -10999 });
-    expect(normalize({ y: -45000 }, today)).toEqual({ y: -45999 });
-    expect(step(today, 1, today)).toEqual(today);
+});
+
+import { speedsFor } from '../src/timeline';
+describe('speeds of Play', () => {
+  it('leaves out what the device cannot keep up with, but never the slowest', () => {
+    expect(speedsFor([])).toEqual([1, 2, 4, 8]);
+    expect(speedsFor([20, 30, 25, 20])).toEqual([1, 2, 4, 8]);
+    expect(speedsFor([200, 300, 240, 210])).toEqual([1, 2]);
+    expect(speedsFor([3000, 3000, 3000])).toEqual([1]);
   });
 });
 
@@ -75,7 +119,7 @@ describe('borders', () => {
       from: -3399, changes: [-499, -299, 1, 1885], snapshots: [-3999, -499, 1880],
       files: [{ from: -3399, to: 0, file: 's/bc3400.json' }, { from: 1, to: 1885, file: 's/1.json' }],
     },
-    tierB: { start: '1886-01-01', end: '2019-12-31', file: 'b/cshapes.json' },
+    tierB: { start: '1886-01-01', end: '2019-12-31', file: 'b/cshapes.json', changes: ['1886-01-01', '1990-10-03'] },
     tierC: { file: 'c/ne.json' },
   };
   it('picks tiers at the boundaries', () => {
@@ -161,12 +205,21 @@ describe('changedFeatures', () => {
     f(3, { gwcode: 220, start: '1886-01-01', end: '2019-12-31' })
   );
   it('tier B: features that start after the old day', () => {
-    expect(changedFeatures(all, B('1990-10-02'), all, B('1990-10-03'), 1).map((x) => x.id)).toEqual([2]);
-    expect(changedFeatures(all, B('1990-10-03'), all, B('1990-10-02'), 1).map((x) => x.id)).toEqual([1]);
+    expect(changedFeatures(all, B('1990-10-02'), all, B('1990-10-03')).map((x) => x.id)).toEqual([2]);
+    expect(changedFeatures(all, B('1990-10-03'), all, B('1990-10-02')).map((x) => x.id)).toEqual([1]);
+  });
+  it('tier B: from the last day of a year to the first of the next', () => {
+    const turn = fc(f(1, { start: '1959-01-03', end: '1959-12-31' }), f(2, { start: '1960-01-01', end: '2019-12-31' }));
+    expect(changedFeatures(turn, B('1959-12-31'), turn, B('1960-01-01')).map((x) => x.id)).toEqual([2]);
+    expect(changedFeatures(turn, B('1960-01-01'), turn, B('1959-12-31')).map((x) => x.id)).toEqual([1]);
+  });
+  it('tier B: a change long after the last one is outlined when stepping to it', () => {
+    expect(changedFeatures(all, B('1950-01-01'), all, B('1990-10-03')).map((x) => x.id)).toEqual([]);
+    expect(changedFeatures(all, B('1950-01-01'), all, B('1990-10-03'), true).map((x) => x.id)).toEqual([2]);
   });
   it('ignores big jumps and different tiers', () => {
-    expect(changedFeatures(all, B('1900-01-01'), all, B('1990-10-03'), 30000)).toEqual([]);
-    expect(changedFeatures(all, { tier: 'A', file: 'a', year: 1800, snapshotYear: 1800 }, all, B('1990-10-03'), 1)).toEqual([]);
+    expect(changedFeatures(all, B('1900-01-01'), all, B('1990-10-03'))).toEqual([]);
+    expect(changedFeatures(all, { tier: 'A', file: 'a', year: 1800, snapshotYear: 1800 }, all, B('1990-10-03'))).toEqual([]);
   });
   it('tier A by year: states with new borders, for one step or a jump to the next change', () => {
     const at = (y: number, file = 's') => ({ tier: 'A' as const, file, at: y, year: y });
@@ -175,35 +228,60 @@ describe('changedFeatures', () => {
       f(3, { NAME: 'Parthia', start: -30, end: 50, area: 700 }), f(4, { NAME: 'Celts', start: 1, end: 99, area: 50, snap: 1 }),
       f(5, { NAME: 'Kush', start: 1, end: 50, area: 300 }), f(6, { NAME: 'Han', start: -30, end: 0, area: 800 }), f(7, { NAME: 'Han', start: 1, end: 9, area: 801 })
     );
-    expect(changedFeatures(all, at(0), all, at(1), 10000).map((x) => x.id)).toEqual([5, 2]); // the largest change first, no retraced shapes
-    expect(changedFeatures(all, at(0, 'other file'), fc(...all.features), at(1), 0).map((x) => x.id)).toEqual([5, 2]);
-    expect(changedFeatures(all, at(-20), all, at(10), 300000)).toEqual([]);
-    expect(changedFeatures(all, at(2), all, at(2), 0)).toEqual([]);
+    expect(changedFeatures(all, at(0), all, at(1)).map((x) => x.id)).toEqual([5, 2]); // the largest change first, no retraced shapes
+    expect(changedFeatures(all, at(0, 'other file'), fc(...all.features), at(1), true).map((x) => x.id)).toEqual([5, 2]);
+    expect(changedFeatures(all, at(-20), all, at(10))).toEqual([]);
+    expect(changedFeatures(all, at(2), all, at(2), true)).toEqual([]);
   });
   it('tier A before the first states: names new in the snapshot', () => {
     const A = (y: number) => ({ tier: 'A' as const, file: String(y), snapshotYear: y, year: y });
     const old = fc(f(1, { NAME: 'Rome' }));
     const nu = fc(f(1, { NAME: 'Rome' }), f(2, { NAME: 'Goths' }));
-    expect(changedFeatures(old, A(100), nu, A(200), 100).map((x) => x.id)).toEqual([2]);
+    expect(changedFeatures(old, A(100), nu, A(200)).map((x) => x.id)).toEqual([2]);
   });
 });
 
-import { ERAS, eraOf, eraRange } from '../src/timeline';
-describe('eras', () => {
-  const today = { y: 2026, m: 11, d: 7 };
-  it('cover the whole track without overlap', () => {
-    expect(eraRange(0, today)[0]).toBe(0);
-    expect(eraRange(ERAS.length - 1, today)[1]).toBe(SLIDER_MAX);
-    for (let i = 0; i + 1 < ERAS.length; i++) expect(eraRange(i, today)[1]).toBeLessThan(eraRange(i + 1, today)[0]);
+import type { Feature, FeatureCollection } from 'geojson';
+import { MAX_SIDE, buildMesh, choose, dateNumber } from '../src/mesh';
+describe('shapes for quick dates', () => {
+  const square = (x: number, y: number, size: number, properties: object): Feature =>
+    ({ type: 'Feature', properties, geometry: { type: 'Polygon', coordinates: [[[x, y], [x + size, y], [x + size, y + size], [x, y + size], [x, y]]] } });
+  const file: FeatureCollection = { type: 'FeatureCollection', features: [
+    square(0, 0, 5, { start: 1, end: 10, _c: '#ff0000' }), square(10, 0, 5, { start: 5, end: 20, _c: '#00ff00' }),
+    square(0, 0, 60, { start: 1, end: 20, _c: '#0000ff', snap: 1 }),
+  ] };
+  const mesh = buildMesh(file);
+  const area = (list: Uint32Array, n: number) => {
+    let sum = 0;
+    const [x, y] = [(i: number) => mesh.points[2 * list[i]], (i: number) => mesh.points[2 * list[i] + 1]];
+    for (let i = 0; i < n; i += 3) sum += Math.abs((x(i + 1) - x(i)) * (y(i + 2) - y(i)) - (x(i + 2) - x(i)) * (y(i + 1) - y(i))) / 2;
+    return sum;
+  };
+  it('picks the shapes of a date, peoples first', () => {
+    const to = new Uint32Array(mesh.triangles.length);
+    expect(mesh.states).toBe(1);
+    const count = (now: number) => choose(mesh, now, mesh.triangles, mesh.trianglesAt, to, mesh.states) / 3;
+    expect([0, 1, 5, 10, 11, 20, 21].map(count)).toEqual([0, 2, 4, 4, 2, 2, 0]);
   });
-  it('place dates in an era whose range holds their slider position', () => {
-    for (const y of [-200000, -3000, -2999, 0, 499, 500, 1499, 1500, 1914, 1944, 1945, 2026]) {
-      const i = eraOf({ y });
-      const [lo, hi] = eraRange(i, today);
-      const p = dateToPos({ y }, today);
-      expect(p).toBeGreaterThanOrEqual(lo);
-      expect(p).toBeLessThanOrEqual(hi);
-    }
+  it('cuts large shapes into pieces that bend with the globe, without losing land', () => {
+    const n = mesh.trianglesAt[1];
+    expect(n / 3).toBeGreaterThan(30);
+    const y = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / (2 * Math.PI);
+    expect(area(mesh.triangles, n)).toBeCloseTo((60 / 360) * y(60), 5);
+    for (const list of [mesh.triangles.subarray(0, n), mesh.lines])
+      for (let i = 0; i + 1 < list.length; i += 2) if (list === mesh.lines) {
+        const [a, b] = [list[i] * 2, list[i + 1] * 2];
+        expect(Math.hypot(mesh.points[a] - mesh.points[b], mesh.points[a + 1] - mesh.points[b + 1])).toBeLessThanOrEqual(MAX_SIDE + 1e-6);
+      }
+  });
+  it('cuts a triangle with two equally long sides', () => {
+    const tall = (lon: number) => ({ type: 'Feature', properties: { _c: '#000000' }, geometry: { type: 'Polygon', coordinates: [[[lon, -40], [lon + 10, 40], [lon - 10, 40], [lon, -40]]] } }) as Feature;
+    expect(buildMesh({ type: 'FeatureCollection', features: [tall(0), tall(50)] }).trianglesAt[2]).toBeGreaterThan(30);
+  });
+  it('puts days in order', () => {
+    expect(dateNumber('1990-10-03')).toBeGreaterThan(dateNumber('1990-10-02'));
+    expect(dateNumber('1991-01-01')).toBeGreaterThan(dateNumber('1990-12-31'));
+    expect(dateNumber(-499)).toBe(-499);
   });
 });
 

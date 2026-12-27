@@ -19,3 +19,7 @@ export function showToast(msg: string) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (toast.hidden = true), 4000);
 }
+
+export function hideToast() {
+  $('toast').hidden = true;
+}

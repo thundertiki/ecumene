@@ -167,6 +167,7 @@ if (wanted('fixes')) {
   // 3. A card changing height (summary loads, More tapped) must not undo the person's zoom.
   await goFrance();
   await wait(1500);
+  await page.waitForFunction(() => !window.hg.globe.map.isMoving(), null, { timeout: 30000 }); // the zoom of the opening card has landed
   await page.evaluate(() => window.hg.globe.map.jumpTo({ zoom: 4.4 }));
   await wait(300);
   await page.evaluate(() => document.getElementById('panel').classList.add('expanded'));

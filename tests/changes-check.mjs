@@ -16,7 +16,15 @@ const r = await page.evaluate(() => {
   const flashed = g.current.features.filter((f) => g.map.getFeatureState({ source: 'borders', id: f.id }).flash).length;
   return { date: document.getElementById('date-input').value, toast: document.getElementById('toast').textContent, flashed };
 });
-const ok = /Germany/.test(r.toast) && r.flashed > 0;
+// From the last day of a year to the first of the next: Cameroon became independent on 1 January 1960.
+for (const day of ['1959-12-31', '1960-01-01']) {
+  await page.fill('#date-input', day);
+  await page.press('#date-input', 'Enter');
+  await page.waitForTimeout(1500);
+}
+await page.waitForFunction(() => /Cameroon/.test(document.getElementById('toast').textContent), null, { timeout: 30000 }).catch(() => {});
+r.newYear = await page.textContent('#toast');
+const ok = /Germany/.test(r.toast) && r.flashed > 0 && /^Changed:.*Cameroon/.test(r.newYear);
 console.log(ok ? 'PASS' : 'FAIL', JSON.stringify(r), errors);
 if (process.argv[2]) await page.screenshot({ path: process.argv[2] }).catch(() => {});
 await browser.close();

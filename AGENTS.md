@@ -12,8 +12,12 @@ Project state and Ben's next actions: Beacon project "Ecumene".
 ## Layout
 - `src/`: Vite + TypeScript + MapLibre GL 5 (globe projection), no framework.
   - `dates.ts`: `HDate` with astronomical years (1 BC = 0). Never use JS `Date` before 1900.
-  - `timeline.ts`: non-linear slider (deep time 1,000/100-year steps from 300,000 BC, years from 3000 BC, months
-    from 1500, days from 1886).
+  - `timeline.ts`: how exact a date is (years, months from 1500, days from 1886), `Stops` (the dates on which the map
+    changes) and the scales of the ruler and the strip. `date-bar.ts` puts `date-ruler.ts`, `date-strip.ts` and the
+    arrows together.
+  - Moving dates: `view.show(…, { moving: true })` draws with `sweep.ts`, a layer of our own that has a whole border file on
+    the graphics card (`mesh.ts`, made in `mesh-worker.ts`); `view.settle()` hands back to MapLibre's layers, which answer
+    taps. `border-file.ts` reads the files for both.
   - `main.ts` only wires the parts together; each part owns its state: `view.ts` (date and borders; every date change
     goes through `show()`), `camera.ts` (the only module that moves the map), `tour-control.ts`, `cards.ts`,
     `date-bar.ts`, `playback.ts`, `search-view.ts`, `overlays.ts`, `menu.ts`. Shared: `dom.ts`, `links.ts`.

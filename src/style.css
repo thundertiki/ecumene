@@ -89,7 +89,6 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
   border-radius: 14px; padding: 10px 14px 8px;
 }
 .timebar .row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
-.timebar .small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 #date-form { flex: 1; min-width: 0; }
 #date-input {
   width: 100%; text-align: center; font: 600 25px/1.2 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--text);
@@ -99,29 +98,17 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 #date-input:focus { border-color: var(--accent); outline: none; }
 #date-input.bad { border-color: #e06666; }
 #play { color: var(--accent); }
-.hi { color: var(--accent); border-color: rgba(224, 174, 82, 0.6); }
-#next-change { min-width: 44px; padding: 0 12px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-#precision { text-align: center; }
+#prev, #next { font-size: 20px; }
+#speed { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
+#precision { text-align: center; font-size: 12px; line-height: 16px; min-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-.eras { display: flex; gap: 4px; margin: 8px 0 0; }
-.era {
-  flex: 1; min-height: 36px; min-width: 0; padding: 0; font-size: 12.5px; white-space: nowrap; overflow: hidden; border-radius: 999px;
-}
-.era.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
-
-/* --at: how far along the thumb is, set by main.ts, so the track behind it can be filled */
-#slider { appearance: none; -webkit-appearance: none; width: 100%; height: 36px; margin: 2px 0 0; background: none; cursor: pointer; }
-#slider::-webkit-slider-runnable-track {
-  height: 5px; border-radius: 3px;
-  background: linear-gradient(90deg, var(--accent) var(--at, 50%), rgba(237, 231, 219, 0.2) var(--at, 50%));
-}
-#slider::-moz-range-track { height: 5px; border-radius: 3px; background: rgba(237, 231, 219, 0.2); }
-#slider::-moz-range-progress { height: 5px; border-radius: 3px; background: var(--accent); }
-#slider::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7.5px; border-radius: 50%;
-  background: var(--accent); border: 3px solid #11161f; box-shadow: 0 0 0 1.5px var(--accent);
-}
-#slider::-moz-range-thumb { width: 15px; height: 15px; border-radius: 50%; background: var(--accent); border: 3px solid #11161f; box-shadow: 0 0 0 1.5px var(--accent); }
+/* The two parts to move through time with, drawn by date-ruler.ts and date-strip.ts */
+.scrub { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border-radius: 6px; }
+.scrub canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#ruler { height: 48px; margin-top: 4px; cursor: grab; -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+#ruler:active { cursor: grabbing; }
+#ruler:focus-visible { -webkit-mask: none; mask: none; }
+#strip { height: 48px; margin-top: 4px; cursor: ew-resize; }
 
 /* ---- Card: right-hand on wide screens, bottom sheet on phones ---- */
 .panel {
@@ -221,7 +208,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 .tour-legend .sw.front { width: 20px; height: 4px; background: #fff1d0; border: 0; }
 
 /* While a tour runs the date bar only shows where in time the stop is */
-.touring .eras, .touring .timebar button, .touring .timebar .small { display: none; }
+.touring .timebar button, .touring #precision, .touring #ruler { display: none; }
 .touring .timebar { width: min(420px, calc(100% - 2 * var(--edge))); padding: 4px 14px 2px; }
 
 /* ---- On the map ---- */
@@ -299,19 +286,15 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
   .timebar { padding: 8px 10px 6px; }
   .timebar .row { gap: 6px; }
   .timebar .row > button { padding: 0; }
-  #next-change .lbl { display: none; }
   #date-input { font-size: 22px; }
-  .era { font-size: 12px; letter-spacing: -0.01em; }
 }
-@media (max-width: 400px) {
-  .eras { gap: 3px; }
-  .era { font-size: 11px; }
+@media (max-width: 380px) {
+  #date-input { font-size: 20px; }
 }
 @media (max-width: 359px) {
   .timebar .row { gap: 3px; }
   .timebar .row > button { min-width: 38px; }
   #date-input { font-size: 18px; }
-  .era { font-size: 11px; }
   .topbar h1 { font-size: 17px; }
   .pill { padding: 0 10px; }
 }

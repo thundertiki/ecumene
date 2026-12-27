@@ -61,20 +61,16 @@
     <footer class="timebar">
       <div class="row">
         <button id="play" aria-label="Play through time" title="Play through time">▶</button>
-        <button id="prev" aria-label="Back one step">‹</button>
+        <button id="prev" aria-label="Previous change" title="The change of borders before this">‹</button>
         <form id="date-form">
           <input id="date-input" aria-label="Date" aria-description="Hold for months and days" autocomplete="off" spellcheck="false" />
         </form>
-        <button id="next" aria-label="Forward one step">›</button>
-        <button id="next-change" class="hi" aria-label="Next change" title="Jump to the next date the borders change"><span class="lbl">Next change </span>▸|</button>
+        <button id="next" aria-label="Next change" title="The next change of borders">›</button>
+        <button id="speed" title="Speed of Play"></button>
       </div>
-      <div id="eras" class="eras" role="tablist" aria-label="Era"></div>
-      <input id="slider" type="range" aria-label="Timeline" />
-      <div class="row small">
-        <span>300,000 BC</span>
-        <span id="precision"></span>
-        <span>Today</span>
-      </div>
+      <div id="precision"></div>
+      <div id="ruler" class="scrub" role="slider" tabindex="0" aria-label="Years" aria-valuemin="-299999" aria-valuemax="2100"></div>
+      <div id="strip" class="scrub" role="slider" tabindex="0" aria-label="All of history" aria-valuemin="-299999" aria-valuemax="2100"></div>
     </footer>
 
     <dialog id="about"></dialog>

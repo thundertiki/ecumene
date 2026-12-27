@@ -51,7 +51,10 @@ export class Cards {
       }
       camera.tapped = [at.lngLat.lng, at.lngLat.lat]; // the sheet's padding then keeps the tapped spot in view
       void this.show(hit);
-    }, () => view.pick.tier);
+    }, () => view.pick.tier, () => {
+      d.stopPlay();
+      return view.settle();
+    });
     // Timeline chips: jump to that date and keep the same polity's card open.
     panel.onJump = async (to) => {
       const h = parseDate(to);

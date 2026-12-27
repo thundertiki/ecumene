@@ -40,7 +40,7 @@ an empty field, and guided tours are not unique; day-exact borders were not clai
 ## 3. What we could do better
 
 - **Offline, free, fast on Android and iOS** (web app installs; APK sideloads). The paid iOS competitor stops at 1900.
-- **Day-exact borders 1886 to 2019** with a "Next change" button and outlined changes: no competitor found does this.
+- **Day-exact borders 1886 to 2019** with a step to the next change and outlined changes: no competitor found does this.
 - **Search by name with jump-to-date**, event dots, early-human layer back to 300,000 BC, share links.
 - **Gaps to build:** quizzes, compare-two-dates.
 

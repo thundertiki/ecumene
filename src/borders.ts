@@ -13,7 +13,8 @@ export interface Manifest {
     /** The snapshots the peoples come from. */
     snapshots: number[];
   };
-  tierB: { start: string; end: string; file: string };
+  /** `changes`: every day on which a border changes. */
+  tierB: { start: string; end: string; file: string; changes: string[] };
   tierC: { file: string };
 }
 

@@ -8,30 +8,31 @@ export const MAX_CHANGED = 12;
 export const MAX_DAYS = 400;
 
 /**
- * Features in `next` (shown for `to`) that were not there at `from`.
- * Tier B: alive on `to.iso` but not on `from.iso` (a border change makes a new feature with a new start day).
- * Tier A: the same by year, states only, largest change of area first and however many there are, for one year's step
- * or a jump to the next change (`days` 0); before the first states, names absent from the previous snapshot. Different tiers, or a jump over MAX_DAYS: nothing.
+ * Features in `next` (shown for `to`) that were not there at `from`. `far`: also when the two dates are far apart, for a
+ * step from one change to the next.
+ * Tier B: alive on `to.iso` but not on `from.iso` (a border change makes a new feature with a new start day), up to
+ * MAX_DAYS apart. Tier A: the same by year, states only, largest change of area first and however many there are, up to
+ * a year apart; before the first states, names absent from the previous snapshot. Different tiers: nothing.
  */
 export function changedFeatures(
   prev: FeatureCollection | null,
   from: Pick,
   next: FeatureCollection | null,
   to: Pick,
-  days: number
+  far = false
 ): Feature[] {
   if (!prev || !next || from.tier !== to.tier || from.tier === 'C') return [];
   let out: Feature[];
   if (to.tier === 'B') {
-    if (days > MAX_DAYS || from.iso === to.iso) return [];
     const [a, b] = [from.iso!, to.iso!];
+    if (a === b || (!far && Math.abs(Date.parse(b) - Date.parse(a)) > MAX_DAYS * 864e5)) return [];
     out = next.features.filter((f) => {
       const p = f.properties!;
       return p.start <= b && p.end >= b && !(p.start <= a && p.end >= a);
     });
   } else if (from.at !== undefined && to.at !== undefined) {
     const [a, b] = [from.at, to.at];
-    if (a === b || (days && Math.abs(b - a) > 1)) return [];
+    if (a === b || (!far && Math.abs(b - a) > 1)) return [];
     const alive = (all: FeatureCollection, y: number) => all.features.filter(({ properties: p }) => p!.snap === undefined && p!.start <= y && p!.end >= y);
     // How much land each state had before. Many are redrawn in the same year: the largest changes come first, and a
     // shape that is only traced a little differently is none.

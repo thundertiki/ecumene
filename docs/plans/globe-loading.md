@@ -5,7 +5,9 @@
   downloads what it needs again.
 - `events.json` is 1.1 MB (loaded whole after the first map), `wiki.json` 2.4 MB (loaded with the first card), the 12 files of
   `borders/s/` 0.2 to 1.4 MB each. Everything under `public/data` is 16 MB, 4 MB compressed.
-- Only dates visited work offline; nothing says so on screen.
+- Since 2026-12-26 all border files (2.5 MB compressed) load in the background, one after the other, 1.5 s after the first map
+  (`View.prepare`), so that a drag finds them ready. So borders of every date then work offline too; each release downloads them
+  all again. Events and Wikipedia texts are still kept only once visited or loaded.
 
 ## Steps
 1. Data files get their own cache, checked by each file's own hash, so an update fetches only what changed. The app shell keeps

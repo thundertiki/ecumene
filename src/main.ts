@@ -6,7 +6,7 @@ import { Globe } from './globe';
 import { Panel } from './panel';
 import { initAbout } from './about';
 import { HDate, formatDate, parseDate } from './dates';
-import { normalize } from './timeline';
+import { Stops, changeDates, normalize } from './timeline';
 import { Manifest } from './borders';
 import { nameAt } from './names';
 import type { CapitalRow } from './capitals';
@@ -55,6 +55,7 @@ async function main() {
   const opening = link.date || tourLink ? undefined : openingFor(days, today);
   camera.start(link.cam, opening?.at);
 
+  const stops = new Stops(changeDates(manifest));
   const rows: Promise<Row[]> = json('search.json').catch(() => []);
   // Secondary data loads after the first map is up.
   let presence: Presence = {};
@@ -64,6 +65,10 @@ async function main() {
     .then(async ([p, ev, hu]) => {
       presence = p;
       await globe.setHuman(hu);
+      // Before the first states, people reaching a new place are stops as well.
+      const deep = [...hu.sites, ...hu.routes].map((x: { t: number }) => ({ y: x.t })).filter((h) => h.y < manifest.states.from);
+      stops.add(deep);
+      bar.refresh();
       return ev;
     })
     .catch((e) => {
@@ -91,24 +96,24 @@ async function main() {
   const cards = new Cards({ globe, panel, sheet, camera, view, tours, today, stopPlay, writeHash, presence: () => presence, capitals: () => capitals });
   const searchView = new SearchView({ rows, view, camera, cards, sheet, tours, today, stopPlay, closeMenu: menu.close });
   $('more-btn').addEventListener('click', () => searchView.close());
-  const play = new Playback(view, today, () => {
+  const play = new Playback(view, stops, () => {
     tours.exit();
     cards.clear();
   });
   /** A date chosen by hand ends a tour and closes the card. */
-  const setDate = (h: HDate, how?: { moving?: boolean; flash?: boolean; force?: boolean }) => {
+  const setDate = (h: HDate, how?: { moving?: boolean; flash?: boolean; far?: boolean }) => {
     tours.exit();
     cards.clear();
     return view.show(h, how);
   };
-  const bar = new DateBar({ view, today, setDate, stopPlay });
+  const bar = new DateBar({ view, stops, today, setDate, stopPlay });
   const overlays = new Overlays(globe, view, events);
   overlays.first = opening?.kind === 'event' ? opening.key : undefined;
   const strip = opening && new Opening(opening, { view, globe, cards, camera, events });
   view.onPrecision = (text) => bar.setPrecision(text);
   view.onDate = (moving) => {
-    bar.sync(moving);
-    writeHash();
+    bar.sync(view.date);
+    if (!moving) writeHash();
     overlays.refresh(moving);
     strip?.sync();
   };
@@ -160,9 +165,12 @@ async function main() {
     setDate: (s: string) => setDate(normalize(parseDate(s)!, today)),
     tour: () => (tours.current ? { id: tours.current.tour.id, stop: tours.current.stop } : null),
     tourReady: () => tours.ready,
+    stops: () => stops.list,
   };
   await view.show(view.date);
   strip?.outline();
+  // Once the first map is up: the rest of history, so that any drag finds its borders ready.
+  map.once('idle', () => setTimeout(() => void view.prepare(), 1500));
   globe.addPhysical(
     new URL(`${import.meta.env.BASE_URL}relief/`, location.href).href,
     new URL(`${import.meta.env.BASE_URL}bathymetry/`, location.href).href
