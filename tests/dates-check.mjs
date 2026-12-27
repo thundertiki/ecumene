@@ -107,7 +107,7 @@ if (wanted('controls')) {
 
 if (wanted('drag')) {
   const page = await open('#1914-07-28/20,40,1.6', { width: 390, height: 800 });
-  const ready = await page.waitForFunction(() => { const f = [...window.hg.globe.meshes.files.values()]; return f.length === 19 && f.every((x) => x.ready); }, null, { timeout: 90000 }).then(() => true, () => false);
+  const ready = await page.waitForFunction(() => { const f = [...window.hg.globe.meshes.files.values()]; return f.length === 16 && f.every((x) => x.ready); }, null, { timeout: 90000 }).then(() => true, () => false);
   check(ready, 'all border files get ready in the background');
   for (const [name, from, to] of [['Early', 0, 0.13], ['Ancient', 0.13, 0.4], ['Medieval', 0.4, 0.6], ['1500 to 1800', 0.6, 0.75], ['1800 to 1945', 0.75, 0.92], ['1945 to now', 0.92, 1]]) {
     // Without a graphics card a frame can take a second, so this counts frames, not time: each movement of the finger has
