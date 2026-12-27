@@ -2,6 +2,7 @@
   "_about": "Peoples and cultures drawn by hand from archaeology, languages and written sources, for land that no state and no old map covers (states.mjs puts them under everything else). from, to: years, astronomical. box: roughly where they lived [west, south, east, north]; the map draws a rounded outline of it on purpose, as nobody knows the edge. article: Wikipedia, where the dates were checked if it gives any. Earlier entries go over later ones: narrow and well dated first, broad language groups last. over: goes over the old maps too, where they are wrong.",
   "peoples": [
     {"name": "Bantu peoples", "from": -499, "to": 499, "box": [8.5, -13, 34, 4.5], "article": "Bantu peoples", "over": true},
+    {"name": "Cushitic peoples", "from": -1499, "to": 1529, "box": [35.5, -2, 52, 13], "article": "Cushitic-speaking peoples", "over": true},
     {"name": "Huns", "from": 370, "to": 469, "box": [28, 44, 60, 54], "article": "Huns"},
     {"name": "Onogurs", "from": 463, "to": 680, "box": [32, 43, 54, 52], "article": "Onogurs"},
     {"name": "Magyars", "from": 830, "to": 895, "box": [32, 46, 50, 53], "article": "Hungarians"},

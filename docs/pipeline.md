@@ -48,8 +48,12 @@ Scripts in `pipeline/`, run in this order:
   - If Cliopatria has the same polity (by name, article or `same`), the snapshot's shape stops when Cliopatria's first begins.
 - `state-overrides.json` settles the rest, before 3400 BC too for `drop`, `rename` and `places`: `drop`, `keep`, `rename`, `noSubject`,
   `reach`, and `places` (wrong in one place only: no Khoisan on Madagascar, nobody on New Zealand before c. 1280).
-- Land left empty (without Antarctica): AD 1 11%, 100 12%, 300 16%, 500 13%, 750 and 1000 10%, 1250 8%, 1492 9%, 1650 10%, 1783 6%,
-  1860 5%. What stays: Greenland's ice, the steppe and Siberia up to 750, eastern Brazil from 1492, and edges between coarse shapes.
+- What is empty after that gets the peoples of `cultures.json`: name, years, a box and a Wikipedia article. `drawnPeoples` in
+  `peoples.mjs` turns the box into a rounded outline, rough on purpose, cut to the land. Earlier entries go over later ones, so narrow and
+  dated peoples come first and broad language groups last. `over` puts one above the old maps, where those are wrong (Khoisan in the
+  Congo in AD 100, West African farmers in Somalia). In the files they have `drawn`, and their card says they are drawn from archaeology.
+- Land left empty (without Antarctica): 3 to 5% in every year measured from AD 1 on, of which Greenland's ice is 1.4. Before AD 1: 6 to 17% from
+  2000 BC, about 77% before that.
 - Years are astronomical in the files (1 BC = 0); Cliopatria counts 1 BC as -1.
 - One ink per name for all of history, chosen here, so nobody changes colour between two files.
 - `old-names.json`: what a link shared before Cliopatria joined (it names a snapshot's place) opens now, by year.
