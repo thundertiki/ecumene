@@ -51,7 +51,7 @@ describe('borders before 1886', () => {
     const peoples = new Set(text('../../pipeline/peoples.txt').split('\n'));
     const { rename, reach, early } = read('../../pipeline/state-overrides.json');
     const was = (n) => [n, ...Object.keys(rename).filter((k) => rename[k].some(([, , to]) => to === n))];
-    for (const { shapes } of files) for (const p of shapes) if (p.old) {
+    for (const { shapes } of files) for (const p of shapes) if (p.old && !p.drawn) {
       expect(was(p.n).some((n) => peoples.has(n)), p.n).toBe(true);
       expect(p.s - p.snap, p.n).toBeLessThanOrEqual(Math.max(400, ...was(p.n).map((n) => reach[n] ?? 0)));
       if (p.s < p.snap) expect(p.s, p.n).toBeGreaterThanOrEqual(early[p.n].from);

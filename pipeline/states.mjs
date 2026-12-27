@@ -9,7 +9,7 @@ import mapshaper from 'mapshaper';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { assignInks, touchingKeys } from '../src/palette.ts';
 import { CELLS, WIDTH, rowOf, weight } from './raster.mjs';
-import { calledIn, cellsOf, cut, deepest, km2, overrides, peoples, placeOf, shapesOf, within, wrongIn } from './peoples.mjs';
+import { calledIn, cellsOf, cut, deepest, drawnPeoples, km2, overrides, peoples, placeOf, shapesOf, within, wrongIn } from './peoples.mjs';
 
 const OUT = 'public/data';
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -61,8 +61,9 @@ const edges = [overrides.drop, overrides.rename].flatMap((o) => Object.values(o)
   .concat(overrides.places.flatMap((r) => [r.drop, r.years].filter(Boolean)))
   .flatMap(([a, b]) => [a, b === null ? null : b + 1]).filter((y) => y !== null);
 const earlier = Object.entries(overrides.early);
+const drawn = (await drawnPeoples()).sort((a, b) => a.order - b.order).map((x) => ({ ...x, year: x.from, drawn: true, cells: cellsOf(x.geometry) }));
 const reaches = [BORROW, ...Object.values(overrides.reach)];
-const changes = [...new Set([FIRST, ...states.flatMap((x) => [x.s, x.e + 1]), ...slices.flatMap((x) => [x.year, ...reaches.map((r) => x.year + r + 1)]), ...edges, ...earlier.map(([, e]) => e.from)])]
+const changes = [...new Set([FIRST, ...states.flatMap((x) => [x.s, x.e + 1]), ...slices.flatMap((x) => [x.year, ...reaches.map((r) => x.year + r + 1)]), ...edges, ...earlier.map(([, e]) => e.from), ...drawn.flatMap((x) => [x.from, x.to + 1])])]
   .filter((y) => y >= FIRST && y <= LAST).sort((a, b) => a - b);
 const loaded = new Map();
 const shapesIn = (slice) => loaded.get(slice) ?? loaded.set(slice, shapesOf(slice.file).map((x, i) => {
@@ -131,6 +132,10 @@ for (const [i, y] of changes.entries()) {
       const { free, core } = freeOf(x, Infinity);
       if (core >= ROOM) show(x, calledIn(x, y), undefined, free, true), place(x);
     }
+  for (const x of drawn) if (x.over && y >= x.from && y <= x.to) {
+    const { free, core } = freeOf(x, Infinity);
+    if (core >= ROOM) show(x, x.name, undefined, free, true, cutters(x)), place(x);
+  }
   const first = [...placed];
   for (const x of shapes) {
     const over = new Map();
@@ -170,6 +175,14 @@ for (const [i, y] of changes.entries()) {
       show(x, calledIn(x, y), undefined, free, true, cutters(x));
       place(x);
     }
+  }
+  // What is still empty: peoples drawn by hand.
+  for (const x of drawn) {
+    if (x.over || y < x.from || y > x.to || aliveNames.has(x.name)) continue;
+    const { free, core } = freeOf(x, Infinity);
+    if (core < ROOM) continue;
+    show(x, x.name, undefined, free, true, cutters(x));
+    place(x);
   }
   // Where a snapshot name that is no longer drawn has gone: its own state, else the state that covers most of it.
   for (const [name, parts] of group(hidden, (x) => x.name)) {
@@ -241,7 +254,7 @@ for (const [i, from] of starts.entries()) {
     type: 'FeatureCollection',
     features: list.map((x) => ({
       type: 'Feature', geometry: x.geometry,
-      properties: { n: x.n, s: x.s, e: x.e, a: x.a, at: x.at, key: x.key, ...(x.of.length && { of: x.of.join(', ') }), ...(x.snap !== undefined && { snap: x.snap }), ...(x.old && { old: 1 }) },
+      properties: { n: x.n, s: x.s, e: x.e, a: x.a, at: x.at, key: x.key, ...(x.of.length && { of: x.of.join(', ') }), ...(x.snap !== undefined && { snap: x.snap }), ...(x.old && { old: 1 }), ...(x.x?.drawn && { drawn: 1 }) },
     })),
   };
   const out = await mapshaper.applyCommands('-i borders.json -o out.json format=topojson quantization=25000', { 'borders.json': fc });

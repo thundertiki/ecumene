@@ -58,6 +58,27 @@ export async function cut(geometry, others) {
   return polygons.length ? { type: 'MultiPolygon', coordinates: polygons } : null;
 }
 
+/** A rounded, uneven outline around a box: rough on purpose. The same box and name always give the same one. */
+function outline([w, s, e, n], name) {
+  const seed = [...name].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 997, 7), ring = [];
+  for (let i = 0; i < 72; i++) {
+    const t = (i / 72) * 2 * Math.PI, [c, d] = [Math.cos(t), Math.sin(t)];
+    const r = (1.06 + 0.04 * Math.sin(3 * t + seed) + 0.03 * Math.sin(5 * t + 2 * seed)) / (Math.abs(c) ** 3 + Math.abs(d) ** 3) ** (1 / 3);
+    ring.push([(w + e) / 2 + (r * c * (e - w)) / 2, (s + n) / 2 + (r * d * (n - s)) / 2]);
+  }
+  return [...ring, ring[0]];
+}
+/** The hand-drawn peoples (cultures.json), cut to today's land, as shapes like those of the old maps. */
+export async function drawnPeoples() {
+  const list = json('pipeline/cultures.json').peoples;
+  const out = await mapshaper.applyCommands('-i a.json -clip land.json remove-slivers -o out.json format=geojson', {
+    'a.json': { type: 'FeatureCollection', features: list.map((p, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'Polygon', coordinates: [outline(p.box, p.name)] } })) },
+    'land.json': readFileSync('pipeline/raw/ne_50m_admin0.geojson', 'utf8'),
+  });
+  return JSON.parse(out['out.json']).features.filter((f) => f.geometry)
+    .map(({ geometry, properties: { i } }) => ({ geometry, name: list[i].name, from: list[i].from, to: list[i].to, id: `drawn/${i}`, order: i, over: list[i].over }));
+}
+
 // ---------- Room for a name ----------
 const depth = new Float32Array(CELLS);
 /** The cell deepest inside a set of cells, and how deep it is (in rows of the grid). */

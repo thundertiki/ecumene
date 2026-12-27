@@ -25,9 +25,9 @@ function yearly(topo: Topology): Layers {
   const borders = feature(topo, topo.objects.borders) as unknown as FeatureCollection;
   const labels: Feature[] = [];
   borders.features.forEach((f, id) => {
-    const { n, s, e, a, at, c, of, snap, old } = f.properties!;
+    const { n, s, e, a, at, c, of, snap, old, drawn } = f.properties!;
     f.id = id;
-    f.properties = { NAME: n, start: s, end: e, area: a, _c: INKS[c], ...(of && { SUBJECTO: of }), ...(snap !== undefined && { snap }), ...(old && { old: true }) };
+    f.properties = { NAME: n, start: s, end: e, area: a, _c: INKS[c], ...(of && { SUBJECTO: of }), ...(snap !== undefined && { snap }), ...(old && { old: true }), ...(drawn && { drawn: true }) };
     // One place, or for a people that others partly cover a list: [from year, x, y, km² free of them], without a place while
     // the same name stands close by.
     const places: number[][] = Array.isArray(at[0]) ? at : [[s, ...at, a]];

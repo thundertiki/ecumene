@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const overrides = JSON.parse(readFileSync('pipeline/entity-overrides.json', 'utf8'));
+for (const p of JSON.parse(readFileSync('pipeline/cultures.json', 'utf8')).peoples) overrides[p.name] ??= p.article;
 const entities = JSON.parse(readFileSync('public/data/entities.json', 'utf8'));
 const unmatched = new Set(readFileSync('pipeline/unmatched.txt', 'utf8').split('\n').filter(Boolean));
 

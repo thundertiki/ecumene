@@ -91,7 +91,7 @@ export function describe(place: Place, pick: Pick, ownerName: (code: string, iso
     const meta = p.SUBJECTO ? [`Part of ${esc(p.SUBJECTO)}`] : [];
     meta.push(p.snap === undefined
       ? `These borders: ${p.start === p.end ? yearLabel(p.start) : `${yearLabel(p.start)} – ${yearLabel(p.end)}`}`
-      : `Approximate area, from a map of c. ${yearLabel(p.snap)}`);
+      : p.drawn ? 'Rough area, drawn from archaeology, languages and written sources' : `Approximate area, from a map of c. ${yearLabel(p.snap)}`);
     return { name: p.NAME, meta, lookups: [p.NAME, p.SUBJECTO].filter(Boolean) };
   }
   if (place.tier === 'A') {
