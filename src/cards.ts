@@ -5,7 +5,7 @@ import type { Globe, Hit } from './globe';
 import { HDate, parseDate } from './dates';
 import { normalize } from './timeline';
 import { type CapitalRow, capitalCard } from './capitals';
-import { type Presence, timelineFor } from './history';
+import { type Presence, timelineFor, spanOnMap } from './history';
 import { placeKey } from './links';
 import type { Panel } from './panel';
 import type { Sheet } from './sheet';
@@ -121,6 +121,7 @@ export class Cards {
       return panel.showInfo(p.name, [p.when, 'Early human spread · approximate, some dates debated'], p.note, p.wiki);
     }
     const { pick } = view;
-    return panel.show(hit.place, pick, timelineFor(hit.place, pick, this.d.presence(), pick.tier === 'B' ? globe.current : null));
+    const rows = timelineFor(hit.place, pick, this.d.presence(), pick.tier === 'B' ? globe.current : null);
+    return panel.show(hit.place, pick, rows, spanOnMap(hit.place.props.NAME, this.d.presence()));
   }
 }

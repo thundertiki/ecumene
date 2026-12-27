@@ -7,7 +7,8 @@ Scripts in `pipeline/`, run in this order:
 2. `build.mjs` simplifies to `public/data/borders/` (each file: `borders` + one-per-polity `labels`) and adds 1886+
    period names. The snapshots before 1886 go to a folder `a` in `raw/`. Then `state-titles.mjs` looks up the articles Cliopatria
    links to, and `states.mjs` makes everything before 1886 (below). `states.mjs` needs `entities.json` from an earlier run.
-3. `name-fixes.mjs` gives a few great powers their dated names (USSR from 30 Dec 1922, not 1918), then `search.mjs` builds `search.json` for the search box (after both).
+3. `name-fixes.mjs` gives dated names where CShapes and the snapshots are wrong or late (USSR from 30 Dec 1922, not 1918) and
+   takes the brackets off the rest, then `search.mjs` builds `search.json` for the search box (after both).
 4. `entities.mjs` + `entities-search.mjs` map names to Wikipedia.
 5. `eras.mjs` maps old-map names like "Egypt" to period articles by date (`pipeline/eras.json`); run before
    `summaries.mjs`.
@@ -34,6 +35,8 @@ Scripts in `pipeline/`, run in this order:
 - States are Cliopatria's, by year, in files by era (`borders/s/`). Each shape has the years it shows in, so the app only
   filters. Its shapes are coarse already and are not simplified. Names in brackets are an empire's total drawn again over
   its parts: left out, but the parts share its colour and say "Part of".
+- A name's article comes from `entity-overrides.json` where the automatic match finds none: add it there, run
+  `apply-overrides.mjs`, then `summaries.mjs`. A name with no article gets a card that says where the map has it from.
 - Peoples, from the snapshots, all drawn under the states (`peoples.mjs` reads and fixes the shapes):
   - The latest snapshot's shapes show whole as long as some of their land is free of states. A state that only the snapshot
     has goes once Cliopatria's states cover 30% of it.

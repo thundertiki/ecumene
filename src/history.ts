@@ -20,6 +20,12 @@ export interface Row {
 
 const yearOf = (iso: string) => Number(iso.slice(0, 4));
 
+/** Tier A: the first and last year the map shows a name, for a card that has nothing else to say. */
+export function spanOnMap(name: string, presence: Presence): [number, number] | undefined {
+  const [years, last] = presence[name] ?? [[]];
+  return years.length ? [years[0], last ?? years[years.length - 1]] : undefined;
+}
+
 /**
  * Tier A: the years a state's borders changed, or a people came onto the map. Tier B: the polity's names over time and the days its borders
  * changed (all CShapes features with the same country code). Tier C: nothing (present day only).

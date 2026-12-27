@@ -13,6 +13,13 @@ def tidy(name):
     name = re.sub(r'\s+', ' ', name).strip(' .,;')
     if name.count('(') > name.count(')'): name = name[:name.rindex('(')].strip()
     name = re.sub(r'\s*\((?:ASM|MNA|AZ)\)', '', name)
+    # Codes and notes the lists carry along: "Mbilap_ 4", "Diantoubao (DTB )", "Okbang 1 [= Ogbang]".
+    name = re.sub(r'_\s*', ' ', name)
+    name = re.sub(r'\s*\[[^\]]*\]|\s*\(\s*[A-Z]{2,6}\s*\)', '', name)
+    name = re.sub(r'(?<=[a-z])\(', ' (', name)
+    name = re.sub(r'\s+', ' ', name).strip()
+    if name.isupper() and ' ' in name and not any(c.isdigit() for c in name): name = name.title().replace(' Du ', ' du ')
+    if re.fullmatch(r'[A-Z]{1,3}(-?\s?\d+)?|R\.D\. \d+', name): return f'Site {name}'  # a survey's code, the only name it has
     return name[0].upper() + name[1:] if name else name
 
 

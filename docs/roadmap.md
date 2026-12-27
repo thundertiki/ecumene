@@ -12,11 +12,6 @@ holds it back: a newcomer meets a map with no story. The plan follows from that.
 - [ ] Give the Rome, Mongol and USSR tours places and pins like World War I's.
 - [ ] Quiz: "Who ruled here in 1200?" Tap the map, then see the answer.
 
-## 1.0: better names
-- [ ] Period names after 1886 beyond the eight in `pipeline/name-fixes.mjs`; labels such as "Mandatory Palestine (GB)"
-      and "Syria (France)" are the snapshots' wording.
-- [ ] Clean `pipeline/unmatched.txt`, then give peoples and cultures a plain card without a Wikipedia link.
-
 ## Later
 - [ ] More spreads after farming: the Black Death, early Islam, printing (sources: `docs/archive/globe-spreads-farming.md`), and a short tour for each.
 - [ ] WWII tour. Wars as dated areas, grown from the tours' blocs and front lines.

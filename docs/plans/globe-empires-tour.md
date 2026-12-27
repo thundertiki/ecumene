@@ -9,7 +9,6 @@ How European states came to rule most of Africa and much of Asia, and how that e
   by date and colonies follow the power that ruled them (`blocLookup`), as in the World War I tour.
 - The map starts in 1886, after the Berlin Conference (1884-85). Since 2026-12-24 the years before it are by year too
   (Cliopatria), so a first stop on the 1870s is possible.
-- Names after 1886 still have the snapshots' brackets ("Senegal (FR)"); `docs/plans/globe-names.md` covers those.
 
 ## Steps
 1. An outline of sections and stops, with the dates at which the map really changes, for Ben's yes.

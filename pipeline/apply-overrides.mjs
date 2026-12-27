@@ -20,7 +20,14 @@ const ok = new Map();
 for (let i = 0; i < titles.length; i += 50) {
   const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1' +
     '&prop=pageprops&ppprop=wikibase_item|disambiguation&titles=' + encodeURIComponent(titles.slice(i, i + 50).join('|'));
-  const j = await (await fetch(url, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA } })).json();
+  let res;
+  for (let attempt = 0; ; attempt++) {
+    res = await fetch(url, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA } });
+    if (res.ok) break;
+    if (attempt >= 6) throw new Error(`Wikipedia API ${res.status} after retries`);
+    await new Promise((r) => setTimeout(r, Number(res.headers.get('retry-after')) * 1000 || 5000 * 2 ** attempt));
+  }
+  const j = await res.json();
   const norm = Object.fromEntries((j.query.normalized || []).map((n) => [n.from, n.to]));
   const redir = Object.fromEntries((j.query.redirects || []).map((n) => [n.from, n.to]));
   const pages = Object.fromEntries(j.query.pages.map((p) => [p.title, p]));

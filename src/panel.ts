@@ -124,11 +124,24 @@ export function describe(place: Place, pick: Pick, ownerName: (code: string, iso
   return { name: p.name, meta, lookups: [p.name], qid: p.qid };
 }
 
+/** A card with no article still says where its name and shape come from, and when the map has it. */
+function plainText(name: string, place: Place, pick: Pick, span?: [number, number]): string {
+  if (place.tier === 'B') return `The map has ${name} from CShapes, a research dataset of states and colonies since 1886.`;
+  if (place.tier === 'C') return `The map has ${name} from Natural Earth's present-day borders.`;
+  const p = place.props;
+  const when = span && (span[0] === span[1] ? `in ${yearLabel(span[0])}` : `from ${yearLabel(span[0])} to ${yearLabel(span[1])}`);
+  const source = p.snap === undefined && pick.at !== undefined ? 'Cliopatria, a dataset of states through history'
+    : p.drawn && p.snap === undefined ? 'a rough outline drawn for this map'
+    : 'historical-basemaps, an open set of maps of the past';
+  return `The map shows ${name} here${when ? ` ${when}` : ''}. The name comes from ${source}, and no Wikipedia article has been matched to it.`;
+}
+
 export class Panel {
   private el = document.getElementById('panel')!;
   private body = document.getElementById('panel-body')!;
   private token = 0;
   private year: number | undefined; // chosen date's year, for rulers and capitals; unset for events and sites
+  private plain = ''; // what the map knows of the tapped place, for a name with no article
 
   constructor(
     private entities: Entities,
@@ -149,9 +162,10 @@ export class Panel {
   /** Called with a date when a timeline chip is tapped. */
   onJump: (date: string) => void = () => {};
 
-  async show(place: Place, pick: Pick, rows: Row[] = []) {
+  async show(place: Place, pick: Pick, rows: Row[] = [], span?: [number, number]) {
     this.year = pick.year;
     const card = describe(place, pick, this.ownerName);
+    this.plain = plainText(card.name, place, pick, span);
     // Old maps often just say "Egypt": use the period's article (New Kingdom, Mamluk Sultanate...) for the
     // chosen date, or "History of Egypt" before 1800 when no period is listed, never the modern country.
     if (place.tier !== 'C') {
@@ -180,6 +194,7 @@ export class Panel {
   /** Card for an event or an early-human site: its own text, plus Wikipedia when the summary was prebuilt. */
   async showInfo(name: string, meta: string[], text: string, wikiTitle?: string) {
     this.year = undefined;
+    this.plain = '';
     return this.render(name, meta, [], wikiTitle ? [wikiTitle] : [], undefined, text, wikiTitle);
   }
 
@@ -260,8 +275,8 @@ export class Panel {
     }
     if (!s) {
       const q = encodeURIComponent(name);
-      wiki.innerHTML = `<p class="src">No matching Wikipedia article yet.
-        <a href="https://en.wikipedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">Search Wikipedia</a></p>`;
+      wiki.innerHTML = `${this.plain ? `<p class="own">${esc(this.plain)}</p>` : ''}
+        <p class="src"><a href="https://en.wikipedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">Search Wikipedia</a></p>`;
       return;
     }
     // Thumbnails come from Wikimedia; where that host is blocked (the artifact) the image is simply removed.
