@@ -45,16 +45,16 @@ describe('borders before 1886', () => {
         expect(from >= p.s && from <= p.e, `${p.n} ${from}`).toBe(true);
         if (at.length) expect(at.every(Number.isFinite), p.n).toBe(true);
       }
-      if (p.old) expect(p.snap, p.n).toBeLessThan(p.s);
     }
   });
-  it('borrow peoples from older maps, never states, colonies or anybody 400 years gone', () => {
+  it('borrow peoples from older maps, never states or colonies, and further back than 400 years only by name', () => {
     const peoples = new Set(text('../../pipeline/peoples.txt').split('\n'));
-    const { rename } = read('../../pipeline/state-overrides.json');
+    const { rename, reach, early } = read('../../pipeline/state-overrides.json');
     const was = (n) => [n, ...Object.keys(rename).filter((k) => rename[k].some(([, , to]) => to === n))];
     for (const { shapes } of files) for (const p of shapes) if (p.old) {
       expect(was(p.n).some((n) => peoples.has(n)), p.n).toBe(true);
-      if (p.n !== 'Tuareg') expect(p.s - p.snap, p.n).toBeLessThanOrEqual(400);
+      expect(p.s - p.snap, p.n).toBeLessThanOrEqual(Math.max(400, ...was(p.n).map((n) => reach[n] ?? 0)));
+      if (p.s < p.snap) expect(p.s, p.n).toBeGreaterThanOrEqual(early[p.n].from);
     }
   });
   const covered = (features) => {
@@ -65,7 +65,7 @@ describe('borders before 1886', () => {
   const shapesOf = (file) => { const topo = read(`borders/${file}`); return feature(topo, topo.objects.borders).features; };
   it('leave little land empty', () => {
     const land = covered(shapesOf('c/ne.json').filter((f) => f.properties.name !== 'Antarctica'));
-    for (const [y, most] of [[100, 15], [750, 17], [1250, 15], [1492, 11], [1650, 11], [1783, 11], [1860, 11]]) {
+    for (const [y, most] of [[100, 14], [300, 20], [500, 20], [750, 14], [1000, 14], [1250, 12], [1492, 11], [1650, 11], [1783, 11], [1860, 11]]) {
       const grid = covered(shapesOf(files.find((f) => y <= f.to).file).filter(({ properties: p }) => p.s <= y && p.e >= y));
       let all = 0, empty = 0;
       for (let c = 0; c < CELLS; c++) if (land[c]) { all += weight[rowOf(c)]; if (!grid[c]) empty += weight[rowOf(c)]; }

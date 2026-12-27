@@ -60,8 +60,9 @@ const reachOf = (name) => overrides.reach[name] ?? BORROW;
 const edges = [overrides.drop, overrides.rename].flatMap((o) => Object.values(o).flatMap((v) => (Array.isArray(v[0]) ? v : [v])))
   .concat(overrides.places.flatMap((r) => [r.drop, r.years].filter(Boolean)))
   .flatMap(([a, b]) => [a, b === null ? null : b + 1]).filter((y) => y !== null);
+const earlier = Object.entries(overrides.early);
 const reaches = [BORROW, ...Object.values(overrides.reach)];
-const changes = [...new Set([FIRST, ...states.flatMap((x) => [x.s, x.e + 1]), ...slices.flatMap((x) => [x.year, ...reaches.map((r) => x.year + r + 1)]), ...edges])]
+const changes = [...new Set([FIRST, ...states.flatMap((x) => [x.s, x.e + 1]), ...slices.flatMap((x) => [x.year, ...reaches.map((r) => x.year + r + 1)]), ...edges, ...earlier.map(([, e]) => e.from)])]
   .filter((y) => y >= FIRST && y <= LAST).sort((a, b) => a - b);
 const loaded = new Map();
 const shapesIn = (slice) => loaded.get(slice) ?? loaded.set(slice, shapesOf(slice.file).map((x, i) => {
@@ -72,9 +73,9 @@ const shapesIn = (slice) => loaded.get(slice) ?? loaded.set(slice, shapesOf(slic
 })).get(slice);
 const people = [], oldNames = {}, owner = new Int32Array(CELLS), taken = new Int32Array(CELLS), inShape = new Uint8Array(CELLS);
 const last = new Map(); // shape -> its latest run
-/** The cells of a shape with neither a state nor, for a borrowed shape, a newer people on them; and how many of those are not at an edge. */
-function freeOf(x, borrowed) {
-  const free = x.cells.filter((c) => owner[c] < 0 && !(borrowed && taken[c]));
+/** The cells of a shape with neither a state nor one of the first `under` peoples placed on them; and how many of those are not at an edge. */
+function freeOf(x, under) {
+  const free = x.cells.filter((c) => owner[c] < 0 && !(taken[c] && taken[c] <= under));
   for (const c of free) inShape[c] = 1;
   let core = 0;
   for (const c of free) if (inShape[c - 1] && inShape[c + 1] && inShape[c - WIDTH] && inShape[c + WIDTH]) core += weight[rowOf(c)];
@@ -118,6 +119,19 @@ for (const [i, y] of changes.entries()) {
     if (free.length < x.cells.length * 0.98) run.covered = true;
     placeName(run, y, free);
   };
+  // The other shapes that cut this one, by the cells they have in common.
+  const cutters = (x) => {
+    const by = new Map();
+    for (const c of x.cells) if (taken[c]) by.set(taken[c], (by.get(taken[c]) ?? 0) + 1);
+    return [...by].filter(([, cells]) => cells > 2).map(([k]) => placed[k - 1]).sort((a, b) => (a.id < b.id ? -1 : 1));
+  };
+  // Peoples known to have been there before the first map that has them.
+  for (const [name, { map, from }] of earlier) if (y >= from && y < map)
+    for (const x of shapesIn(slices.find((s) => s.year === map)).filter((x) => x.name === name)) {
+      const { free, core } = freeOf(x, Infinity);
+      if (core >= ROOM) show(x, calledIn(x, y), undefined, free, true), place(x);
+    }
+  const first = [...placed];
   for (const x of shapes) {
     const over = new Map();
     let covered = 0;
@@ -130,8 +144,8 @@ for (const [i, y] of changes.entries()) {
     const { name } = x;
     // Cliopatria's own dates win for a state it has: the snapshot's copy only stands in for the time before.
     const gone = x.known.length && !overrides.keep.includes(name) && y >= Math.min(...x.known.map((k) => k.s));
-    const { free, core } = freeOf(x, false);
-    const room = covered / x.all <= COVERED || (peoples.has(name) && core >= ROOM);
+    const { free, core } = freeOf(x, first.length);
+    const room = (covered / x.all <= COVERED && free.length > 0) || (peoples.has(name) && core >= ROOM);
     if (!room || gone || wrongIn(x, y)) {
       hidden.push({ name, over, all: x.all, known: x.known });
       // Hidden by states, it still says who lived there: nobody older shows at its edges.
@@ -142,7 +156,7 @@ for (const [i, y] of changes.entries()) {
     // "Part of X" only while X is not known to be gone.
     const master = x.subject && x.subject !== name && !overrides.noSubject.includes(name) ? x.subject : undefined;
     const masterStates = master ? sameAs(master) : [];
-    show(x, n, master && (!masterStates.length || masterStates.some((k) => k.s <= y && k.e >= y)) ? master : undefined, free, false);
+    show(x, n, master && (!masterStates.length || masterStates.some((k) => k.s <= y && k.e >= y)) ? master : undefined, free, false, cutters(x).filter((o) => first.includes(o)));
     place(x);
     shown.add(name);
     if (n !== name) (oldNames[name] ??= []).push([y, n]);
@@ -150,12 +164,10 @@ for (const [i, y] of changes.entries()) {
   // Peoples of older maps in what is still empty, the newest first; of one map the smaller ones first, as the others give way.
   for (const old of slices.filter((s) => s.year < slice.year && s.year >= y - Math.max(...reaches)).reverse()) {
     for (const x of shapesIn(old).filter((x) => peoples.has(x.name) && y - old.year <= reachOf(x.name)).sort((a, b) => a.all - b.all)) {
-      if (x.known.length || wrongIn(x, y) || aliveNames.has(calledIn(x, y))) continue;
-      const { free, core } = freeOf(x, true);
+      if ((x.known.length && !(x.name in overrides.reach)) || wrongIn(x, y) || aliveNames.has(calledIn(x, y))) continue;
+      const { free, core } = freeOf(x, Infinity);
       if (core < ROOM_OLD) continue;
-      const by = new Map();
-      for (const c of x.cells) if (taken[c]) by.set(taken[c], (by.get(taken[c]) ?? 0) + 1);
-      show(x, calledIn(x, y), undefined, free, true, [...by].filter(([, cells]) => cells > 2).map(([k]) => placed[k - 1]).sort((a, b) => (a.id < b.id ? -1 : 1)));
+      show(x, calledIn(x, y), undefined, free, true, cutters(x));
       place(x);
     }
   }

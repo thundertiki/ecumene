@@ -1,5 +1,5 @@
 {
-  "_about": "Fixes for the snapshot shapes that states.mjs would leave standing in the gaps between Cliopatria's states. Years are astronomical (1 BC = 0). drop: name -> [from, to] (null = open) in which the shape is left out, because the state was gone, the label is wrong or it is not a polity. same: snapshot name -> Cliopatria's name for the same state, where neither the name nor the article shows it. keep: names Cliopatria also has, kept after its state ended because the people lived on. reach: people -> how many years an old map may still speak for them, where the usual limit (BORROW in states.mjs) leaves their land empty and they are known to live there. places: parts of shapes inside a box [west, south, east, north] that are wrong only there: left out in the years `drop`, or called `as`. Both `places` and `rename` also hold for the maps before the first states. rename: name -> [[from, to, new name], ...].",
+  "_about": "Fixes for the snapshot shapes that states.mjs would leave standing in the gaps between Cliopatria's states. Years are astronomical (1 BC = 0). drop: name -> [from, to] (null = open) in which the shape is left out, because the state was gone, the label is wrong or it is not a polity. same: snapshot name -> Cliopatria's name for the same state, where neither the name nor the article shows it. keep: names Cliopatria also has, kept after its state ended because the people lived on. reach: people -> how many years an old map may still speak for them, where the usual limit (BORROW in states.mjs) leaves their land empty and they are known to live there. early: people -> the map that first has them and the year from which they were already there; until that map they go over the peoples of the date's own. places: parts of shapes inside a box [west, south, east, north] that are wrong only there: left out in the years `drop`, or called `as`. Both `places` and `rename` also hold for the maps before the first states. rename: name -> [[from, to, new name], ...].",
   "drop": {
     "city-states": [null, null],
     "Egypt": [-3099, null],
@@ -80,6 +80,7 @@
   },
   "keep": ["Alans", "Scythians", "Kushites", "Tibetans", "Cyrenaica"],
   "rename": {
+    "Bantu": [[null, null, "Hunters-gatherers"]],
     "Canada": [[1815, 1866, "British North America"]],
     "Luisiana": [[1783, 1799, "Spanish Louisiana"]],
     "Irlanda": [[null, null, "Ireland"]],
@@ -110,8 +111,13 @@
   },
   "noSubject": ["Luisiana", "Travancore"],
   "reach": {
+    "Saharan pastoral nomads": 898, "Arabs": 2084, "Papuan": 1098, "Malays": 998, "Manioc farmers": 1590, "Maize farmers": 1300,
+    "Proto-Tibetan cultures": 1040, "Tungus": 1098, "Eastern North American hunter-gatherers": 1000, "Mon-Khmer": 1000,
     "Touareg": 610,
     "Tuareg Nomadic Tribes": 690
+  },
+  "early": {
+    "Bantu peoples": {"map": 800, "from": 500}
   },
   "places": [
     {"where": "The Sotho live in southern Africa; these maps draw them in Nigeria", "names": ["Sotho"], "box": [-20, 0, 15, 15], "drop": [null, null]},
