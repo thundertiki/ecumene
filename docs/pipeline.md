@@ -46,14 +46,17 @@ Scripts in `pipeline/`, run in this order:
     "Hunters-gatherers": the maps have them all over central Africa from 8000 BC, thousands of years too soon.
   - A name stands deepest in the free part: `at` is then a list of [from year, x, y, km²], one entry per place over time.
   - If Cliopatria has the same polity (by name, article or `same`), the snapshot's shape stops when Cliopatria's first begins.
-- `state-overrides.json` settles the rest, before 3400 BC too for `drop`, `rename` and `places`: `drop`, `keep`, `rename`, `noSubject`,
+- `state-overrides.json` settles the rest, for the map of 123,000 BC too: `drop`, `rename` and `places`: `drop`, `keep`, `rename`, `noSubject`,
   `reach`, and `places` (wrong in one place only: no Khoisan on Madagascar, nobody on New Zealand before c. 1280).
 - What is empty after that gets the peoples of `cultures.json`: name, years, a box and a Wikipedia article. `drawnPeoples` in
   `peoples.mjs` turns the box into a rounded outline, rough on purpose, cut to the land. Earlier entries go over later ones, so narrow and
   dated peoples come first and broad language groups last. `over` puts one above the old maps, where those are wrong (Khoisan in the
   Congo in AD 100, West African farmers in Somalia). In the files they have `drawn`, and their card says they are drawn from archaeology.
-- Land left empty (without Antarctica): 3 to 6% in every year measured from 2000 BC on, of which Greenland's ice is 1.4. Before that about
-  77%.
+  `empty` lists islands and ice: nobody drawn from before a place was settled reaches it.
+- Land left empty (without Antarctica): about 11% in 10,000 BC and 9% in 8000 BC (much of it ice over Canada and Scandinavia), 3 to 5% from
+  6000 BC on, of which Greenland is 1 to 1.6.
+- Every year from 10,000 BC has its own map (`FIRST`); before that the map of 123,000 BC stands alone. States begin in 3400 BC (`first` in
+  the manifest).
 - Years are astronomical in the files (1 BC = 0); Cliopatria counts 1 BC as -1.
 - One ink per name for all of history, chosen here, so nobody changes colour between two files.
 - `old-names.json`: what a link shared before Cliopatria joined (it names a snapshot's place) opens now, by year.

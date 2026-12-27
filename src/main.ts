@@ -66,7 +66,7 @@ async function main() {
       presence = p;
       await globe.setHuman(hu);
       // Before the first states, people reaching a new place are stops as well.
-      const deep = [...hu.sites, ...hu.routes].map((x: { t: number }) => ({ y: x.t })).filter((h) => h.y < manifest.states.from);
+      const deep = [...hu.sites, ...hu.routes].map((x: { t: number }) => ({ y: x.t })).filter((h) => h.y < manifest.states.first);
       stops.add(deep);
       bar.refresh();
       return ev;

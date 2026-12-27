@@ -21,7 +21,7 @@ describe('palette', () => {
     expect(assignInks(['200'], new Map()).get('200')).toBe(assignInks(['United Kingdom'], new Map()).get('United Kingdom'));
   });
 
-  it.each(['a/bc4000.json', 'b/cshapes.json'])('%s: countries that touch differ', (file) => {
+  it.each(['a/bc123000.json', 'b/cshapes.json'])('%s: countries that touch differ', (file) => {
     const topo = JSON.parse(readFileSync(`public/data/borders/${file}`, 'utf-8'));
     const keyOf = (p) => String(file[0] === 'a' ? p.SUBJECTO || p.NAME : p.status === 'independent' ? p.gwcode : p.owner ?? p.gwcode);
     const near = touchingKeys(topo, keyOf);

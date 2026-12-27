@@ -55,12 +55,12 @@ if (wanted('map')) {
   // Layers that mark nothing must be off: each visible one is built again at every change of date.
   const off = await page.waitForFunction(() => ['borders-flash', 'borders-hl', 'borders-hl-glow', 'borders-bloc'].every((id) => window.hg.globe.map.getLayoutProperty(id, 'visibility') === 'none'), null, { timeout: 10000 }).then(() => true, () => false);
   check(off, 'the outline of what changed goes off again, and no unused layer is on');
-  // Across the edges of the data: snapshots alone before 3400 BC, day-exact borders from 1886.
-  for (const [date, peoples, words] of [['4000 BC', false, 'snapshot'], ['3000 BC', true, 'Borders in 3,000 BC'], ['1885-12', true, 'Borders in 1885'], ['1886-01-01', false, 'Borders on this day'], ['2024-01-01', false, 'Present-day']]) {
+  // Across the edges of the data: peoples alone before 3400 BC, day-exact borders from 1886.
+  for (const [date, peoples, words] of [['4000 BC', true, 'Peoples and cultures'], ['3000 BC', true, 'Borders in 3,000 BC'], ['1885-12', true, 'Borders in 1885'], ['1886-01-01', false, 'Borders on this day'], ['2024-01-01', false, 'Present-day']]) {
     await page.evaluate((d) => window.hg.setDate(d), date);
     await settle();
     l = await layers();
-    check(l.states > 0 && l.peoples > 0 === peoples && l.precision.includes(words), `${date}: ${JSON.stringify(l)}`);
+    check(l.states > 0 === (date !== '4000 BC') && l.peoples > 0 === peoples && l.precision.includes(words), `${date}: ${JSON.stringify(l)}`);
   }
   await page.close();
 }

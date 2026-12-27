@@ -20,7 +20,7 @@ const group = (list, keyOf) => {
   return m;
 };
 /** First years of the files: each covers the years up to the next, at about a megabyte or less. */
-const ERAS = [-999, 1, 500, 800, 1000, 1200, 1400, 1550, 1700, 1800, 1850];
+const ERAS = [-3399, -999, 1, 500, 800, 1000, 1200, 1400, 1550, 1700, 1800, 1850];
 const LAST = 1885;
 /** A snapshot's state shows while Cliopatria's states cover at most this share of it. A people shows while any of its land is free. */
 const COVERED = 0.3;
@@ -49,7 +49,9 @@ const states = json('pipeline/raw/cliopatria/cliopatria.geojson').features
       n: p.Name, s: year(p.FromYear), e: Math.min(LAST, year(p.ToYear)), of,
     };
   });
-const FIRST = Math.min(...states.map((x) => x.s));
+const FIRST_STATE = Math.min(...states.map((x) => x.s));
+/** From here on every year has its own map; before it a snapshot stands alone. */
+const FIRST = -9999;
 const byName = group(states, (x) => x.n), byTitle = group(states, (x) => x.title);
 for (const [name, theirs] of Object.entries(overrides.same)) if (!byName.has(theirs)) throw new Error(`state-overrides.json: no state "${theirs}" for "${name}"`);
 /** The states a snapshot's name stands for: the one in the overrides, else the same name or the same Wikipedia article. */
@@ -289,7 +291,7 @@ for (const { file, topo } of topos) {
 }
 
 // ---------- The rest ----------
-// Snapshots older than the first state still show on their own.
+// Snapshots older than that still show on their own.
 const early = slices.filter((x) => x.year < FIRST);
 for (const x of early) {
   const shapes = shapesOf(x.file).filter((f) => !wrongIn(f, x.year)).map((f) => ({ ...f, n: calledIn(f, x.year) }));
@@ -305,7 +307,7 @@ for (const x of early) {
 }
 manifest.tierA = early.map((x) => ({ year: x.year, file: `a/${x.file}` }));
 manifest.states = {
-  from: FIRST, files,
+  from: FIRST, first: FIRST_STATE, files,
   // Every year in which something on the map changes (the marks on the date bar), and the snapshots the peoples come from.
   changes: [...new Set(all.flatMap((x) => [x.s, x.e + 1]))].filter((y) => y > FIRST && y <= LAST).sort((a, b) => a - b),
   snapshots: slices.filter((x, i) => (slices[i + 1]?.year ?? LAST + 1) > FIRST).map((x) => x.year),

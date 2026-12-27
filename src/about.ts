@@ -5,7 +5,7 @@ const HTML = `
 <p><b>How precise is it?</b> Before 1886 the map shows the states of the year you pick. Where no state is
 recorded, it shows peoples and cultures in fainter colours: their areas are rough and come from the nearest earlier of
 about 40 world maps. Where that map shows nobody, a people from a map up to 400 years older stands in, fainter still, or
-from further back for those known to have stayed; its card says how old. Land that is still empty after 2000 BC shows peoples drawn by hand from archaeology, languages and
+from further back for those known to have stayed; its card says how old. Land that is still empty shows peoples drawn by hand from archaeology, languages and
 written sources, with rough outlines on purpose; their card says so. Land without colour was ice, had nobody yet, or has no entry. From 1886 to 2019 borders change on the exact day. After 2019 the map shows
 present-day borders. Ancient borders are approximate.</p>
 <h3>Sources</h3>
@@ -15,7 +15,7 @@ present-day borders. Ancient borders are approximate.</p>
     rel="noopener">CC BY 4.0</a>): states from 3400 BC to 1885. Changed for this app: totals of empires left out, shapes
     stored less finely.</li>
   <li><a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a>
-    by André Ourednik and contributors (GPL-3.0): peoples and cultures before 1886, and every map before 3400 BC.
+    by André Ourednik and contributors (GPL-3.0): peoples and cultures before 1886, and the map of 123,000 BC. Changed for this app: wrong names and places corrected, peoples of older maps cut to fit newer ones.
     Simplified, and a few names corrected.</li>
   <li><a href="https://icr.ethz.ch/data/cshapes/" target="_blank" rel="noopener">CShapes 2.0</a>,
     Schvitz et al. (2022), ETH Zürich (CC BY-NC-SA 4.0): borders 1886–2019. Simplified for this app.</li>

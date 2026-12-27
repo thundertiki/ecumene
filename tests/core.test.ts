@@ -116,7 +116,7 @@ describe('borders', () => {
       { year: -3999, file: 'a/bc4000.json' },
     ],
     states: {
-      from: -3399, changes: [-499, -299, 1, 1885], snapshots: [-3999, -499, 1880],
+      from: -3399, first: -3399, changes: [-499, -299, 1, 1885], snapshots: [-3999, -499, 1880],
       files: [{ from: -3399, to: 0, file: 's/bc3400.json' }, { from: 1, to: 1885, file: 's/1.json' }],
     },
     tierB: { start: '1886-01-01', end: '2019-12-31', file: 'b/cshapes.json', changes: ['1886-01-01', '1990-10-03'] },
@@ -133,6 +133,11 @@ describe('borders', () => {
     expect(pickBorders({ y: -3400 }, man).at).toBeUndefined();
     expect(pickBorders({ y: -5000 }, man).file).toBe('a/bc8000.json');
     expect(pickBorders({ y: -50000 }, man).file).toBe('a/bc8000.json');
+  });
+  it('names no borders before the first states', () => {
+    const early = { ...man, states: { ...man.states, first: 100 } };
+    expect(precisionText(pickBorders({ y: 50 }, early), { y: 50 })).toBe('Peoples and cultures, AD 50 · rough areas');
+    expect(precisionText(pickBorders({ y: 100 }, early), { y: 100 })).toMatch(/^Borders in AD 100/);
   });
   it('filters by year from the first states on, and names the snapshot the peoples come from', () => {
     expect(pickBorders({ y: -3399 }, man)).toMatchObject({ file: 's/bc3400.json', at: -3399, snapshotYear: -3999 });

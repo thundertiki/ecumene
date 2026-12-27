@@ -7,6 +7,8 @@ export interface Manifest {
   /** Before 1886: states year by year and, under them, the peoples of a snapshot or of older ones. All years astronomical. */
   states: {
     from: number;
+    /** The first year with a state: before it, peoples and cultures only. */
+    first: number;
     files: { from: number; to: number; file: string }[];
     /** Every year in which something on the map changes. */
     changes: number[];
@@ -27,6 +29,8 @@ export interface Pick {
   snapshotYear?: number;
   /** For tier A from `states.from` on: the year to filter features by start/end. */
   at?: number;
+  /** Has the date any states? Only false before the first. */
+  states?: boolean;
   /** For tier B: ISO day to filter features by start/end. */
   iso?: string;
   /** The chosen date's year (astronomical), for period-correct articles. */
@@ -44,7 +48,7 @@ export function pickBorders(h: HDate, man: Manifest): Pick {
     const { states } = man;
     if (h.y >= states.from) {
       const { file } = states.files.find((f) => h.y <= f.to)!;
-      return { tier: 'A', file, at: h.y, snapshotYear: states.snapshots.filter((y) => y <= h.y).pop(), year: h.y };
+      return { tier: 'A', file, at: h.y, states: h.y >= states.first, snapshotYear: states.snapshots.filter((y) => y <= h.y).pop(), year: h.y };
     }
     // Latest snapshot at or before the date; earliest one if the date predates them all.
     const slices = man.tierA;
@@ -64,6 +68,7 @@ export function onMap(p: Record<string, any>, pick: Pick): boolean {
 
 /** How exact the borders on show are, in words. */
 export function precisionText(p: Pick, date: HDate): string {
+  if (p.at !== undefined && !p.states) return `Peoples and cultures, ${yearLabel(p.at)} · rough areas`;
   if (p.at !== undefined) return `Borders in ${yearLabel(p.at)} · peoples c. ${yearLabel(p.snapshotYear!)} or earlier`;
   if (p.tier === 'A') {
     if (date.y < -9999) {

@@ -70,12 +70,28 @@ function outline([w, s, e, n], name) {
 }
 /** The hand-drawn peoples (cultures.json), cut to today's land, as shapes like those of the old maps. */
 export async function drawnPeoples() {
-  const list = json('pipeline/cultures.json').peoples;
-  const out = await mapshaper.applyCommands('-i a.json -clip land.json remove-slivers -o out.json format=geojson', {
-    'a.json': { type: 'FeatureCollection', features: list.map((p, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'Polygon', coordinates: [outline(p.box, p.name)] } })) },
-    'land.json': readFileSync('pipeline/raw/ne_50m_admin0.geojson', 'utf8'),
-  });
-  return JSON.parse(out['out.json']).features.filter((f) => f.geometry)
+  const { peoples: list, empty } = json('pipeline/cultures.json');
+  // Clipping shapes that overlap loses islands that lie whole inside two of them (mapshaper 0.7): so in batches that do not.
+  const batches = [];
+  const apart = (p, q) => p.box[2] + 6 < q.box[0] - 6 || q.box[2] + 6 < p.box[0] - 6 || p.box[3] + 4 < q.box[1] - 4 || q.box[3] + 4 < p.box[1] - 4;
+  for (const [i, p] of list.entries()) {
+    const free = batches.find((batch) => batch.every((k) => apart(p, list[k])));
+    if (free) free.push(i);
+    else batches.push([i]);
+  }
+  const land = (await mapshaper.applyCommands('-i land.json -dissolve2 -o land.json format=geojson', { 'land.json': readFileSync('pipeline/raw/ne_50m_admin0.geojson', 'utf8') }))['land.json'];
+  const found = [];
+  for (const batch of batches) {
+    const out = await mapshaper.applyCommands('-i a.json -clip land.json -o out.json format=geojson', {
+      'a.json': { type: 'FeatureCollection', features: batch.map((i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'Polygon', coordinates: [outline(list[i].box, list[i].name)] } })) },
+      'land.json': land,
+    });
+    found.push(...JSON.parse(out['out.json']).features);
+  }
+  return found.filter((f) => f.geometry)
+    .map(({ geometry, properties: { i } }) => ({ geometry: { type: 'MultiPolygon', coordinates: (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates)
+      .filter(([ring]) => !empty.some((e) => (e.until === null || list[i].from < e.until) && inBox(middle(ring), e.box))) }, properties: { i } }))
+    .filter((f) => f.geometry.coordinates.length)
     .map(({ geometry, properties: { i } }) => ({ geometry, name: list[i].name, from: list[i].from, to: list[i].to, id: `drawn/${i}`, order: i, over: list[i].over }));
 }
 

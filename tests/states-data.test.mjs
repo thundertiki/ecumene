@@ -13,7 +13,7 @@ const names = (y, people = false) => new Set(on(y).filter((p) => people === (p.s
 const presence = read('presence.json');
 
 describe('borders before 1886', () => {
-  it('cover every year once, from the first states to the end of 1885', () => {
+  it('cover every year once, from 10,000 BC to the end of 1885', () => {
     expect(files[0].from).toBe(states.from);
     expect(files.at(-1).to).toBe(1885);
     files.slice(1).forEach((f, i) => expect(f.from).toBe(files[i].to + 1));
@@ -65,7 +65,7 @@ describe('borders before 1886', () => {
   const shapesOf = (file) => { const topo = read(`borders/${file}`); return feature(topo, topo.objects.borders).features; };
   it('leave little land empty', () => {
     const land = covered(shapesOf('c/ne.json').filter((f) => f.properties.name !== 'Antarctica'));
-    for (const [y, most] of [[-1999, 8], [-1499, 6], [-999, 6], [-499, 6], [0, 6], [100, 7], [300, 7], [500, 7], [750, 6], [1000, 5], [1250, 6], [1492, 5], [1650, 5], [1783, 5], [1860, 5]]) {
+    for (const [y, most] of [[-9999, 13], [-7999, 11], [-5999, 6], [-3999, 6], [-2999, 6], [-1999, 6], [-1499, 6], [-999, 6], [-499, 6], [0, 6], [100, 7], [300, 7], [500, 7], [750, 6], [1000, 5], [1250, 6], [1492, 5], [1650, 5], [1783, 5], [1860, 5]]) {
       const grid = covered(shapesOf(files.find((f) => y <= f.to).file).filter(({ properties: p }) => p.s <= y && p.e >= y));
       let all = 0, empty = 0;
       for (let c = 0; c < CELLS; c++) if (land[c]) { all += weight[rowOf(c)]; if (!grid[c]) empty += weight[rowOf(c)]; }
