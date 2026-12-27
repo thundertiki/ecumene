@@ -4,6 +4,7 @@
  "summary": "From several first homes to almost the whole world",
  "dot": "First firm evidence, place by place",
  "line": "First firm evidence of farming",
+ "land": "Farmed land, newest bright",
  "kinds": {
   "wheat": "An early farming settlement",
   "rice": "Farmed rice",
@@ -93,23 +94,14 @@
    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
    "changed": "the higher of the ratings for extensive and intensive farming, regions stored as a coarse grid"
   },
-  "hand": {
-   "short": "Picked by hand",
-   "credit": "Ecumene",
-   "title": "Places and starting points picked by hand, each from a paper or article named on its card",
-   "url": "https://github.com/thundertiki/ecumene/blob/main/pipeline/spreads/farming.places.json",
-   "licence": "GPL-3.0",
-   "licenceUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
-   "changed": "positions are to about a tenth of a degree"
-  },
-  "own": {
-   "short": "Worked out by us",
-   "credit": "Ecumene",
-   "title": "The front: land within about 400 km of a dated place, worked out from the places above",
-   "url": "https://github.com/thundertiki/ecumene/blob/main/pipeline/spreads/farming.py",
-   "licence": "GPL-3.0",
-   "licenceUrl": "https://www.gnu.org/licenses/gpl-3.0.html",
-   "changed": ""
+  "hyde": {
+   "short": "HYDE 3.3",
+   "credit": "Klein Goldewijk K, Beusen A, Doelman J, Stehfest E, Utrecht University and PBL (2017, 2023)",
+   "title": "History Database of the Global Environment, HYDE 3.3, after Earth System Science Data 9: 927-953",
+   "url": "https://doi.org/10.24416/UU01-94FNH0",
+   "licence": "CC BY 3.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+   "changed": "the year crops first covered 1% of the land, on a coarser, smoothed grid"
   }
  },
  "starts": [
@@ -122,8 +114,7 @@
    "year": -9499,
    "note": "Wheat, barley, lentils and peas, with sheep and goats: the first farmers of all, from about 9500 BC. Several places took part.",
    "cite": "Wikipedia, Fertile Crescent",
-   "url": "https://en.wikipedia.org/wiki/Fertile_Crescent",
-   "source": "hand"
+   "url": "https://en.wikipedia.org/wiki/Fertile_Crescent"
   },
   {
    "name": "Yangtze",
@@ -134,8 +125,7 @@
    "year": -7999,
    "note": "Rice, gathered wild for thousands of years, slowly became a farmed plant here from about 8000 BC.",
    "cite": "Silva and others 2015",
-   "url": "https://doi.org/10.1371/journal.pone.0137024",
-   "source": "hand"
+   "url": "https://doi.org/10.1371/journal.pone.0137024"
   },
   {
    "name": "Yellow River",
@@ -146,8 +136,7 @@
    "year": -6749,
    "note": "Two kinds of millet, grown on dry fields.",
    "cite": "Lu and others 2009, PNAS 106",
-   "url": "https://doi.org/10.1073/pnas.0900158106",
-   "source": "hand"
+   "url": "https://doi.org/10.1073/pnas.0900158106"
   },
   {
    "name": "Mexico",
@@ -158,8 +147,7 @@
    "year": -7999,
    "note": "Squash first, then maize from the Balsas valley, which spread over both Americas.",
    "cite": "Smith 1997, Science 276; Piperno and others 2009, PNAS 106",
-   "url": "https://doi.org/10.1126/science.276.5314.932",
-   "source": "hand"
+   "url": "https://doi.org/10.1126/science.276.5314.932"
   },
   {
    "name": "Andes",
@@ -170,8 +158,7 @@
    "year": -8049,
    "note": "Squash, then peanut and cotton, and high in the mountains potato and quinoa.",
    "cite": "Dillehay and others 2007, Science 316",
-   "url": "https://doi.org/10.1126/science.1141395",
-   "source": "hand"
+   "url": "https://doi.org/10.1126/science.1141395"
   },
   {
    "name": "New Guinea",
@@ -182,8 +169,7 @@
    "year": -4999,
    "note": "Taro, bananas and yams on drained and mounded swamp land.",
    "cite": "Denham and others 2003, Science 301",
-   "url": "https://doi.org/10.1126/science.1085255",
-   "source": "hand"
+   "url": "https://doi.org/10.1126/science.1085255"
   },
   {
    "name": "Sahel",
@@ -194,8 +180,7 @@
    "year": -3499,
    "note": "Sorghum in the east and pearl millet in the west, both south of the Sahara.",
    "cite": "Winchell and others 2018, African Archaeological Review 35",
-   "url": "https://doi.org/10.1007/s10437-018-9314-2",
-   "source": "hand"
+   "url": "https://doi.org/10.1007/s10437-018-9314-2"
   },
   {
    "name": "Eastern North America",
@@ -206,8 +191,7 @@
    "year": -1849,
    "note": "Sunflower, squash, marsh elder and goosefoot, long before maize arrived from Mexico.",
    "cite": "Smith 2006, PNAS 103",
-   "url": "https://doi.org/10.1073/pnas.0604335103",
-   "source": "hand"
+   "url": "https://doi.org/10.1073/pnas.0604335103"
   }
  ],
  "notBefore": [

@@ -11,6 +11,11 @@ describe('spreads', () => {
   it('shows news at the end of its century', () => {
     expect([-5533, -5499, -98, 1, 2, 1788].map((y) => stepAfter(y, 100))).toEqual([-5499, -5499, 1, 1, 100, 1800]);
     expect(spreadStops(file, { y: 2026, m: 3, d: 1 })).toEqual([{ y: -5499 }, { y: 1800 }, { y: 2000 }]);
+    const crops = { ...file, front: { cropland: { source: 's', from: 1, percent: 1, fine: 1700, every: 10 } } } as unknown as SpreadFile;
+    const years = spreadStops(crops, { y: 2026, m: 3, d: 1 }).map((h) => h.y);
+    expect(years.slice(0, 4)).toEqual([-5499, 1, 100, 200]);
+    expect(years.slice(years.indexOf(1600), years.indexOf(1600) + 4)).toEqual([1600, 1700, 1710, 1720]);
+    expect(years.slice(-2)).toEqual([2020, 2026]);
   });
   it('counts and says what was reached', () => {
     expect(reached(file.places, -5500)).toBe(1);

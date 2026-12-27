@@ -2,13 +2,13 @@
 // goes by, the line under the date, what a tap means). Reading the files: spreads.ts; drawing: globe.ts, spread-layer.ts.
 import { $, showToast } from './dom';
 import type { DateBar } from './date-bar';
-import { type HDate, decimalYear } from './dates';
+import { type HDate, decimalYear, yearLabel } from './dates';
 import type { Globe, Hit } from './globe';
 import type { Overlays } from './overlays';
 import { esc } from './panel';
 import type { Sheet } from './sheet';
 import { dotRadius } from './spread-layer';
-import { type PlaceRow, type Source, type SpreadFile, type SpreadIndexEntry, type Start, km, nearestPlace, ratingAt, roundYear, spreadLine, spreadStops } from './spreads';
+import { type PlaceRow, type Source, type SpreadFile, type SpreadIndexEntry, type Start, frontYears, km, landYear, nearestPlace, ratingAt, roundYear, spreadLine, spreadStops } from './spreads';
 import type { Stops } from './timeline';
 import type { TourControl } from './tour-control';
 import type { View } from './view';
@@ -31,41 +31,50 @@ export interface SpreadDeps {
 
 const FINGER = 12;
 
-/** HTML: where something is from, with its licence. */
-export function sourceLine(s: Source, own?: { cite?: string; url?: string }): string {
+/** HTML: where something is from, with its licence. A place or start that cites its own paper: that. */
+export function sourceLine(sources: (Source | undefined)[], own?: { cite?: string; url?: string }): string {
   const link = (url: string, text: string) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
-  if (own?.cite && own.url) return `Source: ${link(own.url, own.cite)}. Picked by hand for this app; the place on the map is approximate.`;
-  return `Source: ${link(s.url, s.short)} (${link(s.licenceUrl, s.licence)})${s.changed ? `. Changed for this app: ${esc(s.changed)}` : ''}.${s.note ? ` ${esc(s.note)}` : ''}`;
+  if (own?.cite && own.url) return `Source: ${link(own.url, own.cite)}. Position approximate.`;
+  const list = sources.filter((s) => s !== undefined);
+  if (!list.length) return '';
+  const notes = list.flatMap((s) => (s.note ? [` ${esc(s.note)}`] : [])).join('');
+  return `${list.length > 1 ? 'Sources' : 'Source'}: ${list.map((s) => `${link(s.url, s.short)} (${link(s.licenceUrl, s.licence)})`).join(', ')}.${notes}`;
 }
 
 export function placeCard(f: SpreadFile, p: PlaceRow): Hit {
   const [name, , , year, within, kind, source, extra] = p;
   const meta = [`About ${roundYear(year)}${within ? `, give or take ${within} years` : ''}`, f.kinds[kind]];
   if (year > 1500) meta[0] = `${year}${within ? `, give or take ${within} years` : ''}`;
-  return { kind: 'spread', card: { name, meta, text: extra?.note ?? '', source: sourceLine(f.sources[source], extra) } };
+  return { kind: 'spread', card: { name, meta, text: extra?.note ?? '', source: sourceLine([f.sources[source]], extra) } };
 }
 
 export function startCard(f: SpreadFile, s: Start): Hit {
-  return { kind: 'spread', card: { name: s.name, meta: ['Starting point', `From about ${roundYear(s.year)}`], text: s.note, source: sourceLine(f.sources[s.source], s) } };
+  return { kind: 'spread', card: { name: s.name, meta: ['Starting point', `From about ${roundYear(s.year)}`], text: s.note, source: sourceLine([], s) } };
 }
 
-export function landCard(f: SpreadFile, at: [number, number], year: number): Hit {
+export function landCard(f: SpreadFile, at: [number, number], year: number, years?: Int16Array): Hit {
   const rating = ratingAt(f, at, year);
   const near = nearestPlace(f, at, year);
   const close = near && f.front && near.km <= f.front.km;
+  const crops = f.front?.cropland && year >= f.front.cropland.from ? f.front.cropland : undefined;
+  const since = crops && !close && years ? landYear(f.front!, years, at, year) : undefined;
   const meta = [
+    ...(crops && since !== undefined ? [`Cropland ${since <= crops.from ? `by ${yearLabel(crops.from)}` : `from about ${roundYear(Math.round(since / 10) * 10)}`} (estimate)`] : []),
     ...(rating ? [rating.text] : []),
     ...(near && near.km < 1500 ? [`Nearest dated place: ${near.place[0]}, ${roundYear(near.place[3])}, ${Math.max(1, Math.round(near.km / 10)) * 10} km away`] : []),
   ];
   const text = !f.front ? '' : close
-    ? `The coloured land is what lies within about ${f.front.km} km of a dated place, worked out for this app. It is not where everybody did so.`
+    ? `The coloured land is what lies within about ${f.front.km} km of a dated place. Not everyone there farmed.`
+    : crops ? (since !== undefined ? `Crops had come to cover ${crops.percent}% of the land here.` : `Crops covered less than ${crops.percent}% of the land here, as far as is known.`)
     : 'No dated place near here yet in these lists. They are full in Europe and thin in Africa and South America, so it does not mean that nobody did.';
-  return { kind: 'spread', card: { name: rating?.region ?? f.title, meta, text, source: rating ? sourceLine(f.sources[f.rated!.source]) : '' } };
+  return { kind: 'spread', card: { name: rating?.region ?? f.title, meta, text, source: sourceLine([...(rating ? [f.sources[f.rated!.source]] : []), ...(crops && !close ? [f.sources[crops.source]] : [])]) } };
 }
 
 export class SpreadControl {
   /** The open subject. */
   file: SpreadFile | null = null;
+  /** Its grid of years. */
+  private years?: Int16Array;
   private index: Promise<SpreadIndexEntry[]> | null = null;
   private seq = 0;
 
@@ -75,7 +84,7 @@ export class SpreadControl {
     $('spread-close').addEventListener('click', () => this.close());
     globe.spreadHits = {
       dot: (at) => this.dotAt(at),
-      land: (at, point) => (this.file && globe.onLand(point) ? landCard(this.file, [at.lng, at.lat], this.year) : null),
+      land: (at, point) => (this.file && globe.onLand(point) ? landCard(this.file, [at.lng, at.lat], this.year, this.years) : null),
     };
     new ResizeObserver(() => document.documentElement.style.setProperty('--legend-h', `${$('spread-legend').offsetHeight}px`)).observe($('spread-legend'));
     $('view-spread').addEventListener('click', async (e) => {
@@ -137,6 +146,7 @@ export class SpreadControl {
     await globe.setSpread(file, this.year);
     if (seq !== this.seq) return false;
     this.file = file;
+    this.years = file.front && frontYears(file.front);
     stops.only(spreadStops(file, today));
     bar.refresh();
     overlays.plain = true;
@@ -144,6 +154,7 @@ export class SpreadControl {
     $('spread-dot').textContent = file.dot;
     $('spread-fresh').textContent = `Reached in the last ${file.fresh} years`;
     $('spread-land').hidden = !file.front;
+    $('spread-land-text').textContent = file.land ?? 'Land near it, newest bright';
     this.chrome();
     overlays.refresh(false);
     this.sync(false);

@@ -9,10 +9,10 @@ export interface Source { short: string; credit: string; title: string; url: str
 /** What only some places have: a text and the paper or article it is from, and whether its name shows from far. */
 export interface Extra { note?: string; cite?: string; url?: string; known?: boolean }
 
-/** Year: astronomical (1 BC = 0). `within`: plus or minus this many years, null when the source does not say. */
+/** Source: one of the file's, or empty when `extra` cites its own. Year: astronomical (1 BC = 0). `within`: plus or minus this many years, null when the source does not say. */
 export type PlaceRow = [name: string, lon: number, lat: number, year: number, within: number | null, kind: string, source: string, extra?: Extra];
 
-export interface Start { name: string; at: [number, number]; year: number; note: string; cite: string; url: string; source: string }
+export interface Start { name: string; at: [number, number]; year: number; note: string; cite: string; url: string }
 
 export interface SpreadFile {
   id: string;
@@ -20,6 +20,8 @@ export interface SpreadFile {
   /** What a dot means, and how the line under the date starts. */
   dot: string;
   line: string;
+  /** What the coloured land means, in the legend. */
+  land?: string;
   /** The first year of the subject, and the one it opens on. */
   from: number;
   opens: number;
@@ -31,9 +33,11 @@ export interface SpreadFile {
   sources: Record<string, Source>;
   places: PlaceRow[];
   starts: Start[];
-  /** The land near a dated place: the year it was reached, on a grid. Left out: dots only. */
+  /** The land near a dated place, or under crops: the year it was reached, on a grid. Left out: dots only. */
   front?: {
-    km: number; kmPerYear: number; source: string;
+    km: number; kmPerYear: number;
+    /** From year `from` on, land also counts once crops cover `percent` of it. Its dates go by steps of `every` from `fine` on. */
+    cropland?: { source: string; from: number; percent: number; fine: number; every: number };
     /** Years a shade of the land stands for. */
     band: number;
     /** Degrees: the grid's first column and row, and its step. */
@@ -59,6 +63,16 @@ export function frontYears(f: NonNullable<SpreadFile['front']>): Int16Array {
   return new Int16Array(bytes.buffer);
 }
 
+/** The year the land at a point was reached, or next to it when the point's own cell never was. */
+export function landYear(f: NonNullable<SpreadFile['front']>, years: Int16Array, at: [number, number], now: number): number | undefined {
+  const [x, y] = [Math.round((at[0] - f.west) / f.step), Math.round((f.north - at[1]) / f.step)];
+  const cell = (i: number, j: number) => (y + j < 0 || y + j >= f.height ? Infinity : years[(y + j) * f.width + ((x + i + f.width) % f.width)]);
+  const own = cell(0, 0);
+  if (own <= now) return own;
+  const near = Math.min(cell(-1, 0), cell(1, 0), cell(0, -1), cell(0, 1));
+  return near <= now ? near : undefined;
+}
+
 /** The date by which a year's news is on the map, in steps: "5534 BC" shows at 5500 BC. */
 export function stepAfter(year: number, every: number): number {
   return year <= 1 ? 1 - Math.floor((1 - year) / every) * every : Math.ceil(year / every) * every;
@@ -66,7 +80,11 @@ export function stepAfter(year: number, every: number): number {
 
 /** The dates on which something new shows. */
 export function spreadStops(f: SpreadFile, today: HDate): HDate[] {
-  const years = new Set([...f.places.map((p) => p[3]), ...f.starts.map((s) => s.year)].map((y) => Math.min(stepAfter(y, f.every), today.y)));
+  const crops = f.front?.cropland;
+  const step = (y: number) => stepAfter(y, crops && y > crops.fine ? crops.every : f.every);
+  const years = new Set([...f.places.map((p) => p[3]), ...f.starts.map((s) => s.year)].map((y) => Math.min(step(y), today.y)));
+  if (crops) for (let y = crops.from; y < today.y; y = step(y + 1)) years.add(y);
+  if (crops) years.add(today.y);
   return [...years].sort((a, b) => a - b).map((y) => (y === today.y ? today : { y }));
 }
 

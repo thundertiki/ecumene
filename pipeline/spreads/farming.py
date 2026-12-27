@@ -3,8 +3,8 @@ Reads the published lists (lists.py) and farming.places.json (places by hand, st
 Run from the repo's root: ~/venvs/ecumene/bin/python -I pipeline/spreads/farming.py
 """
 import base64, collections, csv, json, math, os, re, sys, unicodedata
-import numpy as np, pyproj, shapefile
-from scipy.ndimage import gaussian_filter
+import h5py, numpy as np, pyproj, shapefile
+from scipy.ndimage import gaussian_filter, label
 from shapely.geometry import shape
 from shapely.ops import transform
 import shapely
@@ -148,20 +148,53 @@ near = T < NEVER
 soft = lambda a: gaussian_filter(a, 0.8, mode=('nearest', 'wrap'))
 T = np.where(near, soft(np.where(near, T, 0)) / np.maximum(soft(near.astype(float)), 1e-9), NEVER)
 
+# ---- Cropland: from AD 1 on, land also counts from the year crops cover 1% of it (HYDE), where no list has a place ----
+SHARE, CROPS_FROM = 0.01, 1
+hyde = h5py.File(f'{RAW}/hyde-cropland.nc')
+hyde_years = np.round(hyde['time'][:] / 365).astype(int) + 1
+LAT = np.radians(90 - (np.arange(2160) + .5) / 12)
+CELL = (6371 * math.pi / 180 / 12) ** 2 * np.cos(LAT)[:, None] * np.ones((1, 4320))
+wide = lambda a: gaussian_filter(a, 0.7, mode=('nearest', 'wrap'))
+
+
+def on_front(a):
+    """Cells of a twelfth of a degree, summed around the points of the front's grid."""
+    top = round((90 - fy[0]) * 12) - 3
+    return np.roll(a, 3, axis=1)[top:top + 6 * len(fy)].reshape(len(fy), 6, len(fx), 6).sum((1, 3))
+
+
+crops = np.full(T.shape, float(NEVER))
+before = None
+for k in np.flatnonzero((hyde_years >= CROPS_FROM - 1) & ((hyde_years < 1950) | (hyde_years % 10 == 0) | (hyde_years == hyde_years[-1]))):
+    a, year = hyde['cropland'][k], max(int(hyde_years[k]), CROPS_FROM)
+    if before is None:
+        ground = on_front(np.where(a > -1, CELL, 0))
+        LAND = np.maximum(wide(ground), 1e-9)
+    now = np.where(ground > 0, wide(on_front(np.where(a > -1, a, 0))) / LAND, 0)
+    new = (now >= SHARE) & (crops == NEVER)
+    # Between two of its dates, by how far the share had come.
+    crops[new] = year if before is None else (before[1] + (year - before[1]) * (SHARE - before[0]) / np.maximum(now - before[0], 1e-9))[new]
+    before = now, year
+patches, _ = label(np.minimum(T, crops) < NEVER, np.ones((3, 3)))
+size = np.bincount(patches.ravel())
+crops[(size[patches] < 4) & (T == NEVER) & (ground > 1500)] = NEVER  # specks inland; small islands stay
+print('cropland adds', int(((crops < T) & (T == NEVER)).sum()), 'cells to', int((T < NEVER).sum()))
+T = np.minimum(T, crops)
+
 # ---- Write ----
 known = set(hand['known'])
 def row(r):
-    out = [r[0], round(r[1], 2), round(r[2], 2), round(r[3]), round(r[4] / 10) * 10 if r[4] else None, r[5], r[6]]
+    out = [r[0], round(r[1], 2), round(r[2], 2), round(r[3]), round(r[4] / 10) * 10 if r[4] else None, r[5], '' if r[6] == 'hand' else r[6]]
     extra = dict(r[7]) if len(r) > 7 and r[7] else {}
     if r[0] in known or r[6] == 'hand': extra['known'] = True
     return [*out, extra] if extra else out
 
 data = {
-    **{k: hand[k] for k in ('id', 'title', 'dot', 'line', 'summary')},
+    **{k: hand[k] for k in ('id', 'title', 'dot', 'line', 'land', 'summary')},
     'from': FROM, 'opens': -5499, 'unit': 'year', 'fresh': 500, 'every': 100,
     'kinds': hand['kinds'], 'sources': hand['sources'], 'starts': hand['starts'],
     'places': [row(r) for r in first],
-    'front': {'km': KM, 'kmPerYear': KM_PER_YEAR, 'band': 1000, 'source': 'own', 'west': -180, 'north': 78, 'step': FSTEP, 'width': T.shape[1], 'height': T.shape[0],
+    'front': {'km': KM, 'kmPerYear': KM_PER_YEAR, 'band': 1000, 'cropland': {'source': 'hyde', 'from': CROPS_FROM, 'percent': round(SHARE * 100), 'fine': 1700, 'every': 10}, 'west': -180, 'north': 78, 'step': FSTEP, 'width': T.shape[1], 'height': T.shape[0],
               'years': base64.b64encode(np.round(T).astype('<i2').tobytes()).decode()},
     'rated': {**hand['rated'], 'source': 'archaeoglobe', 'years': RATED, 'step': STEP, 'width': W, 'regions': regions, 'runs': runs},
 }

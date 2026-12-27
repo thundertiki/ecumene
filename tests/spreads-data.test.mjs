@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { ABOUT } from '../src/about';
-import { frontYears, reached } from '../src/spreads';
+import { frontYears, landYear, reached } from '../src/spreads';
 
 const DIR = new URL('../public/data/spreads/', import.meta.url);
 const read = (f) => JSON.parse(readFileSync(new URL(f, DIR), 'utf8'));
@@ -31,8 +31,8 @@ describe.each(index)('$id', (entry) => {
     }
   });
 
-  it('names a source for every place, starting point, front and rating', () => {
-    const used = [...f.places.map((p) => p[6]), ...f.starts.map((s) => s.source), ...(f.front ? [f.front.source] : []), ...(f.rated ? [f.rated.source] : [])];
+  it('names a source for every place, starting point, cropland and rating', () => {
+    const used = [...f.places.map((p) => p[6]).filter(Boolean), ...(f.front?.cropland ? [f.front.cropland.source] : []), ...(f.rated ? [f.rated.source] : [])];
     expect(used.filter((id) => !f.sources[id])).toEqual([]);
     expect(Object.keys(f.sources).filter((id) => !used.includes(id))).toEqual([]); // no credit for what is not there
     for (const s of Object.values(f.sources)) {
@@ -40,17 +40,21 @@ describe.each(index)('$id', (entry) => {
       expect(s.url).toMatch(web);
       expect(s.licenceUrl).toMatch(web);
     }
-    const own = [...f.places.filter((p) => p[6] === 'hand').map((p) => p[7]), ...f.starts];
+    const own = [...f.places.filter((p) => !p[6]).map((p) => p[7]), ...f.starts];
     expect(own.filter((x) => !x?.cite || !web.test(x.url ?? ''))).toEqual([]);
   });
 
   it.each([['LICENSES.md', licences], ['About', ABOUT]])('has every source in %s', (_, text) => {
-    // The same line or list entry holds the link, the licence and, for work of others, who made it.
+    // The same line or list entry holds the link, the licence, who made it and what was changed.
     const parts = text.split(/\n(?=\s*<li>|\| )/);
-    const missing = Object.entries(f.sources).filter(([id, s]) =>
-      !parts.some((p) => p.includes(s.url) && p.includes(s.licenceUrl) && (['hand', 'own'].includes(id) || p.includes(s.credit))));
+    const missing = Object.entries(f.sources).filter(([, s]) =>
+      !parts.some((p) => p.includes(s.url) && p.includes(s.licenceUrl) && p.includes(s.credit) && p.includes(s.changed)));
     expect(missing.map(([id]) => id)).toEqual([]);
   });
+});
+
+it.each([['LICENSES.md', licences], ['About', ABOUT], ...index.map((e) => [e.id, JSON.stringify({ ...read(`${e.id}.json`), front: 0, rated: 0 })])])('%s credits others, not ourselves', (_, text) => {
+  expect(text.match(/for this app|hand-(picked|written|drawn)|(picked|drawn|made|written) by hand|worked out|by us\b/gi)).toBeNull();
 });
 
 describe('farming', () => {
@@ -68,6 +72,18 @@ describe('farming', () => {
   ])('reached %s when it should', (_, box, from, to) => {
     expect(first(...box)).toBeGreaterThanOrEqual(from);
     expect(first(...box)).toBeLessThanOrEqual(to);
+  });
+
+  const years = frontYears(f.front);
+  it.each([
+    ['Moscow', [37.6, 55.8], true], ['Novosibirsk', [83, 55], true], ['Mato Grosso', [-55.5, -12.5], true], ['São Paulo', [-47, -22], true],
+    ['Saskatoon', [-106.7, 52.1], true], ['the wheat belt of Australia', [117.5, -31.5], true],
+    ['the Taymyr', [100, 74], false], ['the Empty Quarter', [50, 20], false], ['inner Greenland', [-40, 72], false],
+  ])('knows today whether %s is farmed', (_, at, farmed) => {
+    expect(landYear(f.front, years, at, 2026) !== undefined).toBe(farmed);
+  });
+  it('has no cropland alone before AD 1', () => {
+    expect(landYear(f.front, years, [37.6, 55.8], 0)).toBeUndefined();
   });
 
   it('grows from nothing to every place', () => {

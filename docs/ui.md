@@ -49,9 +49,9 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - Early-human routes: smoothed Catmull-Rom curves with a fading mint glow and arrowheads, drawn from their start date
   and gone after their era (deep-time routes clear by 3000 BC; later ocean voyages stay 300 years).
 - Spreads: land grey with its hills, no country or people colours, states as pale outlines (38%) with names at 80%, no capitals or early humans. Land near a
-  dated place in six greens, brightest for the newest 1,000 years (`SHADES` in `spread-layer.ts`), under a pale bright front that also runs along the coasts.
+  dated place, or from AD 1 on under crops, in six greens, brightest for the newest 1,000 years (`SHADES` in `spread-layer.ts`), under a pale bright front that also runs along the coasts.
   Dots white and larger for 500 years, then small. Starting points ringed. No arrows: they would be drawn by hand. The front glides to a new date.
-  A tap: dot first, then event, then the land's rating.
+  A tap: dot first, then event, then the land: since when it had crops, and its region's rating. Cards name source and licence only; what was changed is in About.
 - Card thumbnails: flags show whole in their own shape (no box, up to 96 px wide), coats of arms and emblems show whole
   on a plain parchment ground, and photos stay cropped 64 × 64 px squares.
 - Events: a handful of the best-known ones from far away (at most 12 for the whole globe up to zoom 2), more with

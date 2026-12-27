@@ -19,6 +19,10 @@ GLOBE=https://raw.githubusercontent.com/benmarwick/ArchaeoGLOBE/c724f08a07ecc49f
 get "$GLOBE/ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab" ARCHAEOGLOBE_CONSENSUS_ASSESSMENT.tab
 for e in dbf prj shp shx; do get "$GLOBE/ArchaeoGLOBE_Simplified_Regions/ArchaeoGLOBE_Simplified_Regions.$e" "regions/r.$e"; done
 
+# HYDE 3.3, cropland alone (448 MB): the copy on Zenodo of https://doi.org/10.24416/UU01-94FNH0
+get https://zenodo.org/api/records/23208896/files/cropland.nc/content hyde-cropland.nc
+echo '0ed2c2b25fb48776be30bd98a3addc23  hyde-cropland.nc' | md5sum -c --quiet
+
 [ -s 'rice/Rice Archaeological Database.kml' ] || unzip -qo rice.zip -d rice
 [ -s p3k/dates.csv ] || unzip -p p3k.zip '*/inst/p3k14c_scrubbed_fuzzed.csv' > p3k/dates.csv
 [ -s gangal.txt ] || pdftotext -layout gangal.pdf gangal.txt

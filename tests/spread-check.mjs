@@ -1,5 +1,5 @@
 // Headless check of Spreads (farming) against a running dev server (npm run dev -- --port 5174): the button and list, the
-// legend, dates, taps, links, leaving it, and how quickly it follows a drag. Parts: wide, phone, link.
+// legend, dates, taps, links, leaving it, and how quickly it follows a drag. Parts: wide, today, phone, link.
 import { launch, wanted } from './browser.mjs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
 const browser = await launch();
@@ -67,6 +67,17 @@ if (wanted('wide')) {
   await page.waitForTimeout(2500);
   check((await page.evaluate(() => window.hg.spread())) === null && (await shown(page, 'borders-fill')), 'closing brings the colours back');
   check(!/farming/.test(await text(page, 'precision')) && !/spread/.test(await page.evaluate(() => location.hash)), 'and the words and the link');
+  await page.close();
+}
+
+if (wanted('today')) {
+  // Farmed land without a dated place near it, and land without crops.
+  const page = await open({ width: 1280, height: 800 }, '#2026/60,56,3&spread=farming');
+  await subject(page);
+  const crops = await tap(page, [44, 53]);
+  check(/Cropland (by AD 1|from about)[^.]*\(estimate\)/.test(crops) && /HYDE 3\.3 \(CC BY 3\.0\)/.test(crops), `cropland's card: ${crops.slice(0, 400)}`);
+  const bare = await tap(page, [80, 65]);
+  check(/less than 1% of the land/.test(bare), `the card of land without crops: ${bare.slice(0, 400)}`);
   await page.close();
 }
 

@@ -4,7 +4,7 @@ Farming is built: how it works is in `docs/pipeline.md` (Spreads), how it looks 
 is credited in the app and `LICENSES.md`: `tests/spreads-data.test.mjs` checks it.
 
 ## Open for farming
-- No open list was found for West Africa south of the Niger, the Caribbean, Colombia, Madagascar, the Philippines and Indonesia: they stay mostly grey.
+- No open list was found for West Africa south of the Niger, the Caribbean, Colombia, Madagascar, the Philippines and Indonesia: they stay mostly grey until AD 1, when the cropland estimate begins.
 - Positions of the places picked by hand are to about a tenth of a degree.
 
 ## Later subjects, in the suggested order (each a card of its own)
