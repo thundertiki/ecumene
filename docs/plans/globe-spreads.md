@@ -1,11 +1,11 @@
-# How technologies, cultures and religions spread
+# How technologies, cultures, religions and languages spread
 
 A design session: it decides what to build and in which order, and builds nothing.
 
 ## Goal
 Pick a subject (farming, iron, writing, Buddhism, Islam, printing...) and watch it spread over the globe as the date moves.
 Ben 2026-12-27: "I'd also love for this app to be able to look at things like spread of technologies and cultures and religions. I know
-those are big builds."
+those are big builds." Then: "And languages for that matter; and anything else that would be interesting".
 
 ## Facts
 - The map shows one thing now, who holds or lives on the land. A spread is a second subject over or in place of it, and it overlaps:
@@ -19,6 +19,17 @@ those are big builds."
   - Languages: Glottography has open areas for some 5,300 languages, at contact and today, not over time.
   - Chronogaia and HistoryOfAtlas try similar things: look at them first.
 - Writing and printing: nothing searched yet.
+
+## Candidates (ideas, sources not checked)
+| Kind | Subjects |
+|---|---|
+| Ideas and faith | Buddhism, Christianity, Islam, printing, universities, votes for women, the end of slavery |
+| Languages and writing | Indo-European, Bantu, Austronesian, Arabic, Latin; alphabets, Chinese characters |
+| Food and animals | farming, the horse, maize and potatoes after 1492, coffee, tea, sugar |
+| Technology | bronze, iron, the wheel, paper, gunpowder, railways, electricity |
+| Sickness | the Black Death, smallpox in the Americas, cholera, the flu of 1918 |
+| Movement and trade | the Silk Road, the slave trade, the Polynesian voyages, the great migrations of the 1800s |
+| Towns | the largest cities by date |
 
 ## To settle
 1. What a spread looks like: an area that grows, dated first places with a front between them, routes, or a mix. Mock up two or three on the real map.
