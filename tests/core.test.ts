@@ -138,7 +138,7 @@ describe('borders', () => {
     expect(pickBorders({ y: -3399 }, man)).toMatchObject({ file: 's/bc3400.json', at: -3399, snapshotYear: -3999 });
     expect(pickBorders({ y: 0 }, man)).toMatchObject({ file: 's/bc3400.json', at: 0, snapshotYear: -499 });
     expect(pickBorders({ y: 1885, m: 12 }, man)).toMatchObject({ file: 's/1.json', at: 1885, snapshotYear: 1880 });
-    expect(precisionText(pickBorders({ y: 1250 }, man), { y: 1250 })).toBe('Borders in 1250 · peoples c. 500 BC');
+    expect(precisionText(pickBorders({ y: 1250 }, man), { y: 1250 })).toBe('Borders in 1250 · peoples c. 500 BC or earlier');
   });
   it('knows what is on the map on a date', () => {
     const p = pickBorders({ y: 0 }, man);

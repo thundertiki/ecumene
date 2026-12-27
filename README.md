@@ -6,7 +6,7 @@ name at that time, its status and capital (from 1886), and a Wikipedia summary.
 
 - Before 1886: the states of the chosen year ([Cliopatria](https://github.com/Seshat-Global-History-Databank/cliopatria),
   from 3400 BC), and where there are none, peoples and cultures in fainter colours from the nearest earlier of about 40
-  world maps ([historical-basemaps](https://github.com/aourednik/historical-basemaps)).
+  world maps ([historical-basemaps](https://github.com/aourednik/historical-basemaps)), or from an older one where that is empty.
 - 1886 to 2019: borders change on the exact day ([CShapes 2.0](https://icr.ethz.ch/data/cshapes/)).
 - From 2020: present-day borders ([Natural Earth](https://www.naturalearthdata.com/)).
 - Guided tours: the fall of Rome, the Mongol Empire, World War I and the breakup of the USSR, stop by stop on the map.

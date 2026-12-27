@@ -1,15 +1,15 @@
-// Borders before 1886: Cliopatria's states year by year, and in the land they leave empty the peoples and cultures of the
-// nearest earlier historical-basemaps snapshot. Every shape gets the years it shows in (`s` to `e`, astronomical), worked
+// Borders before 1886: Cliopatria's states year by year, and under them the peoples and cultures of the nearest earlier
+// historical-basemaps snapshot; where that is empty too, the peoples of older ones (up to BORROW years). Every shape gets the years it shows in (`s` to `e`, astronomical), worked
 // out here, so the app only filters. Run after build.mjs, which leaves the simplified snapshots in raw/a/, and state-titles.mjs.
 //
 // Writes public/data/borders/s/*.json (one file per era), a/*.json (snapshots older than the first state), index.json,
 // presence.json (when each name is on the map), states.json (articles) and old-names.json (what a snapshot's name in an
 // old share link points to now).
 import mapshaper from 'mapshaper';
-import { feature } from 'topojson-client';
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { assignInks, touchingKeys } from '../src/palette.ts';
-import { CELLS, cellsOf, rowOf, weight } from './raster.mjs';
+import { CELLS, WIDTH, rowOf, weight } from './raster.mjs';
+import { calledIn, cellsOf, cut, deepest, km2, overrides, peoples, placeOf, shapesOf, within, wrongIn } from './peoples.mjs';
 
 const OUT = 'public/data';
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -22,10 +22,13 @@ const group = (list, keyOf) => {
 /** First years of the files: each covers the years up to the next, at about a megabyte or less. */
 const ERAS = [-999, 1, 500, 800, 1000, 1200, 1400, 1550, 1700, 1800, 1850];
 const LAST = 1885;
-/** A snapshot shape shows while states cover at most this share of it. */
+/** A snapshot's state shows while Cliopatria's states cover at most this share of it. A people shows while any of its land is free. */
 const COVERED = 0.3;
+/** How many years a people on an old map may stand in where newer maps show nobody. `reach` in the overrides goes further by name. */
+const BORROW = 400;
+/** The least free land, in grid cells away from its edge (some 600 km² each), for a covered people and for a borrowed one. */
+const ROOM = 4, ROOM_OLD = 12;
 
-const overrides = json('pipeline/state-overrides.json');
 const manifest = json(`${OUT}/borders/index.json`);
 const slices = json('pipeline/raw/a/index.json');
 const articles = json(`${OUT}/entities.json`);
@@ -53,68 +56,134 @@ for (const [name, theirs] of Object.entries(overrides.same)) if (!byName.has(the
 const sameAs = (name) => byName.get(overrides.same[name]) ?? [...new Set([...(byName.get(name) ?? []), ...(articles[name] ? byTitle.get(articles[name].title) ?? [] : [])])];
 
 // ---------- Peoples: which snapshot shapes show in which years ----------
-const changes = [...new Set([FIRST, ...states.flatMap((x) => [x.s, x.e + 1]), ...slices.map((x) => x.year)])]
+const reachOf = (name) => overrides.reach[name] ?? BORROW;
+const edges = [overrides.drop, overrides.rename].flatMap((o) => Object.values(o).flatMap((v) => (Array.isArray(v[0]) ? v : [v])))
+  .concat(overrides.places.flatMap((r) => [r.drop, r.years].filter(Boolean)))
+  .flatMap(([a, b]) => [a, b === null ? null : b + 1]).filter((y) => y !== null);
+const reaches = [BORROW, ...Object.values(overrides.reach)];
+const changes = [...new Set([FIRST, ...states.flatMap((x) => [x.s, x.e + 1]), ...slices.flatMap((x) => [x.year, ...reaches.map((r) => x.year + r + 1)]), ...edges])]
   .filter((y) => y >= FIRST && y <= LAST).sort((a, b) => a - b);
-const within = (y, [from, to]) => (from === null || y >= from) && (to === null || y <= to);
-const people = [], oldNames = {}, owner = new Int32Array(CELLS);
-let slice, shapes, runs;
+const loaded = new Map();
+const shapesIn = (slice) => loaded.get(slice) ?? loaded.set(slice, shapesOf(slice.file).map((x, i) => {
+  const cells = cellsOf(x.geometry);
+  let all = 0;
+  for (const c of cells) all += weight[rowOf(c)];
+  return { ...x, id: `${slice.year}/${i}`, year: slice.year, cells, all, known: sameAs(x.name) };
+})).get(slice);
+const people = [], oldNames = {}, owner = new Int32Array(CELLS), taken = new Int32Array(CELLS), inShape = new Uint8Array(CELLS);
+const last = new Map(); // shape -> its latest run
+/** The cells of a shape with neither a state nor, for a borrowed shape, a newer people on them; and how many of those are not at an edge. */
+function freeOf(x, borrowed) {
+  const free = x.cells.filter((c) => owner[c] < 0 && !(borrowed && taken[c]));
+  for (const c of free) inShape[c] = 1;
+  let core = 0;
+  for (const c of free) if (inShape[c - 1] && inShape[c + 1] && inShape[c - WIDTH] && inShape[c + WIDTH]) core += weight[rowOf(c)];
+  for (const c of free) inShape[c] = 0;
+  return { free, core };
+}
+/** The places of a run's name: one cell deep in its free land for as long as it stays there. */
+function placeName(run, y, free) {
+  const now = run.names.at(-1);
+  if (now?.size === free.length && now.sum === free.reduce((a, c) => a + c, 0)) return;
+  const best = deepest(free).deep;
+  const size = free.length, sum = free.reduce((a, c) => a + c, 0);
+  if (now) {
+    for (const c of free) inShape[c] = 1;
+    const both = now.free.filter((c) => inShape[c]);
+    for (const c of free) inShape[c] = 0;
+    const d = both.length ? deepest(both) : { deep: 0 };
+    if (d.deep >= 0.6 * Math.max(best, now.best)) return void Object.assign(now, { free: both, cell: d.cell, size, sum, best: Math.max(best, now.best) });
+  }
+  run.names.push({ from: y, free, cell: deepest(free).cell, size, sum, best });
+}
 for (const [i, y] of changes.entries()) {
   const until = (changes[i + 1] ?? LAST + 1) - 1;
-  const now = slices.filter((x) => x.year <= y).at(-1);
-  if (now !== slice) {
-    slice = now;
-    const topo = json(`pipeline/raw/a/${now.file}`);
-    shapes = feature(topo, topo.objects.borders).features.filter((f) => f.geometry && f.properties.NAME.trim())
-      .map((f) => ({ geometry: f.geometry, p: f.properties, cells: cellsOf(f.geometry), known: sameAs(f.properties.NAME) }));
-    runs = new Map();
-  }
+  const slice = slices.filter((x) => x.year <= y).at(-1), shapes = shapesIn(slice);
   owner.fill(-1);
   const alive = states.filter((x) => x.s <= y && x.e >= y);
   alive.forEach((x, k) => { for (const c of x.cells) owner[c] = k; });
   const aliveNames = new Set(alive.map((x) => x.n)), shown = new Set(), hidden = [];
+  taken.fill(0);
+  const placed = [];
+  const place = (x) => { placed.push(x); for (const c of x.cells) taken[c] ||= placed.length; };
+  const show = (x, n, of, free, old, over = []) => {
+    const cutBy = over.map((o) => o.id).join(), was = last.get(x);
+    let run = was;
+    if (!(was?.e === y - 1 && was.n === n && was.of[0] === of && was.old === old && was.cutBy === cutBy)) {
+      run = { x, geometry: x.geometry, n, s: y, of: of ? [of] : [], key: of ?? n, snap: x.year, old, over, cutBy, names: [], covered: false };
+      last.set(x, run);
+      people.push(run);
+    }
+    run.e = until;
+    if (free.length < x.cells.length * 0.98) run.covered = true;
+    placeName(run, y, free);
+  };
   for (const x of shapes) {
     const over = new Map();
-    let all = 0, covered = 0;
+    let covered = 0;
     for (const c of x.cells) {
-      const w = weight[rowOf(c)];
-      all += w;
       if (owner[c] < 0) continue;
+      const w = weight[rowOf(c)];
       covered += w;
       over.set(owner[c], (over.get(owner[c]) ?? 0) + w);
     }
-    const { NAME } = x.p;
+    const { name } = x;
     // Cliopatria's own dates win for a state it has: the snapshot's copy only stands in for the time before.
-    const gone = x.known.length && !overrides.keep.includes(NAME) && y >= Math.min(...x.known.map((k) => k.s));
-    const dropped = NAME in overrides.drop && within(y, overrides.drop[NAME]);
-    if (covered / all > COVERED || gone || dropped) { hidden.push({ NAME, over, all, known: x.known }); continue; }
-    const n = overrides.rename[NAME]?.find(([a, b]) => within(y, [a, b]))?.[2] ?? NAME;
-    // "Part of X" only while X is not known to be gone.
-    const master = x.p.SUBJECTO && x.p.SUBJECTO !== NAME && !overrides.noSubject.includes(NAME) ? x.p.SUBJECTO : undefined;
-    const masterStates = master ? sameAs(master) : [];
-    const of = master && (!masterStates.length || masterStates.some((k) => k.s <= y && k.e >= y)) ? master : undefined;
-    const last = runs.get(x);
-    if (last?.e === y - 1 && last.n === n && last.of[0] === of) last.e = until;
-    else {
-      const run = { geometry: x.geometry, n, s: y, e: until, of: of ? [of] : [], key: of ?? n, snap: slice.year, was: NAME };
-      runs.set(x, run);
-      people.push(run);
+    const gone = x.known.length && !overrides.keep.includes(name) && y >= Math.min(...x.known.map((k) => k.s));
+    const { free, core } = freeOf(x, false);
+    const room = covered / x.all <= COVERED || (peoples.has(name) && core >= ROOM);
+    if (!room || gone || wrongIn(x, y)) {
+      hidden.push({ name, over, all: x.all, known: x.known });
+      // Hidden by states, it still says who lived there: nobody older shows at its edges.
+      if (!gone && !wrongIn(x, y) && peoples.has(name)) place(x);
+      continue;
     }
-    shown.add(NAME);
-    if (n !== NAME) (oldNames[NAME] ??= []).push([y, n]);
+    const n = calledIn(x, y);
+    // "Part of X" only while X is not known to be gone.
+    const master = x.subject && x.subject !== name && !overrides.noSubject.includes(name) ? x.subject : undefined;
+    const masterStates = master ? sameAs(master) : [];
+    show(x, n, master && (!masterStates.length || masterStates.some((k) => k.s <= y && k.e >= y)) ? master : undefined, free, false);
+    place(x);
+    shown.add(name);
+    if (n !== name) (oldNames[name] ??= []).push([y, n]);
+  }
+  // Peoples of older maps in what is still empty, the newest first; of one map the smaller ones first, as the others give way.
+  for (const old of slices.filter((s) => s.year < slice.year && s.year >= y - Math.max(...reaches)).reverse()) {
+    for (const x of shapesIn(old).filter((x) => peoples.has(x.name) && y - old.year <= reachOf(x.name)).sort((a, b) => a.all - b.all)) {
+      if (x.known.length || wrongIn(x, y) || aliveNames.has(calledIn(x, y))) continue;
+      const { free, core } = freeOf(x, true);
+      if (core < ROOM_OLD) continue;
+      const by = new Map();
+      for (const c of x.cells) if (taken[c]) by.set(taken[c], (by.get(taken[c]) ?? 0) + 1);
+      show(x, calledIn(x, y), undefined, free, true, [...by].filter(([, cells]) => cells > 2).map(([k]) => placed[k - 1]).sort((a, b) => (a.id < b.id ? -1 : 1)));
+      place(x);
+    }
   }
   // Where a snapshot name that is no longer drawn has gone: its own state, else the state that covers most of it.
-  for (const [NAME, parts] of group(hidden, (x) => x.NAME)) {
-    if (shown.has(NAME) || aliveNames.has(NAME)) continue;
+  for (const [name, parts] of group(hidden, (x) => x.name)) {
+    if (shown.has(name) || aliveNames.has(name)) continue;
     const own = parts[0].known.find((k) => k.s <= y && k.e >= y);
     const over = new Map();
     let all = 0;
     for (const p of parts) { all += p.all; for (const [k, w] of p.over) over.set(k, (over.get(k) ?? 0) + w); }
     const [k, w] = [...over].sort((a, b) => b[1] - a[1])[0] ?? [];
     // The state it led to before keeps it while it still holds a fair part (France during the Hundred Years' War).
-    const list = (oldNames[NAME] ??= []), before = list.at(-1)?.[1];
+    const list = (oldNames[name] ??= []), before = list.at(-1)?.[1];
     const stays = [...over].some(([i, v]) => alive[i].n === before && v / all > COVERED / 2);
     list.push([y, own?.n ?? (stays ? before : w / all > COVERED / 2 ? alive[k].n : null)]);
   }
+}
+{
+  // Borrowed shapes give way to those of newer maps.
+  const cuts = new Map(), jobs = people.filter((r) => r.over.length);
+  for (const r of jobs) {
+    const id = `${r.x.id}|${r.cutBy}`;
+    if (!cuts.has(id)) cuts.set(id, await cut(r.geometry, r.over.map((o) => o.geometry)));
+    r.geometry = cuts.get(id);
+  }
+  const gone = people.filter((r) => !r.geometry).length;
+  people.splice(0, people.length, ...people.filter((r) => r.geometry));
+  console.log(`${cuts.size} cuts for ${jobs.length} borrowed shapes, ${gone} left without land`);
 }
 
 // ---------- One file per era ----------
@@ -130,6 +199,25 @@ async function measure(list) {
 }
 const all = [...people, ...states]; // states last: drawn over the peoples
 await measure(all);
+// The name of a people that states or newer maps partly cover stands in what is free of it: [from year, x, y, km²], ...
+for (const r of people) if (r.covered) {
+  r.at = r.names.map((t) => [t.from, ...placeOf(t.cell).map((c) => Math.round(c * 100) / 100), km2(t.free)]);
+  r.a = Math.max(...r.at.map((t) => t[3]));
+}
+// A borrowed people is not named again close to where a newer map, or a larger piece, has its name already.
+{
+  const placesOf = (r) => (Array.isArray(r.at[0]) ? r.at.map((t, i) => ({ from: t[0], to: (r.at[i + 1]?.[0] ?? r.e + 1) - 1, x: t[1], y: t[2], a: t[3], t })) : [{ from: r.s, to: r.e, x: r.at[0], y: r.at[1], a: r.a }]);
+  const near = (p, q) => Math.hypot((p.x - q.x) * Math.cos((p.y * Math.PI) / 180), p.y - q.y) < 14;
+  for (const same of group(people, (r) => r.n).values()) {
+    const kept = [];
+    for (const r of same.sort((a, b) => a.old - b.old || b.a - a.a)) {
+      const mine = placesOf(r), fine = mine.filter((p) => !r.old || !kept.some((q) => near(p, q) && Math.min(p.to, q.to) - Math.max(p.from, q.from) >= (p.to - p.from) / 2));
+      kept.push(...fine);
+      // A gap in the list: the name rests until the next entry (no place given).
+      if (fine.length < mine.length) r.at = mine.map((p) => (fine.includes(p) ? [p.from, p.x, p.y, p.a] : [p.from]));
+    }
+  }
+}
 for (const dir of ['a', 's']) rmSync(`${OUT}/borders/${dir}`, { recursive: true, force: true }), mkdirSync(`${OUT}/borders/${dir}`);
 const files = [];
 const starts = [FIRST, ...ERAS];
@@ -141,7 +229,7 @@ for (const [i, from] of starts.entries()) {
     type: 'FeatureCollection',
     features: list.map((x) => ({
       type: 'Feature', geometry: x.geometry,
-      properties: { n: x.n, s: x.s, e: x.e, a: x.a, at: x.at, key: x.key, ...(x.of.length && { of: x.of.join(', ') }), ...(x.snap !== undefined && { snap: x.snap }) },
+      properties: { n: x.n, s: x.s, e: x.e, a: x.a, at: x.at, key: x.key, ...(x.of.length && { of: x.of.join(', ') }), ...(x.snap !== undefined && { snap: x.snap }), ...(x.old && { old: 1 }) },
     })),
   };
   const out = await mapshaper.applyCommands('-i borders.json -o out.json format=topojson quantization=25000', { 'borders.json': fc });
@@ -178,7 +266,18 @@ for (const { file, topo } of topos) {
 // ---------- The rest ----------
 // Snapshots older than the first state still show on their own.
 const early = slices.filter((x) => x.year < FIRST);
-for (const x of early) copyFileSync(`pipeline/raw/a/${x.file}`, `${OUT}/borders/a/${x.file}`);
+for (const x of early) {
+  const shapes = shapesOf(x.file).filter((f) => !wrongIn(f, x.year)).map((f) => ({ ...f, n: calledIn(f, x.year) }));
+  await measure(shapes);
+  const largest = [...group(shapes, (f) => f.n).values()].map((same) => same.reduce((a, b) => (b.a > a.a ? b : a)));
+  const collection = (features) => ({ type: 'FeatureCollection', features });
+  const out = await mapshaper.applyCommands('-i borders.json labels.json combine-files -o out.json format=topojson quantization=1e5 target=*', {
+    'borders.json': collection(shapes.map((f) => ({ type: 'Feature', geometry: f.geometry, properties: { NAME: f.n, SUBJECTO: f.subject, BORDERPRECISION: f.precision } }))),
+    'labels.json': collection(largest.map((f) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: f.at }, properties: { NAME: f.n, area: f.a } }))),
+  });
+  writeFileSync(`${OUT}/borders/a/${x.file}`, String(out['out.json']));
+  x.names = new Set(shapes.map((f) => f.n));
+}
 manifest.tierA = early.map((x) => ({ year: x.year, file: `a/${x.file}` }));
 manifest.states = {
   from: FIRST, files,
@@ -190,10 +289,7 @@ writeFileSync(`${OUT}/borders/index.json`, JSON.stringify(manifest));
 
 // presence: name -> [years its shape on the map changes, last year]. State runs and people runs of one name are joined.
 const presence = {};
-for (const x of early) for (const g of json(`pipeline/raw/a/${x.file}`).objects.borders.geometries) {
-  const n = g.properties?.NAME?.trim();
-  if (n) (presence[n] ??= { y: new Set(), e: -Infinity }).y.add(x.year);
-}
+for (const x of early) for (const n of x.names) (presence[n] ??= { y: new Set(), e: -Infinity }).y.add(x.year);
 for (const x of [...all].sort((a, b) => a.s - b.s)) {
   const o = (presence[x.n] ??= { y: new Set(), e: -Infinity });
   // A people's shape stays the same for a whole snapshot: only the year it (re)appears counts.

@@ -1,0 +1,527 @@
+# Names of peoples and cultures on the old maps (historical-basemaps), one per line: the only ones states.mjs lends to later years
+# whose own map leaves the land empty. States, colonies, cultures that had ended and modern bodies stay out.
+A'i Cofán/Kofán
+A'uwe
+Abnaki
+Aboriginal Tasmanians
+Acaxea
+Achagua
+Achuar
+Achumawi
+Ainu
+Ainus
+Akaitcho
+Akan
+Akatziri
+Akawaio/Akawayo
+Akwê
+Alabama
+Alawa
+Algonquin
+Alyawarre
+Amahuaca
+Amazon hunter-gatherers
+Amorúa
+Anasazi
+Andean hunter-gatherers
+Andegerebenha
+Anishinabewaki ᐊᓂᔑᓈᐯᐗᑭ
+Apache
+Aparai
+Apyãwa
+Arabian pastoral nomads
+Arabs
+Arameans
+Araona
+Arapaho
+Arctic marine mammal hunters
+Arikara
+Arrernte
+Ashaninka
+Asheninka
+Assiniboin
+Atakapa
+Athabascan
+Australian aboriginal hunter-gatherers
+Austro-Asiatic rice cultures
+Austronesians
+Awaeté (Asurini of the Xingu)
+Awajún
+Awá
+Baltic tribes
+Bantu peoples
+Barasano/Panenoá
+Bashkirs
+Basques
+Bedouins
+Bega
+Beja people
+Berber Tribes
+Berbers
+Betoy
+Binbinga
+Blackfoot
+Blemmyes
+Bodéwadmiakiwen (Potawatomi)
+Boe
+Boii
+Bora
+Brushed Pottery culture
+Bularnu
+Burmese
+Caddo
+Cahitas
+Cahulia
+Caloosahatchee culture
+Caribbean hunter-gatherers
+Catawba
+Caucasian Alans
+Cayubaba
+Cayuse
+Celtiberians
+Celts
+Chamicuro
+Chapra
+Chatot
+Chehalis
+Cherokee
+Cheyenne
+Chickasaw
+Chinook
+Chiricahua
+Chisos
+Chitonahua/Murunahua
+Choctaw
+Chtimacha
+Chuds
+Chukchi
+Chumash
+Cimerians
+Coahuiltec
+Coast Salish
+Cochimí
+Comanche
+Coos, Lower Umpqua, Siuslaw
+Costanoan
+Cow Creek Umpqua
+Cowlitz
+Cree
+Crow
+Cuman-Kipchak confederation
+Curonians
+Cusabo
+Dacians
+Dehcho Dene
+Delaware
+Denendeh (Dënësųłinë́ Nëné)
+Donghu tribes
+Dorset
+Dravidians
+Durdzuks
+Dyo'xaiya-o-Ivo'tsa (Okaina)
+Dënéndeh
+E'ñepá
+Eastern Masurian culture
+Eastern North American hunter-gatherers
+Ecuana
+Eduria (Taiwano)
+Eeyou Istchee
+Emberá Katío/Eyabida
+Emberá/Eperara/Épera
+Enets
+Esse ejja
+Ethiopian Highland Peoples
+Ethiopian highland farmers
+Eyaq
+Fante
+Finno-Ugric taiga hunter-gatherers
+Flathead
+Fox
+Féénemɨnaa
+Ganggalida
+Garawa
+Germanic tribes
+Gharra
+Gros Ventre
+Guachimis
+Guahibo/Hiwi
+Guajajara
+Guamar / Pecchichitane
+Gunindiri
+Gwitch'in Settlement Region
+Günün a atük (Günün a küna)
+Harakbut
+Havasupai
+Hi Ui (Pame/Chichimeco Jonaz)
+Hitchiti
+Hoocąk (Ho-Chunk)
+Hopi
+Hopie
+Hoti
+Huancas
+Huasteco/Teenek
+Huni Kuin
+Huron
+Ikitu
+Illinois
+Illyrians
+Imbangala
+Inikana/Kukama Kukamiria/Kokama
+Inuit
+Inupiaq
+Inuvialuit
+Iowa
+Iranian pastoralists
+Iron Age megalith cultures
+Iroquois
+Iskonawa
+Jicarilla
+Juhup-Yuju/Yuhupdëh
+Ka'apor
+Kacha Edze (Urarina)
+Kaingang
+Kakataibo
+Kalapuya
+Kali
+Kalina/Kariña
+Kalispel
+Kalkadoon
+Kambeba/Omagua
+Kamia
+Kandozi
+Kansa
+Kapanawa
+Karangura
+Karapana/Muteamasa
+Karelians
+Karijona
+Karluks
+Karuk
+Kaska Dena Kayeh
+Kaskaskia
+Kawahsu
+Kaxixó
+Kaytej
+Khanty
+Khitans
+Khoisan
+Khundzi
+Kichwa (Amazónico)
+Kichwa Lamista
+Kichwa del Río Napo
+Kichwa del Río Pastaza
+Kichwa del Río Tigre
+Kiikaapoi (Kickapoo)
+Kijkitat
+Kiowa
+Klamath
+Knucati
+Krenyê
+Kubéwa/Cubeo
+Kukatj
+Kurs
+Kurykans
+Kwakwaka'wakw
+K’asho Got’ine
+K’áálǫ Got’ine
+La Tène culture
+Leks
+Lipan
+Lokono (Arawak)
+Luiseno
+Macuxi
+Madija
+Magüta/Ticuna
+Mahican
+Maijuna
+Maiou
+Maize farmers
+Malay
+Malays
+Mandan
+Mandes
+Manioc farmers
+Mapuche
+Mara
+Mari
+Marubo
+Mashco Piro
+Matawai
+Matsigenka
+Matsés (Mayoruna)
+Mauri
+Maxakalí
+Maya Yucateco
+Mayangna
+Mayi-Kutuna
+Mayi-Yapi
+Mbya
+Mehin
+Menominee
+Menomini
+Mescalero
+Meškwahki·aša·hina (Fox)
+Mi'kma'ki
+Miami
+Miranha
+Miskito
+Missouri
+Mithaka
+Miwok
+Mixtecs
+Modoc
+Mogollon
+Mojeño
+Molalla
+Mon-Khmer
+Mongols
+Montagnais Innu
+Mopan
+Mordvinians
+Movima
+Muina Murui / Murui-Muinanɨ
+Muisca
+Mundurukânia (Wuy jugu)
+Muskogee
+Muteamasa (Karapanã)
+Myaamia
+Na-cho Nyak Dun
+Nahua ( Morelos, Puebla, Tlaxcala, Veracruz, Hidalgo, San Luis Potosi)
+Nakako
+Naniaho
+Nanti
+Naskapi Innu
+Natchez
+Navaho
+Navajo
+Nawa
+Nenets
+Nez Perce
+Ngamini
+Nganasan
+Ngandi
+Ngandji
+Nguburinji
+Nisqually
+Nitassinan (Innu)
+Nonuya
+Norsemen
+North American Pacific foraging, hunting and fishing peoples
+Northern Paiute
+Northmen
+Nunatsiavut
+Nunavik
+Nunggubuyu
+Nükak Makü
+Obiwa
+Oghuz
+Omaha
+Oromo
+Osage
+Oto
+Očhéthi Šakówiŋ
+Pacahuara
+Paleo-Inuit
+Paleo-Koreans
+Paleo-Siberian hunter-gatherers
+Pampas cultures
+Papago
+Papuan
+Papuan neolithic farmers
+Papuans
+Parikwene
+Patagonian shellfish and marine mammal hunters
+Patamona/Ingarikó
+Patwin
+Pawnee
+Pech
+Pechenegs
+Pemón
+Pennacook
+Peoria
+Peshemegs
+Pewa
+Pima
+Pit River
+Pitta-Pitta
+Plain bison hunters
+Plain-Pottery culture
+Plateau fichers and hunter gatherers
+Pocumtuk
+Polyanians
+Pomo
+Ponca
+Potawatomi
+Proto-Altaic pastoralists
+Proto-Slavs
+Proto-Thai cultures
+Proto-Tibetan cultures
+Prussians
+Puinave
+Purehno
+Puri
+Q'eqchi'
+Quapaw
+Quechua
+Quinault
+Riro
+S'Klallam
+Saami
+Sabines
+Sabirs
+Saces
+Saharan Nomadic Tribes
+Saharan pastoral nomads
+Sahtu
+Sahtu Dene and Metis
+Sahtú Got’ine
+Sambian-Nothangian culture
+Sami
+Samis
+Santee
+Sapara
+Sarmates
+Sataré-Mawé
+Sauk and Meskwaki
+Saunan
+Savanna hunter-gatherers
+Saxons
+Scythians
+Serano
+Shasta
+Shawanaua
+Shawandasse Tula (Shawanwaki/Shawnee)
+Shawi
+Shawnee
+Shellfish gatherers
+Shipibo-Konibo
+Shita Got’ine
+Shiwiar
+Shiwilu
+Shoshoni
+Shuar-Wampis
+Siberians
+Siekopa’aiInte/Aido-Pãi (Secoya)
+Sinic
+Siria-masã (Siriano)
+Sirionó
+Slavic tribes
+Slavonic tribes
+Slavs
+So'to (Yekuana)
+Sotho
+Southern Paiute
+Spokane
+Stillaguamish
+Subarctic forest hunter-gatherers
+Suspiaq
+Susquehanna
+Swedes
+Sámi
+S’atsoyaha (Yuchi)
+T'atsaot'ine
+Taiwanese Tribes
+Takelma
+Tamalipueca
+Tanimuka
+Tano
+Tapachulteco (mixe-zoque)
+Tekohá (Guarani)
+Tekohá (Ñandeva - Avá Guaraní)
+Tenetehara (Tembé)
+Tenimo
+Tepehuane
+Teton
+Thai
+Thule
+Timotes
+Tinigua
+Tlinoit
+Toboso
+Tolowa Dee-ni’
+Tonkawa
+Touareg
+Trio/Wü tarëno
+Tsase/Piapoco
+Tuareg Nomadic Tribes
+Tuaregs
+Tulalip
+Tungus
+Tungusic Tribes
+Tunica
+Tupis
+Turcik tribes
+Tutelo
+Tłı̨chǫ Ndè
+U'wa
+Ukarãngmã
+Ulwas
+Umatilla
+Umurecoómajá (Tatuyo)
+Unangam Tanangin (Unangax̂ /Aleut)
+Ute
+Uwottüja
+Vedic Aryans
+Waanyi
+Waiwai
+Wakabunga
+Wakaya
+Wakuenai/Walimanai (Kuripako)
+Walapai
+Walimanai (Baniwa)
+Wallmapu (Mapuche)
+Wambaya
+Wanano/Kotiria
+Wangkamana
+Wangkangurru
+Wankarani
+Waorani
+Warao
+Wari
+Warluwarra
+Warumungu
+Wayana
+Waípinõmakã (Bará)
+West African cereal farmers
+Western Masurian culture
+Wichita
+Winebago
+Wintʰu• Po•m (Northern Wintu)
+Xakriabá
+Xecora
+Xixime
+Yakima
+Yalarrnga
+Yaminawá
+Yanam (Ninam)
+Yanesha
+Yankontai
+Yankton
+Yankuntjatjara
+Yanomami
+Yanyuwa
+Yarluyandi
+Yaruro/Pumé
+Yavapai
+Yayoi
+Ye"pâ-masa
+Yihamwo (Yagua)
+Yine
+Yokuts
+Yolngu
+Yuchi
+Yudjá
+Yukagir
+Yuma
+Yup'ik & Cup'ik
+Yurí
+Zacatecs
+ZioBain (Siona)
+Zo’é
+Zuni
+kòréβahώ (korebaju/Koreguaje)
+pʌʌsíʌhʌ (Andoque/Paasiaja)
+Ãwa
+ᏣᎳᎫᏪᏘᏱ Tsalaguwetiyi (Cherokee, East)
+ᒋᑦ ᐊᔅᒋᓄᐤ St'aschinuw (Naskapi)
+𐓏𐒰𐓓𐒰𐓓𐒷  𐒼𐓂𐓊𐒻  𐓆𐒻𐒿𐒷  𐓀𐒰^𐓓𐒰^(Osage)

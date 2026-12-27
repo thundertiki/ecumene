@@ -25,10 +25,17 @@ function yearly(topo: Topology): Layers {
   const borders = feature(topo, topo.objects.borders) as unknown as FeatureCollection;
   const labels: Feature[] = [];
   borders.features.forEach((f, id) => {
-    const { n, s, e, a, at, c, of, snap } = f.properties!;
+    const { n, s, e, a, at, c, of, snap, old } = f.properties!;
     f.id = id;
-    f.properties = { NAME: n, start: s, end: e, area: a, _c: INKS[c], ...(of && { SUBJECTO: of }), ...(snap !== undefined && { snap }) };
-    labels.push({ type: 'Feature', geometry: { type: 'Point', coordinates: at }, properties: { ...f.properties, _name: n } });
+    f.properties = { NAME: n, start: s, end: e, area: a, _c: INKS[c], ...(of && { SUBJECTO: of }), ...(snap !== undefined && { snap }), ...(old && { old: true }) };
+    // One place, or for a people that others partly cover a list: [from year, x, y, km² free of them], without a place while
+    // the same name stands close by.
+    const places: number[][] = Array.isArray(at[0]) ? at : [[s, ...at, a]];
+    places.forEach(([start, x, y, area], i) => {
+      if (x === undefined) return;
+      const end = i + 1 < places.length ? places[i + 1][0] - 1 : e;
+      labels.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [x, y] }, properties: { ...f.properties, start, end, area, _name: n } });
+    });
   });
   return { borders, labels: { type: 'FeatureCollection', features: labels } };
 }

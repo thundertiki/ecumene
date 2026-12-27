@@ -4,7 +4,8 @@ const HTML = `
 <p>Pick a date to see the world's political borders at that moment. Tap a country for details.</p>
 <p><b>How precise is it?</b> Before 1886 the map shows the states of the year you pick. Where no state is
 recorded, it shows peoples and cultures in fainter colours: their areas are rough and come from the nearest earlier of
-about 40 world maps. Land without colour has no entry, which does not mean nobody lived there. From 1886 to 2019 borders change on the exact day. After 2019 the map shows
+about 40 world maps. Where that map shows nobody, a people from a map up to 400 years older stands in, fainter still (the Tuareg
+from one further back); its card says how old. Land without colour has no entry, which does not mean nobody lived there. From 1886 to 2019 borders change on the exact day. After 2019 the map shows
 present-day borders. Ancient borders are approximate.</p>
 <h3>Sources</h3>
 <ul>

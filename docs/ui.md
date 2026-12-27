@@ -36,7 +36,9 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - Dark sea, twelve muted inks for countries (`src/palette.ts`), ivory text, brass (`--accent`) only for what is chosen,
   active or the main action. Newsreader for headings and the date, DM Sans for the rest. Values: `:root` in `style.css`.
 - Before 1886 peoples and cultures are drawn at 40% under the states, with thin lines and paler names that give way to
-  states' names, since their areas are rough. The words under the date say both ("Borders in 1250 · peoples c. 1200").
+  states' names, since their areas are rough. Where the date's own map shows nobody, peoples of an older one stand in at 27%.
+  A name stands in the part no state covers. The words under the date say both ("Borders in 1250 · peoples c. 1200 or
+  earlier"), and a people's card says which map it is from.
 - ‹ and › outline the 12 largest changes before 1886, as many states are redrawn in the same year there.
 - Map, bottom to top: sea (five real-depth bands from Natural Earth 10m bathymetry, darker as it gets deeper),
   faint graticule, soft coast glow, land, peoples (before 1886), countries, hill shading, lakes and rivers, borders,

@@ -23,7 +23,7 @@ export interface Mesh {
 export const dateNumber = (d: number | string | undefined): number => (d === undefined ? 0 : typeof d === 'number' ? d : Number(d.replaceAll('-', '')));
 
 const LAND = [0x34, 0x3b, 0x45];
-const [PEOPLES, STATES] = [0.4, 0.86]; // as `peoples-fill` and `borders-fill` in globe.ts
+const [OLD, PEOPLES, STATES] = [0.27, 0.4, 0.86]; // as `peoples-fill` and `borders-fill` in globe.ts
 const LAT_MAX = 85.0511;
 /** Longest side, of the whole map's width: a longer one would cut through the globe instead of bending over it. */
 export const MAX_SIDE = 1 / 36;
@@ -80,7 +80,7 @@ export function buildMesh(borders: FeatureCollection): Mesh {
     // States by year cover the peoples under them: their colour as it looks on bare land, not see-through.
     colour = dated && !people
       ? [...ink.map((c, k) => Math.round(c * STATES + LAND[k] * (1 - STATES))), 255]
-      : [...ink, Math.round(255 * (people ? PEOPLES : STATES))];
+      : [...ink, Math.round(255 * (p.old ? OLD : people ? PEOPLES : STATES))];
     const g = f.geometry;
     for (const rings of g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []) {
       const first = points.length / 2;

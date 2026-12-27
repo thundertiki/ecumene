@@ -4,7 +4,7 @@ import { HDate, isoDay, ordinal, yearLabel } from './dates';
 export interface Manifest {
   /** Snapshots from before the first states, each shown on its own. */
   tierA: { year: number; file: string }[];
-  /** Before 1886: states year by year and, in their gaps, the peoples of a snapshot. All years astronomical. */
+  /** Before 1886: states year by year and, under them, the peoples of a snapshot or of older ones. All years astronomical. */
   states: {
     from: number;
     files: { from: number; to: number; file: string }[];
@@ -23,7 +23,7 @@ export type Tier = 'A' | 'B' | 'C';
 export interface Pick {
   tier: Tier;
   file: string;
-  /** For tier A: the snapshot shown (from `states.from` on: the one the peoples come from). */
+  /** For tier A: the snapshot shown (from `states.from` on: the latest one the peoples come from). */
   snapshotYear?: number;
   /** For tier A from `states.from` on: the year to filter features by start/end. */
   at?: number;
@@ -64,7 +64,7 @@ export function onMap(p: Record<string, any>, pick: Pick): boolean {
 
 /** How exact the borders on show are, in words. */
 export function precisionText(p: Pick, date: HDate): string {
-  if (p.at !== undefined) return `Borders in ${yearLabel(p.at)} · peoples c. ${yearLabel(p.snapshotYear!)}`;
+  if (p.at !== undefined) return `Borders in ${yearLabel(p.at)} · peoples c. ${yearLabel(p.snapshotYear!)} or earlier`;
   if (p.tier === 'A') {
     if (date.y < -9999) {
       const ago = Math.round((1950 - date.y) / 1000) * 1000;

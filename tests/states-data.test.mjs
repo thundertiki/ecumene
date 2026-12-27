@@ -1,8 +1,11 @@
 // Checks the generated borders before 1886 (pipeline/states.mjs): dates, files, articles and where old names lead.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { feature } from 'topojson-client';
+import { CELLS, cellsOf, rowOf, weight } from '../pipeline/raster.mjs';
 
-const read = (f) => JSON.parse(readFileSync(new URL(`../public/data/${f}`, import.meta.url), 'utf-8'));
+const text = (f) => readFileSync(new URL(`../public/data/${f}`, import.meta.url), 'utf-8');
+const read = (f) => JSON.parse(text(f));
 const { states, tierA } = read('borders/index.json');
 const files = states.files.map((f) => ({ ...f, shapes: read(`borders/${f.file}`).objects.borders.geometries.map((g) => g.properties) }));
 const on = (y) => files.find((f) => y <= f.to).shapes.filter((p) => p.s <= y && p.e >= y);
@@ -33,6 +36,59 @@ describe('borders before 1886', () => {
       const both = [...names(y)].filter((n) => names(y, true).has(n));
       expect(both, String(y)).toEqual([]);
     }
+  });
+  it('leave no one without a place, and name nobody outside their years', () => {
+    for (const { shapes } of files) for (const p of shapes) {
+      const places = Array.isArray(p.at[0]) ? p.at : [[p.s, ...p.at]];
+      expect(places[0][0], p.n).toBe(p.s);
+      for (const [from, ...at] of places) {
+        expect(from >= p.s && from <= p.e, `${p.n} ${from}`).toBe(true);
+        if (at.length) expect(at.every(Number.isFinite), p.n).toBe(true);
+      }
+      if (p.old) expect(p.snap, p.n).toBeLessThan(p.s);
+    }
+  });
+  it('borrow peoples from older maps, never states, colonies or anybody 400 years gone', () => {
+    const peoples = new Set(text('../../pipeline/peoples.txt').split('\n'));
+    const { rename } = read('../../pipeline/state-overrides.json');
+    const was = (n) => [n, ...Object.keys(rename).filter((k) => rename[k].some(([, , to]) => to === n))];
+    for (const { shapes } of files) for (const p of shapes) if (p.old) {
+      expect(was(p.n).some((n) => peoples.has(n)), p.n).toBe(true);
+      if (p.n !== 'Tuareg') expect(p.s - p.snap, p.n).toBeLessThanOrEqual(400);
+    }
+  });
+  const covered = (features) => {
+    const grid = new Uint8Array(CELLS);
+    for (const f of features) if (f.geometry) for (const c of cellsOf(f.geometry)) grid[c] = 1;
+    return grid;
+  };
+  const shapesOf = (file) => { const topo = read(`borders/${file}`); return feature(topo, topo.objects.borders).features; };
+  it('leave little land empty', () => {
+    const land = covered(shapesOf('c/ne.json').filter((f) => f.properties.name !== 'Antarctica'));
+    for (const [y, most] of [[100, 15], [750, 17], [1250, 15], [1492, 11], [1650, 11], [1783, 11], [1860, 11]]) {
+      const grid = covered(shapesOf(files.find((f) => y <= f.to).file).filter(({ properties: p }) => p.s <= y && p.e >= y));
+      let all = 0, empty = 0;
+      for (let c = 0; c < CELLS; c++) if (land[c]) { all += weight[rowOf(c)]; if (!grid[c]) empty += weight[rowOf(c)]; }
+      expect((100 * empty) / all, String(y)).toBeLessThan(most);
+    }
+  });
+  it('have nobody on an island before the marker that says it was settled', () => {
+    const settled = read('human.json').sites.filter((s) => s.name.endsWith(' settled'));
+    expect(settled.length).toBeGreaterThanOrEqual(4);
+    const early = [];
+    const look = (file, from) => {
+      for (const f of shapesOf(file)) {
+        const near = f.geometry && settled.filter((s) => (f.properties.s ?? from) < s.t - 5); // the markers say "c."
+        if (!near?.length) continue;
+        for (const rings of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) {
+          const [x, y] = [0, 1].map((k) => (Math.min(...rings[0].map((c) => c[k])) + Math.max(...rings[0].map((c) => c[k]))) / 2);
+          for (const s of near) if (Math.hypot(x - s.lon, y - s.lat) < 5) early.push(`${s.name}: ${f.properties.n ?? f.properties.NAME} ${f.properties.s ?? from}`);
+        }
+      }
+    };
+    for (const a of tierA) look(a.file, a.year);
+    for (const f of states.files) look(f.file, f.from);
+    expect([...new Set(early)]).toEqual([]);
   });
   it('list every year with a change, once', () => {
     const starts = new Set(files.flatMap((f) => f.shapes.map((p) => p.s)).filter((y) => y > states.from));

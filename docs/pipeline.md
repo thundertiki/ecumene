@@ -34,9 +34,19 @@ Scripts in `pipeline/`, run in this order:
 - States are Cliopatria's, by year, in files by era (`borders/s/`). Each shape has the years it shows in, so the app only
   filters. Its shapes are coarse already and are not simplified. Names in brackets are an empire's total drawn again over
   its parts: left out, but the parts share its colour and say "Part of".
-- Peoples: a shape of the latest snapshot shows while states cover at most 30% of it. If Cliopatria has the same polity
-  (by name, article or `same` in `state-overrides.json`), the snapshot's shape stops when Cliopatria's first begins, so no
-  dead state is left standing. `state-overrides.json` settles the rest: `drop`, `keep`, `rename`, `noSubject`.
+- Peoples, from the snapshots, all drawn under the states (`peoples.mjs` reads and fixes the shapes):
+  - The latest snapshot's shapes show whole as long as some of their land is free of states. A state that only the snapshot
+    has goes once Cliopatria's states cover 30% of it.
+  - Land that is still empty gets the peoples of older snapshots, newest first, up to `BORROW` (400) years, cut to what newer
+    ones leave (`old` in the files: fainter on the map). Only names in `peoples.txt` are borrowed, so no dead state or colony
+    comes back. A new name on a snapshot has to be added there by hand.
+    The Tuareg reach further (`reach`): no map after 1279 has them in the Sahara.
+  - A name stands deepest in the free part: `at` is then a list of [from year, x, y, km²], one entry per place over time.
+  - If Cliopatria has the same polity (by name, article or `same`), the snapshot's shape stops when Cliopatria's first begins.
+- `state-overrides.json` settles the rest, before 3400 BC too for `drop`, `rename` and `places`: `drop`, `keep`, `rename`, `noSubject`,
+  `reach`, and `places` (wrong in one place only: no Khoisan on Madagascar, nobody on New Zealand before c. 1280).
+- Land left empty (without Antarctica): AD 100 13%, 750 16%, 1250 13%, 1492 9%, 1650 10%, 1783 7%, 1860 6%. What stays: the
+  Amazon and the Andes in 750 and 1250, Greenland's ice, and edges between coarse shapes.
 - Years are astronomical in the files (1 BC = 0); Cliopatria counts 1 BC as -1.
 - One ink per name for all of history, chosen here, so nobody changes colour between two files.
 - `old-names.json`: what a link shared before Cliopatria joined (it names a snapshot's place) opens now, by year.

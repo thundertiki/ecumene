@@ -201,11 +201,12 @@ export class Globe {
     this.map.addLayer({ id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': LAND } });
     this.map.addSource('borders', { type: 'geojson', data: empty });
     this.map.addSource('labels', { type: 'geojson', data: empty });
-    // Before 1886, under the states: peoples and cultures, fainter, as their areas are rough. Where a state overlaps one,
+    // Before 1886, under the states: peoples and cultures, fainter, as their areas are rough, and
+    // fainter still (`old`) where a map of long before stands in for one that shows nobody. Where a state overlaps one,
     // `states-ground` keeps it from showing through.
     this.map.addLayer({
       id: 'peoples-fill', type: 'fill', source: 'borders', filter: OFF,
-      paint: { 'fill-color': ['get', '_c'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 0.7, 0.4] },
+      paint: { 'fill-color': ['get', '_c'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 0.7, ['has', 'old'], 0.27, 0.4] },
     });
     this.map.addLayer({
       id: 'peoples-line', type: 'line', source: 'borders', filter: OFF, layout: { 'line-join': 'round' },
@@ -260,7 +261,7 @@ export class Globe {
         // When labels collide, larger territories keep theirs (lower sort key is placed first), states before peoples.
         'symbol-sort-key': ['-', ['case', ['has', 'snap'], 1e8, 0], ['coalesce', ['get', 'area'], 0]],
       },
-      paint: { 'text-opacity': ['case', ['has', 'snap'], 0.75, 1], 'text-color': '#f2ece1', 'text-halo-color': DARK, 'text-halo-width': 1.4, 'text-halo-blur': 0.4 },
+      paint: { 'text-opacity': ['case', ['has', 'old'], 0.62, ['has', 'snap'], 0.75, 1], 'text-color': '#f2ece1', 'text-halo-color': DARK, 'text-halo-width': 1.4, 'text-halo-blur': 0.4 },
     });
 
     // Capitals, under every other overlay: names that do not fit beside a country's name are left out.

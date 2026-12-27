@@ -532,7 +532,6 @@ Pentucket
 Pequonnock
 Persi
 Pescado
-Peshemegs
 Pilagal'ek
 Pipa Aha Macav (Mojave)
 Pisones
@@ -833,3 +832,4 @@ La Almagra culture
 Volga-Kamm
 Early combware
 Nemay
+Kashtik

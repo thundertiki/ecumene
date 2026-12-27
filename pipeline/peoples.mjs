@@ -1,0 +1,82 @@
+// The shapes of the old maps (historical-basemaps, simplified by build.mjs) with the fixes of state-overrides.json, and the
+// tools states.mjs needs to fit them together: cutting one shape by others, and finding room for a name.
+import mapshaper from 'mapshaper';
+import { feature } from 'topojson-client';
+import { readFileSync } from 'node:fs';
+import { CELLS, WIDTH, cellsOf, rowOf, weight } from './raster.mjs';
+
+const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
+export const overrides = json('pipeline/state-overrides.json');
+/** Names of peoples: the only shapes that may stand in for a later map that leaves their land empty. */
+export const peoples = new Set(readFileSync('pipeline/peoples.txt', 'utf8').split('\n').filter((l) => l && !l.startsWith('#')));
+export const within = (y, [from, to]) => (from === null || y >= from) && (to === null || y <= to);
+/** What a name on an old map is called in year `y`. */
+export const nameIn = (name, y) => overrides.rename[name]?.find(([a, b]) => within(y, [a, b]))?.[2] ?? name;
+
+const middle = (ring) => {
+  let [w, s, e, n] = [180, 90, -180, -90];
+  for (const [x, y] of ring) { w = Math.min(w, x); s = Math.min(s, y); e = Math.max(e, x); n = Math.max(n, y); }
+  return [(w + e) / 2, (s + n) / 2];
+};
+const inBox = ([x, y], [w, s, e, n]) => x >= w && x <= e && y >= s && y <= n;
+/** Twice the area of a ring, in square degrees: 0 for one that simplifying left without any land. */
+const spread = (ring) => Math.abs(ring.reduce((sum, [x, y], i) => { const [a, b] = ring[(i || ring.length) - 1]; return sum + a * y - x * b; }, 0));
+
+/**
+ * The shapes of a map: { name, geometry, subject, rule? }. Parts without land are left out. The parts of a shape that one of
+ * `places` in the overrides speaks about become a shape of their own, with that `rule`.
+ */
+export function shapesOf(file) {
+  const topo = json(`pipeline/raw/a/${file}`), out = [];
+  for (const { geometry, properties: p } of feature(topo, topo.objects.borders).features) {
+    const name = p.NAME?.trim();
+    if (!geometry || !name) continue;
+    const parts = new Map(); // rule (or none) -> polygons
+    for (const rings of geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates) {
+      if (!(spread(rings[0]) > 1e-4)) continue;
+      const rule = overrides.places.find((r) => r.names.includes(name) && inBox(middle(rings[0]), r.box));
+      (parts.get(rule) ?? parts.set(rule, []).get(rule)).push(rings);
+    }
+    for (const [rule, polygons] of parts) out.push({ name, subject: p.SUBJECTO, precision: p.BORDERPRECISION, rule, geometry: { type: 'MultiPolygon', coordinates: polygons } });
+  }
+  return out;
+}
+/** Is the shape wrong in year `y` (its state gone, nobody there yet), and what is it called then? */
+export const wrongIn = (x, y) => (x.name in overrides.drop && within(y, overrides.drop[x.name])) || (!!x.rule?.drop && within(y, x.rule.drop));
+export const calledIn = (x, y) => (x.rule?.as && within(y, x.rule.years ?? [null, null]) ? x.rule.as : nameIn(x.name, y));
+
+/** What is left of a shape's geometry after cutting out others. Crumbs go. */
+export async function cut(geometry, others) {
+  const f = (g) => ({ type: 'Feature', properties: {}, geometry: g });
+  const out = await mapshaper.applyCommands('-i a.json -erase b.json remove-slivers -o out.json format=geojson', {
+    'a.json': f(geometry), 'b.json': { type: 'FeatureCollection', features: others.map(f) },
+  });
+  const left = JSON.parse(out['out.json']);
+  const polygons = (left.features ?? left.geometries ?? [left]).map((x) => x.geometry ?? x).filter((g) => g?.coordinates?.length)
+    .flatMap((g) => (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []))
+    .filter(([ring]) => spread(ring) * Math.cos((middle(ring)[1] * Math.PI) / 180) > 0.25); // some 1,500 km²
+  return polygons.length ? { type: 'MultiPolygon', coordinates: polygons } : null;
+}
+
+// ---------- Room for a name ----------
+const depth = new Float32Array(CELLS);
+/** The cell deepest inside a set of cells, and how deep it is (in rows of the grid). */
+export function deepest(cells) {
+  for (const c of cells) depth[c] = 1e6;
+  const near = (c, around) => { for (const [d, k] of around) depth[c] = Math.min(depth[c], (depth[c + d] ?? 0) + k); };
+  const steps = (c) => { const w = weight[rowOf(c)]; return [[-1, w], [-WIDTH, 1], [-WIDTH - 1, Math.hypot(w, 1)], [-WIDTH + 1, Math.hypot(w, 1)]]; };
+  let best = cells[0];
+  for (const c of cells) near(c, steps(c)); // `cells` run from north to south, west to east
+  for (let i = cells.length - 1; i >= 0; i--) {
+    const c = cells[i];
+    near(c, steps(c).map(([d, k]) => [-d, k]));
+    if (depth[c] > depth[best]) best = c;
+  }
+  const deep = depth[best] || 0;
+  for (const c of cells) depth[c] = 0;
+  return { cell: best, deep };
+}
+/** Grid cells to square kilometres, and a cell to the place of its centre. */
+export const km2 = (cells) => { let a = 0; for (const c of cells) a += weight[rowOf(c)]; return Math.round(a * (111.32 * 360 / WIDTH) ** 2); };
+export const placeOf = (cell) => [((cell % WIDTH) + 0.5) * (360 / WIDTH) - 180, 90 - (rowOf(cell) + 0.5) * (360 / WIDTH)];
+export { cellsOf };

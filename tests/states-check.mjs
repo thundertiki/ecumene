@@ -33,7 +33,7 @@ if (wanted('map')) {
   await settle();
   let l = await layers();
   check(l.states > 30 && l.peoples > 5, `750 has states and peoples (${l.states}, ${l.peoples})`);
-  check(l.precision === 'Borders in AD 750 · peoples c. AD 700', `750 says how exact it is (${l.precision})`);
+  check(l.precision === 'Borders in AD 750 · peoples c. AD 700 or earlier', `750 says how exact it is (${l.precision})`);
   // A tap on a people, then on a state.
   for (const [at, title, meta] of [[[20, -10], 'Khoisan', 'Approximate area, from a map of c. AD 700'], [[45, 22], 'Umayyad Caliphate', 'These borders:']]) {
     const p = await page.evaluate((at) => { window.hg.globe.map.jumpTo({ center: at, zoom: 3 }); const { x, y } = window.hg.globe.map.project(at); return { x, y }; }, at);

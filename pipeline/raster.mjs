@@ -1,7 +1,7 @@
 // A coarse world grid for measuring how much of one shape others cover, without a browser. Cells are STEP degrees wide and
 // are weighted by the cosine of their latitude, so a share of cells is a share of land.
 const STEP = 0.25, W = 360 / STEP, H = 180 / STEP;
-export const CELLS = W * H;
+export const CELLS = W * H, WIDTH = W;
 export const weight = Float32Array.from({ length: H }, (_, r) => Math.cos(((90 - (r + 0.5) * STEP) * Math.PI) / 180));
 export const rowOf = (cell) => Math.floor(cell / W);
 
@@ -28,5 +28,5 @@ export function cellsOf(geometry) {
     const [x, y] = rings[0][0];
     out.add(Math.min(H - 1, Math.floor((90 - y) / STEP)) * W + Math.min(W - 1, Math.floor((x + 180) / STEP)));
   }
-  return Int32Array.from(out);
+  return Int32Array.from(out).sort();
 }
