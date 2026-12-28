@@ -7,6 +7,11 @@ Full ordered plan: `docs/roadmap.md`.
 - Start years of peoples who still exist (Naga, Baloch, Somalis and others in `pipeline/cultures.json`) are estimates where Wikipedia's
   introduction gives none.
 
+## A rebuild of the borders before 1886 changes eight old names
+- `states.mjs` takes "same article" for "same state", and the articles given to peoples in `f6692b6` match some states: Zapotec Empire, Pandya state, Kingdom
+  of David and Solomon, Maan and Hindu kingdoms and republics vanish; Caucasian Alans, Mixtecs and Dravidians change years. To do: match by article only
+  where the name was matched as a state, or settle the eight in `state-overrides.json`; then a rebuild changes nothing by itself.
+
 ## Unverified on a real phone
 - The quiz: reach of the answers with one thumb, and how soon names and outline appear after an answer.
 - How smooth the map is with relief and rivers; the tour sheet at half height and the strip left when it is swiped away.

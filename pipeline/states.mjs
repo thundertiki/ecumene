@@ -9,7 +9,7 @@ import mapshaper from 'mapshaper';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { assignInks, touchingKeys } from '../src/palette.ts';
 import { CELLS, WIDTH, rowOf, weight } from './raster.mjs';
-import { calledIn, cellsOf, cut, deepest, drawnPeoples, km2, overrides, peoples, placeOf, shapesOf, within, wrongIn } from './peoples.mjs';
+import { calledIn, cellsOf, cut, deepest, drawnPeoples, giveBack, km2, overrides, peoples, placeOf, shapesOf, within, wrongIn } from './peoples.mjs';
 
 const OUT = 'public/data';
 const json = (f) => JSON.parse(readFileSync(f, 'utf8'));
@@ -45,10 +45,12 @@ const states = json('pipeline/raw/cliopatria/cliopatria.geojson').features
     const of = memberOf(p);
     const [title, qid] = titles[p.Wikipedia] ?? [null, null];
     return {
-      geometry, cells: cellsOf(geometry), title, qid, key: p.MemberOf ? p.MemberOf.split(';')[0].replace(/^\(|\)$/g, '') : p.Name,
+      geometry, title, qid, key: p.MemberOf ? p.MemberOf.split(';')[0].replace(/^\(|\)$/g, '') : p.Name,
       n: p.Name, s: year(p.FromYear), e: Math.min(LAST, year(p.ToYear)), of,
     };
   });
+await giveBack(states);
+for (const x of states) x.cells = cellsOf(x.geometry);
 const FIRST_STATE = Math.min(...states.map((x) => x.s));
 /** From here on every year has its own map; before it a snapshot stands alone. */
 const FIRST = -9999;

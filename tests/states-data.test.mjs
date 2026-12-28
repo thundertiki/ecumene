@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { feature } from 'topojson-client';
+import { covers } from '../src/globe-shapes';
 import { CELLS, cellsOf, rowOf, weight } from '../pipeline/raster.mjs';
 
 const text = (f) => readFileSync(new URL(`../public/data/${f}`, import.meta.url), 'utf-8');
@@ -63,6 +64,13 @@ describe('borders before 1886', () => {
     return grid;
   };
   const shapesOf = (file) => { const topo = read(`borders/${file}`); return feature(topo, topo.objects.borders).features; };
+  it('give land Timur only raided back to who held it, and leave him what he governed', () => {
+    const cities = { Sarai: [47, 47.2], Astrakhan: [48, 46.4], Delhi: [77.23, 28.61], Ankara: [32.855, 39.929], Aleppo: [37.16, 36.2], Lahore: [74.34, 31.55], Samarkand: [66.976, 39.655], Baghdad: [44.366, 33.315] };
+    const holder = (y, at) => shapesOf(files.find((f) => y <= f.to).file).filter(({ geometry, properties: p }) => p.snap === undefined && p.s <= y && p.e >= y && geometry && covers(geometry, at)).map((f) => f.properties.n).join();
+    const of = (y) => Object.fromEntries(Object.entries(cities).map(([city, at]) => [city, holder(y, at)]));
+    expect(of(1400)).toEqual({ Sarai: 'Golden Horde', Astrakhan: 'Golden Horde', Delhi: 'Tughlaq Dynasty', Ankara: 'Germiyanids', Aleppo: 'Mamluk Sultanate', Lahore: 'Tughlaq Dynasty', Samarkand: 'Timurid Empire', Baghdad: 'Jalayirid Sultanate' });
+    expect(of(1402)).toEqual({ Sarai: 'Golden Horde', Astrakhan: 'Golden Horde', Delhi: 'Tughlaq Dynasty', Ankara: 'Germiyanids', Aleppo: 'Mamluk Sultanate', Lahore: 'Timurid Empire', Samarkand: 'Timurid Empire', Baghdad: 'Timurid Empire' });
+  });
   it('leave little land empty', () => {
     const land = covered(shapesOf('c/ne.json').filter((f) => f.properties.name !== 'Antarctica'));
     for (const [y, most] of [[-9999, 13], [-7999, 11], [-5999, 6], [-3999, 6], [-2999, 6], [-1999, 6], [-1499, 6], [-999, 6], [-499, 6], [0, 6], [100, 7], [300, 7], [500, 7], [750, 6], [1000, 5], [1250, 6], [1492, 5], [1650, 5], [1783, 5], [1860, 5]]) {

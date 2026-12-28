@@ -52,6 +52,11 @@ Scripts in `pipeline/`, run in this order:
   - If Cliopatria has the same polity (by name, article or `same`), the snapshot's shape stops when Cliopatria's first begins.
 - `state-overrides.json` settles the rest, for the map of 123,000 BC too: `drop`, `rename` and `places`: `drop`, `keep`, `rename`, `noSubject`,
   `reach`, and `places` (wrong in one place only: no Khoisan on Madagascar, nobody on New Zealand before c. 1280).
+- Cliopatria colours land an army only passed through like land its state governed. `raided` in the overrides gives such land back to who holds it
+  on the map of another year (`giveBack` in `peoples.mjs`): by hand, case by case, each with a Wikipedia article. Land a deputy or vassal held for the
+  empire stays its own (the Punjab under Khizr Khan). Sivas stays Timur's in 1402-1406: no source found says who held it.
+- `entities.json` feeds `sameAs`: since 550 peoples were matched to articles (`f6692b6`), a rebuild also changes eight old names (Zapotec Empire, Pandya state...).
+  Until that is settled (`docs/next.md`), build with that file from `f6692b6^` and put it back after.
 - What is empty after that gets the peoples of `cultures.json`: name, years, a box and a Wikipedia article. `drawnPeoples` in
   `peoples.mjs` turns the box into a rounded outline, rough on purpose, cut to the land. Earlier entries go over later ones, so narrow and
   dated peoples come first and broad language groups last. `over` puts one above the old maps, where those are wrong (Khoisan in the

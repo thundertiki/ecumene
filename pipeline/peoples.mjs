@@ -58,6 +58,34 @@ export async function cut(geometry, others) {
   return polygons.length ? { type: 'MultiPolygon', coordinates: polygons } : null;
 }
 
+const mapshape = async (cmd, inputs) => {
+  const out = JSON.parse((await mapshaper.applyCommands(`${cmd} -o out.json format=geojson`, inputs))['out.json']);
+  return (out.features ?? out.geometries ?? []).map((x) => x.geometry ?? x).filter((g) => g?.coordinates?.length);
+};
+/**
+ * Gives land an army only passed through back to who held it (`raided` in the overrides). `list` are Cliopatria's shapes as
+ * { n, s, e, geometry }; their geometries are changed in place.
+ */
+export async function giveBack(list) {
+  const f = (g) => ({ type: 'Feature', properties: {}, geometry: g }), all = (gs) => ({ type: 'FeatureCollection', features: gs.map(f) });
+  for (const { where, from, to, years: [s, e], as, box } of overrides.raided) {
+    const one = (name) => {
+      const found = list.filter((x) => x.n === name && x.s === s && x.e === e);
+      if (found.length !== 1) throw new Error(`state-overrides.json, raided: ${found.length} shapes of ${name} for ${s} to ${e} (${where})`);
+      return found[0];
+    };
+    const taker = one(from);
+    for (const name of to) {
+      const held = list.filter((x) => x.n === name && x.s <= as && x.e >= as).map((x) => x.geometry);
+      const land = await mapshape(`-i a.json -clip bbox=${box} -clip b.json`, { 'a.json': all([taker.geometry]), 'b.json': all(held) });
+      if (!land.length) throw new Error(`state-overrides.json, raided: ${name} has no land to get back (${where})`);
+      const holder = one(name);
+      [taker.geometry] = await mapshape('-i a.json -erase b.json remove-slivers', { 'a.json': all([taker.geometry]), 'b.json': all(land) });
+      [holder.geometry] = await mapshape('-i a.json -dissolve2', { 'a.json': all([holder.geometry, ...land]) });
+    }
+  }
+}
+
 /** A rounded, uneven outline around a box: rough on purpose. The same box and name always give the same one. */
 function outline([w, s, e, n], name) {
   const seed = [...name].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 997, 7), ring = [];

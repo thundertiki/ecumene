@@ -13,7 +13,7 @@ present-day borders. Ancient borders are approximate.</p>
   <li><a href="https://github.com/Seshat-Global-History-Databank/cliopatria" target="_blank" rel="noopener">Cliopatria</a>
     0.2.2, Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank"
     rel="noopener">CC BY 4.0</a>): states from 3400 BC to 1885. Changes: totals of empires left out, shapes
-    stored less finely.</li>
+    stored less finely, four places Timur only raided given back to who held them.</li>
   <li><a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener">historical-basemaps</a>
     by André Ourednik and contributors (GPL-3.0): peoples and cultures before 1886, and the map of 123,000 BC. Changes: wrong names and places corrected, peoples of older maps cut to fit newer ones.
     Simplified, and a few names corrected.</li>
