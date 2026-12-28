@@ -28,9 +28,12 @@ export interface Arrow { id: string; from: [number, number]; to: [number, number
 /** A front line, drawn by hand through the places it passed: always approximate, and `label` says so. */
 export interface Front { id: string; label: string; line: [number, number][] }
 
-/** `neutral`: refs never shaded with the power that ruled them (a protectorate that stayed out of the war). */
+/**
+ * `neutral`: refs never shaded with the power that ruled them (a protectorate that stayed out of the war). `rest`: what the
+ * legend calls everything not shaded ("Neutral" when left out).
+ */
 export interface Tour {
-  id: string; title: string; years: string; summary: string; blocs?: Bloc[]; neutral?: string[]; arrows?: Arrow[];
+  id: string; title: string; years: string; summary: string; blocs?: Bloc[]; neutral?: string[]; rest?: string; arrows?: Arrow[];
   places?: Record<string, [number, number]>; fronts?: Front[]; sections: Section[];
 }
 

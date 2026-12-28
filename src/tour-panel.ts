@@ -1,7 +1,7 @@
 // The tour view inside the sheet: the list of tours, a tour's sections, and one stop's text. It only draws;
 // main.ts moves the map (applyStop) and decides when a tour ends.
 import { formatDate, parseDate } from './dates';
-import { stops, findStop, isSection, wikiUrl, type Tour, type TourIndexEntry, type Arrow, type Section, type Item } from './tours';
+import { blocsAt, stops, findStop, isSection, wikiUrl, type Tour, type TourIndexEntry, type Arrow, type Section, type Item } from './tours';
 
 export interface TourCallbacks {
   /** Open a tour from the list. */
@@ -186,8 +186,9 @@ export class TourPanel {
       ul.append(li);
     };
     if (stop.blocs) {
-      for (const b of t.blocs ?? []) entry('sw', b.name, b.color);
-      entry('sw neutral', 'Neutral');
+      const active = new Set(blocsAt(t.blocs ?? [], stop.date).values());
+      for (const b of t.blocs ?? []) if (active.has(b)) entry('sw', b.name, b.color);
+      entry('sw neutral', t.rest ?? 'Neutral');
     }
     for (const f of t.fronts ?? []) if (stop.fronts?.includes(f.id)) entry('sw front', f.label);
     return ul.childElementCount ? ul : null;

@@ -1,0 +1,1598 @@
+{
+ "id": "empires",
+ "neutral": [
+  "260",
+  "265",
+  "731",
+  "732",
+  "395"
+ ],
+ "title": "Colonial empires",
+ "years": "1882–1975",
+ "summary": "How European powers, the United States and Japan came to rule most of Africa and much of Asia, and how their empires ended.",
+ "rest": "Independent, or ruled by another state",
+ "blocs": [
+  {
+   "id": "britain",
+   "name": "Britain",
+   "color": "#c4626b",
+   "members": [
+    {
+     "ref": "200",
+     "from": "1886-01-01"
+    }
+   ]
+  },
+  {
+   "id": "france",
+   "name": "France",
+   "color": "#5a7fc4",
+   "members": [
+    {
+     "ref": "220",
+     "from": "1886-01-01"
+    }
+   ]
+  },
+  {
+   "id": "germany",
+   "name": "Germany",
+   "color": "#8c6a45",
+   "members": [
+    {
+     "ref": "255",
+     "from": "1886-01-01",
+     "to": "1945-05-08"
+    }
+   ]
+  },
+  {
+   "id": "belgium",
+   "name": "Belgium",
+   "color": "#d8a63f",
+   "members": [
+    {
+     "ref": "211",
+     "from": "1886-01-01"
+    }
+   ]
+  },
+  {
+   "id": "portugal",
+   "name": "Portugal",
+   "color": "#4c9a5e",
+   "members": [
+    {
+     "ref": "235",
+     "from": "1886-01-01"
+    }
+   ]
+  },
+  {
+   "id": "spain",
+   "name": "Spain",
+   "color": "#d9cf62",
+   "members": [
+    {
+     "ref": "230",
+     "from": "1886-01-01"
+    }
+   ]
+  },
+  {
+   "id": "italy",
+   "name": "Italy",
+   "color": "#7cc4a4",
+   "members": [
+    {
+     "ref": "325",
+     "from": "1886-01-01"
+    }
+   ]
+  },
+  {
+   "id": "netherlands",
+   "name": "Netherlands",
+   "color": "#de7a3c",
+   "members": [
+    {
+     "ref": "210",
+     "from": "1886-01-01"
+    }
+   ]
+  },
+  {
+   "id": "us",
+   "name": "United States",
+   "color": "#4bb0c8",
+   "members": [
+    {
+     "ref": "2",
+     "from": "1886-01-01"
+    }
+   ]
+  },
+  {
+   "id": "japan",
+   "name": "Japan",
+   "color": "#9a62b8",
+   "members": [
+    {
+     "ref": "740",
+     "from": "1886-01-01"
+    }
+   ]
+  }
+ ],
+ "places": {
+  "Tell El Kebir": [
+   31.778,
+   30.546
+  ],
+  "Cairo": [
+   31.236,
+   30.044
+  ],
+  "Alexandria": [
+   29.892,
+   31.198
+  ],
+  "Suez": [
+   32.55,
+   29.967
+  ],
+  "Port Said": [
+   32.306,
+   31.262
+  ],
+  "Berlin": [
+   13.405,
+   52.52
+  ],
+  "Boma": [
+   13.05,
+   -5.85
+  ],
+  "Léopoldville": [
+   15.312,
+   -4.322
+  ],
+  "Stanleyville": [
+   25.2,
+   0.517
+  ],
+  "Élisabethville": [
+   27.483,
+   -11.664
+  ],
+  "Lomé": [
+   1.215,
+   6.131
+  ],
+  "Douala": [
+   9.7,
+   4.05
+  ],
+  "Dar es Salaam": [
+   39.28,
+   -6.816
+  ],
+  "Windhoek": [
+   17.084,
+   -22.57
+  ],
+  "Bulawayo": [
+   28.58,
+   -20.17
+  ],
+  "Salisbury": [
+   31.052,
+   -17.829
+  ],
+  "Hanoi": [
+   105.85,
+   21
+  ],
+  "Saigon": [
+   106.702,
+   10.776
+  ],
+  "Phnom Penh": [
+   104.921,
+   11.569
+  ],
+  "Bangkok": [
+   100.494,
+   13.752
+  ],
+  "Adwa": [
+   38.9,
+   14.167
+  ],
+  "Addis Ababa": [
+   38.752,
+   9.036
+  ],
+  "Abomey": [
+   1.988,
+   7.186
+  ],
+  "Dakar": [
+   -17.447,
+   14.693
+  ],
+  "Kong": [
+   -4.617,
+   9.15
+  ],
+  "Taihoku": [
+   121.562,
+   25.038
+  ],
+  "Shimonoseki": [
+   130.941,
+   33.958
+  ],
+  "Manila": [
+   120.977,
+   14.596
+  ],
+  "Fashoda": [
+   32.11,
+   9.887
+  ],
+  "Khartoum": [
+   32.5,
+   15.6
+  ],
+  "Brazzaville": [
+   15.267,
+   -4.267
+  ],
+  "Vereeniging": [
+   27.932,
+   -26.674
+  ],
+  "Pretoria": [
+   28.188,
+   -25.746
+  ],
+  "Johannesburg": [
+   28.046,
+   -26.204
+  ],
+  "Cape Town": [
+   18.424,
+   -33.925
+  ],
+  "Ladysmith": [
+   29.781,
+   -28.56
+  ],
+  "Lüderitz": [
+   15.154,
+   -26.646
+  ],
+  "Keijō": [
+   126.99,
+   37.56
+  ],
+  "Tokyo": [
+   139.692,
+   35.69
+  ],
+  "Fez": [
+   -5.003,
+   34.043
+  ],
+  "Tripoli": [
+   13.188,
+   32.888
+  ],
+  "Algiers": [
+   3.087,
+   36.733
+  ],
+  "Tangier": [
+   -5.804,
+   35.777
+  ],
+  "Damascus": [
+   36.309,
+   33.513
+  ],
+  "Beirut": [
+   35.506,
+   33.898
+  ],
+  "Baghdad": [
+   44.366,
+   33.315
+  ],
+  "Jerusalem": [
+   35.226,
+   31.779
+  ],
+  "Dandi": [
+   72.801,
+   20.886
+  ],
+  "Ahmedabad": [
+   72.571,
+   23.023
+  ],
+  "Delhi": [
+   77.23,
+   28.61
+  ],
+  "Amritsar": [
+   74.86,
+   31.64
+  ],
+  "Mukden": [
+   123.428,
+   41.803
+  ],
+  "Hsinking": [
+   125.326,
+   43.897
+  ],
+  "Peking": [
+   116.397,
+   39.907
+  ],
+  "Mogadishu": [
+   45.342,
+   2.039
+  ],
+  "Singapore": [
+   103.833,
+   1.283
+  ],
+  "Batavia": [
+   106.83,
+   -6.18
+  ],
+  "Rangoon": [
+   96.16,
+   16.795
+  ],
+  "Karachi": [
+   67.01,
+   24.86
+  ],
+  "Lahore": [
+   74.344,
+   31.55
+  ],
+  "Calcutta": [
+   88.37,
+   22.567
+  ],
+  "Dacca": [
+   90.389,
+   23.764
+  ],
+  "Colombo": [
+   79.843,
+   6.934
+  ],
+  "Tel Aviv": [
+   34.78,
+   32.08
+  ],
+  "Gaza": [
+   34.46,
+   31.508
+  ],
+  "Amman": [
+   35.933,
+   31.95
+  ],
+  "Yogyakarta": [
+   110.364,
+   -7.801
+  ],
+  "Dien Bien Phu": [
+   103.045,
+   21.412
+  ],
+  "Rabat": [
+   -6.841,
+   34.021
+  ],
+  "Tunis": [
+   10.182,
+   36.806
+  ],
+  "Accra": [
+   -0.2,
+   5.55
+  ],
+  "Kumasi": [
+   -1.625,
+   6.7
+  ],
+  "Conakry": [
+   -13.712,
+   9.509
+  ],
+  "Lagos": [
+   3.394,
+   6.456
+  ],
+  "Oran": [
+   -0.633,
+   35.697
+  ],
+  "Constantine": [
+   6.6,
+   36.35
+  ],
+  "Nairobi": [
+   36.817,
+   -1.286
+  ],
+  "Nyeri": [
+   36.95,
+   -0.417
+  ],
+  "Luanda": [
+   13.244,
+   -8.827
+  ],
+  "Bissau": [
+   -15.583,
+   11.86
+  ],
+  "Lourenço Marques": [
+   32.573,
+   -25.969
+  ],
+  "Lisbon": [
+   -9.15,
+   38.725
+  ],
+  "El Aaiún": [
+   -13.199,
+   27.15
+  ],
+  "Tindouf": [
+   -8.129,
+   27.675
+  ],
+  "Bou Craa": [
+   -12.85,
+   26.323
+  ],
+  "Waterberg": [
+   17.217,
+   -20.417
+  ]
+ },
+ "sections": [
+  {
+   "id": "emp-scramble",
+   "title": "The scramble for Africa, 1882–1898",
+   "intro": "In the 1870s Europeans controlled about 10 per cent of Africa, nearly all of it near the coasts. The largest holdings were Portugal's Angola and Mozambique, Britain's Cape Colony and French Algeria. By 1914 only Ethiopia and Liberia were outside European control.\n\nEuropean industry wanted raw materials such as rubber, cotton and minerals, and new markets. The powers were also rivals, and each claim gave the others a reason to make their own. In Asia, Britain already ruled India, and the Netherlands much of what is now Indonesia.\n\nThis stop and the next show borders by year. From 1886 they are day by day.",
+   "date": "1880-06-01",
+   "camera": {
+    "center": [
+     17,
+     3
+    ],
+    "zoom": 2.5
+   },
+   "items": [
+    {
+     "id": "emp-egypt",
+     "kind": "event",
+     "title": "Britain occupies Egypt",
+     "when": "1882",
+     "text": "Egypt was formally part of the Ottoman Empire but largely ran its own affairs. Building the Suez Canal had left its ruler, the Khedive, deep in debt, and European influence over the country grew. An army officer, Ahmed Urabi, led a revolt against the Khedive and against foreign influence. Britain sent an army of about 40,000, which defeated Urabi at Tell El Kebir on 13 September 1882.\n\nHistorians disagree about the main reason: to protect the canal, the sea route to India, or to protect British investments. Britain did not annex Egypt, but its officials ran the country from behind the Khedive's government.",
+     "date": "1882-09-13",
+     "camera": {
+      "center": [
+       31,
+       28.5
+      ],
+      "zoom": 4.6
+     },
+     "highlight": [
+      "Khedivate of Egypt"
+     ],
+     "pin": "Tell El Kebir",
+     "towns": [
+      "Cairo",
+      "Alexandria",
+      "Suez"
+     ],
+     "wiki": "Anglo-Egyptian War"
+    },
+    {
+     "id": "emp-berlin",
+     "kind": "event",
+     "title": "The Berlin Conference",
+     "when": "15 Nov 1884 – 26 Feb 1885",
+     "text": "Fourteen countries met in Berlin to agree rules for trade and for new claims in Africa. A power that claimed land on the coast now had to show that it actually controlled it. No African state was invited, and a request by the Sultan of Zanzibar to send a representative was turned down.\n\nThe conference is often said to have divided Africa. A study published in 2024 found that the only borders it set were in the Congo region, and that most others took their final form over two decades later. Colonial activity did increase after it.\n\nFrom here on, colours show which power ruled each territory on the date shown.",
+     "date": "1886-01-01",
+     "camera": {
+      "center": [
+       14,
+       16
+      ],
+      "zoom": 2.2
+     },
+     "blocs": true,
+     "pin": "Berlin",
+     "wiki": "Berlin Conference"
+    },
+    {
+     "id": "emp-congo",
+     "kind": "event",
+     "title": "The Congo Free State",
+     "when": "1885–1908",
+     "text": "At Berlin the other powers accepted the claim of the Belgian king, Leopold II, to most of the Congo Basin. It was not a Belgian colony but his own possession, and he never visited it. His administration and the companies he licensed took out ivory and rubber using forced labour. His private army enforced the rubber quotas by killing, burning villages and cutting off hands.\n\nThere are no accurate records of how many people died, from violence and from disease, and estimates vary widely. After reports by the British consul Roger Casement and others caused an international scandal, the Belgian parliament took the territory over in 1908. The map shows it in Belgium's colour throughout.",
+     "date": "1891-07-01",
+     "camera": {
+      "center": [
+       23,
+       -3
+      ],
+      "zoom": 4
+     },
+     "blocs": true,
+     "highlight": [
+      "490"
+     ],
+     "pin": "Boma",
+     "towns": [
+      "Léopoldville",
+      "Stanleyville"
+     ],
+     "wiki": "Congo Free State"
+    },
+    {
+     "id": "emp-germany",
+     "kind": "event",
+     "title": "Germany's colonies",
+     "when": "1884–91",
+     "text": "Bismarck had long thought colonies were not worth their cost. In 1884 he changed course, in part to protect German traders and secure raw materials and markets. Within about a year Germany had claimed Togoland, Cameroon, South West Africa and part of East Africa, as well as north-east New Guinea. That made its empire the third largest, after the British and French.\n\nMany of the claims began with merchants. Adolf Lüderitz, a tobacco trader, asked for protection for his trading station on the south-west coast after Britain had twice declined to give it.",
+     "date": "1891-01-02",
+     "camera": {
+      "center": [
+       18,
+       -6
+      ],
+      "zoom": 2.8
+     },
+     "blocs": true,
+     "highlight": [
+      "460",
+      "470",
+      "510",
+      "565"
+     ],
+     "towns": [
+      "Lomé",
+      "Douala",
+      "Lüderitz",
+      "Dar es Salaam"
+     ],
+     "wiki": "German colonial empire"
+    },
+    {
+     "id": "emp-rhodesia",
+     "kind": "event",
+     "title": "A company conquers Rhodesia",
+     "when": "1889–94",
+     "text": "In 1889 the British government gave a charter to the British South Africa Company, led by the mining magnate Cecil Rhodes. It hoped to find gold north of the Transvaal. In 1890 it occupied Mashonaland.\n\nIn 1893 it went to war with the Ndebele king, Lobengula. The company's force had Maxim machine guns. At the Shangani River about 1,500 Ndebele were killed, against four of the company's men, and Bulawayo, the capital, was taken in November. The company ruled what became Southern Rhodesia until 1923. It found far less gold than it had expected.",
+     "date": "1893-11-04",
+     "camera": {
+      "center": [
+       29,
+       -19
+      ],
+      "zoom": 4.6
+     },
+     "blocs": true,
+     "highlight": [
+      "552"
+     ],
+     "pin": "Bulawayo",
+     "towns": [
+      "Salisbury"
+     ],
+     "wiki": "First Matabele War"
+    },
+    {
+     "id": "emp-indochina",
+     "kind": "event",
+     "title": "French Indochina",
+     "when": "1887–93",
+     "text": "France had begun taking Cochinchina, in the south of Vietnam, in 1862 and made Cambodia a protectorate in 1863. After a war with China in 1884–85 it also controlled the north, and in 1887 it joined these territories into one union.\n\nIn 1893 it used border disputes and the threat of its navy to make Siam give up Laos. Siam, between French Indochina and British Burma, lost land on several occasions but was never made a colony. In the protectorates the kings and the Vietnamese emperor stayed on their thrones, while French officials made the decisions.",
+     "date": "1893-10-03",
+     "camera": {
+      "center": [
+       105,
+       16
+      ],
+      "zoom": 4.4
+     },
+     "blocs": true,
+     "highlight": [
+      "811",
+      "812",
+      "815"
+     ],
+     "pin": "Hanoi",
+     "towns": [
+      "Saigon",
+      "Phnom Penh",
+      "Bangkok"
+     ],
+     "wiki": "French Indochina"
+    },
+    {
+     "id": "emp-adwa",
+     "kind": "event",
+     "title": "Ethiopia defeats Italy at Adwa",
+     "when": "1 Mar 1896",
+     "text": "Italy held Eritrea on the Red Sea, and in 1889 signed the Treaty of Wuchale with Menelik II of Ethiopia. The Amharic text said Ethiopia could use Italy to deal with other countries. The Italian text said it had to, which would have made it an Italian protectorate. Menelik rejected that, and Italy tried to enforce it.\n\nMenelik gathered an army estimated at between 73,000 and more than 100,000, mostly with modern rifles. At Adwa it defeated a much smaller Italian force, killing over 6,000 Italian and colonial troops. Italy then recognised Ethiopia's independence, which lasted until a second Italian invasion in 1935.",
+     "date": "1896-03-01",
+     "camera": {
+      "center": [
+       39.5,
+       10.5
+      ],
+      "zoom": 4.6
+     },
+     "blocs": true,
+     "highlight": [
+      "530"
+     ],
+     "pin": "Adwa",
+     "towns": [
+      "Addis Ababa"
+     ],
+     "wiki": "Battle of Adwa"
+    },
+    {
+     "id": "emp-west-africa",
+     "kind": "event",
+     "title": "France in West Africa",
+     "when": "1882–98",
+     "text": "From its old base in Senegal, France pushed inland and up from the coast. In 1892–94 it conquered the kingdom of Dahomey, whose army had bought modern rifles but was defeated by a French force that included Senegalese troops. Samori Ture, who had built an empire in the uplands of what is now Guinea, resisted from 1882 until he was captured in 1898.\n\nThe colonies were grouped as French West Africa, eight times the size of France. Most people there were French subjects, not citizens, and could not vote. The main exception was four towns in Senegal. On this date the map shows the interior as one territory. It was divided into separate colonies later.",
+     "date": "1898-09-29",
+     "camera": {
+      "center": [
+       -3,
+       13
+      ],
+      "zoom": 3.7
+     },
+     "blocs": true,
+     "highlight": [
+      "430",
+      "433",
+      "434",
+      "437",
+      "438"
+     ],
+     "pin": "Abomey",
+     "towns": [
+      "Dakar",
+      "Kong"
+     ],
+     "wiki": "French West Africa"
+    }
+   ]
+  },
+  {
+   "id": "emp-new",
+   "title": "New powers and the last conquests, 1895–1912",
+   "intro": "By the 1890s most of Africa had been claimed, if not occupied. Two states from outside Europe, Japan and the United States, now took colonies as well, both after short wars with an older empire.\n\nProtectorates are coloured too. There the local ruler kept the throne, but the ruling power controlled foreign relations and often much more. Canada, and later Australia, New Zealand and South Africa, are left grey because the map's source counts them as states of their own.",
+   "date": "1895-04-17",
+   "camera": {
+    "center": [
+     60,
+     15
+    ],
+    "zoom": 1.7
+   },
+   "blocs": true,
+   "items": [
+    {
+     "id": "emp-taiwan",
+     "kind": "event",
+     "title": "Japan takes Taiwan",
+     "when": "17 Apr 1895",
+     "text": "In 1854 the United States had forced Japan to open to foreign trade. Japan then modernised its state and army quickly. In 1894 it went to war with China over influence in Korea, and won. In the Treaty of Shimonoseki China gave up Taiwan, which became Japan's first colony.\n\nOfficials on Taiwan declared a republic in the hope that Western powers would step in, but none did, and Japanese troops took the island within the year. Japan built up its industry and public works, and created state monopolies over goods such as camphor, salt and opium. It ruled Taiwan until 1945.",
+     "date": "1895-04-17",
+     "camera": {
+      "center": [
+       125,
+       29
+      ],
+      "zoom": 4.2
+     },
+     "blocs": true,
+     "highlight": [
+      "713"
+     ],
+     "pin": "Taihoku",
+     "towns": [
+      "Shimonoseki",
+      "Tokyo",
+      "Peking"
+     ],
+     "wiki": "Taiwan under Japanese rule"
+    },
+    {
+     "id": "emp-us",
+     "kind": "event",
+     "title": "The United States takes Spain's colonies",
+     "when": "1898–1902",
+     "text": "Cubans had been fighting for independence from Spain since 1895. The United States, which bought most of Cuba's exports, went to war with Spain in April 1898 after an explosion sank one of its warships in Havana. By the peace treaty that December it gained Puerto Rico and Guam, and the Philippines for 20 million dollars. It also annexed Hawaii that year.\n\nFilipino revolutionaries had already declared independence. Fighting with US troops began in February 1899, and the United States declared the war over in July 1902, though some groups fought on for years. Up to 250,000 Filipino civilians died, mostly from famine and disease.",
+     "date": "1898-12-11",
+     "camera": {
+      "center": [
+       122,
+       13
+      ],
+      "zoom": 4.3
+     },
+     "blocs": true,
+     "highlight": [
+      "840"
+     ],
+     "pin": "Manila",
+     "wiki": "Philippine–American War"
+    },
+    {
+     "id": "emp-fashoda",
+     "kind": "event",
+     "title": "Fashoda",
+     "when": "Jul – Nov 1898",
+     "text": "France hoped to link its colonies from west to east, and Britain from north to south. The two lines crossed near Fashoda on the Upper Nile. A small French expedition under Jean-Baptiste Marchand reached it in July 1898 after a 14-month march. In September Herbert Kitchener arrived with a much larger British, Egyptian and Sudanese force, fresh from conquering Sudan.\n\nThe two men stayed polite, but in Europe there was talk of war. France had the weaker navy, and did not want a war with Britain while it might one day need help against Germany. It withdrew in November. From January 1899 Sudan was ruled jointly by Britain and Egypt, in practice by Britain.",
+     "date": "1899-01-19",
+     "camera": {
+      "center": [
+       28,
+       8
+      ],
+      "zoom": 3.4
+     },
+     "blocs": true,
+     "highlight": [
+      "625"
+     ],
+     "pin": "Fashoda",
+     "towns": [
+      "Khartoum",
+      "Brazzaville",
+      "Cairo"
+     ],
+     "wiki": "Fashoda Incident"
+    },
+    {
+     "id": "emp-boer",
+     "kind": "event",
+     "title": "The South African War",
+     "when": "1899–1902",
+     "text": "The two Boer republics, the Transvaal and the Orange Free State, were run by descendants of mostly Dutch settlers. Gold was found in the Transvaal, and many British subjects moved there to work, but were denied the vote for 14 years. Britain took up their cause and prepared to send more troops, and in October 1899 the two republics went to war with it.\n\nWhen the Boers turned to guerrilla war, the British army burned farms and moved civilians into camps. About 26,000 Boer civilians and 20,000 Black Africans died in them. The republics surrendered in May 1902 and became British colonies. In 1910 they joined the Cape and Natal in the Union of South Africa. The map keeps the two republics separate and grey until 1910.",
+     "date": "1902-05-31",
+     "camera": {
+      "center": [
+       26,
+       -28.5
+      ],
+      "zoom": 4.6
+     },
+     "blocs": true,
+     "highlight": [
+      "563",
+      "564"
+     ],
+     "pin": "Vereeniging",
+     "towns": [
+      "Pretoria",
+      "Johannesburg",
+      "Ladysmith",
+      "Cape Town"
+     ],
+     "wiki": "Second Boer War"
+    },
+    {
+     "id": "emp-herero",
+     "kind": "event",
+     "title": "Genocide in South West Africa",
+     "when": "1904–08",
+     "text": "German settlers and traders were taking over the land and cattle of the Herero, and the authorities wanted Africans as a labour force. In January 1904 the Herero rose. After reinforcements arrived from Germany, they were defeated at Waterberg in August and driven into the desert, where most died of thirst and hunger. The German commander, Lothar von Trotha, ordered that every Herero found in the colony be shot.\n\nThe Nama rose later that year. Survivors of both peoples were held in concentration camps, where around half of the captured Herero died. In all about 40,000 to 80,000 Herero and 10,000 Nama were killed. Germany acknowledged it as genocide in 2015.",
+     "date": "1904-08-11",
+     "camera": {
+      "center": [
+       17.5,
+       -22.5
+      ],
+      "zoom": 4.8
+     },
+     "blocs": true,
+     "highlight": [
+      "565"
+     ],
+     "pin": "Waterberg",
+     "towns": [
+      "Windhoek",
+      "Lüderitz"
+     ],
+     "wiki": "Herero and Nama genocide"
+    },
+    {
+     "id": "emp-korea",
+     "kind": "event",
+     "title": "Japan annexes Korea",
+     "when": "1905–10",
+     "text": "Japan and Russia were rivals for Korea and Manchuria. After defeating Russia in 1905, Japan made Korea a protectorate. In 1907 it forced the emperor to abdicate and took over internal affairs, and in August 1910 it annexed the country. The new emperor did not sign the treaty himself. His prime minister did.\n\nJapan built railways and ports, and exported Korean rice to feed its own cities. In March 1919 about two million people joined protests for independence, which were put down by force: 553 people were killed according to Japanese figures and 7,509 according to Korean ones. Japanese rule lasted until 1945.",
+     "date": "1910-08-23",
+     "camera": {
+      "center": [
+       129,
+       37
+      ],
+      "zoom": 4.6
+     },
+     "blocs": true,
+     "highlight": [
+      "730"
+     ],
+     "pin": "Keijō",
+     "towns": [
+      "Tokyo"
+     ],
+     "wiki": "Korea under Japanese rule"
+    },
+    {
+     "id": "emp-north-africa",
+     "kind": "event",
+     "title": "Morocco and Libya",
+     "when": "1911–12",
+     "text": "Morocco was one of the last independent states in Africa. It had borrowed heavily from Europe, and French troops had occupied parts of it since 1907. In March 1912 the sultan signed the Treaty of Fes under pressure, which made most of the country a French protectorate. Spain received zones in the north and south.\n\nItaly, which had expected to gain something in return for accepting this, invaded Ottoman Libya in September 1911. The Ottomans gave it up in October 1912, when war broke out in the Balkans. Italy held mainly the coast at first, though the map shows all of Libya as Italian.",
+     "date": "1912-11-27",
+     "camera": {
+      "center": [
+       5,
+       31
+      ],
+      "zoom": 3.6
+     },
+     "blocs": true,
+     "highlight": [
+      "600",
+      "602",
+      "620"
+     ],
+     "pin": "Fez",
+     "towns": [
+      "Tripoli",
+      "Algiers",
+      "Tangier"
+     ],
+     "wiki": "Treaty of Fes"
+    }
+   ]
+  },
+  {
+   "id": "emp-peak",
+   "title": "War, mandates and the largest extent, 1914–1939",
+   "intro": "By 1913 about 412 million people lived in the British Empire. France ruled most of West Africa and Indochina, and Portugal, Belgium, the Netherlands, Italy, Spain, Germany, Japan and the United States held territories overseas too.\n\nThe First World War ended the German and Ottoman empires, and Germany's colonies and the Ottomans' Arab lands went to the winners. The empires of Britain and France became larger than ever. But the war had also cost a great deal and drawn in millions of men from the colonies, and movements for independence grew in several of them.",
+   "date": "1914-06-28",
+   "camera": {
+    "center": [
+     40,
+     15
+    ],
+    "zoom": 1.6
+   },
+   "blocs": true,
+   "items": [
+    {
+     "id": "emp-middle-east",
+     "kind": "event",
+     "title": "The Middle East divided",
+     "when": "1920–22",
+     "text": "During the war Britain had offered to support Arab independence, and had also agreed with France to divide the region between them. In 1920 Britain received mandates for Iraq and Palestine, and France for Syria and Lebanon. A mandate was meant to prepare a territory for self-rule, under the League of Nations.\n\nIraq revolted in 1920, and Britain then set up a kingdom there, which became independent in 1932. After a revolution in 1919, Britain recognised Egypt as independent on 28 February 1922, but kept control of its defence, its foreign relations and Sudan. The map turns Egypt grey on that date.",
+     "date": "1922-02-28",
+     "camera": {
+      "center": [
+       38,
+       31
+      ],
+      "zoom": 3.9
+     },
+     "blocs": true,
+     "highlight": [
+      "651",
+      "645",
+      "652",
+      "660",
+      "663",
+      "665"
+     ],
+     "pin": "Cairo",
+     "towns": [
+      "Damascus",
+      "Baghdad",
+      "Jerusalem",
+      "Beirut"
+     ],
+     "wiki": "League of Nations mandate"
+    },
+    {
+     "id": "emp-german-mandates",
+     "kind": "event",
+     "title": "Germany's colonies change hands",
+     "when": "1914–22",
+     "text": "British, French, Belgian and South African forces took nearly all of Germany's African colonies during the war, though fighting in East Africa lasted until its end. The peace treaty took them from Germany, and they too became mandates. Britain and France divided Togoland and Cameroon, Britain received Tanganyika, and Belgium Rwanda and Burundi.\n\nSouth Africa received South West Africa. It is grey here because its ruler was not one of the ten powers coloured on the map. According to the historian Susan Pedersen, mandates were governed much like other colonies. The main difference, in her view, was in how the ruling powers spoke about them.",
+     "date": "1922-07-20",
+     "camera": {
+      "center": [
+       20,
+       -6
+      ],
+      "zoom": 2.8
+     },
+     "blocs": true,
+     "highlight": [
+      "461",
+      "462",
+      "471",
+      "472",
+      "510",
+      "515",
+      "565"
+     ],
+     "towns": [
+      "Lomé",
+      "Douala",
+      "Windhoek",
+      "Dar es Salaam"
+     ],
+     "wiki": "League of Nations mandate"
+    },
+    {
+     "id": "emp-india",
+     "kind": "event",
+     "title": "India's independence movement",
+     "when": "1919–35",
+     "text": "About 1.3 million Indian soldiers and labourers served overseas in the First World War, and support for self-government grew. In April 1919 troops under General Dyer fired on a crowd in Amritsar, killing between 379 and 1,500 or more people, and trust in British rule fell sharply.\n\nThe Indian National Congress, led by Mohandas Gandhi, turned to non-violent refusal to obey. In 1930 he walked 387 km to the sea at Dandi to make salt, breaking the government's monopoly. Millions joined the campaign, and over 60,000 people were jailed. In 1935 Britain gave elected provincial governments more power, but kept control of defence, foreign affairs and key finances.",
+     "date": "1930-04-06",
+     "camera": {
+      "center": [
+       77,
+       24
+      ],
+      "zoom": 3.9
+     },
+     "blocs": true,
+     "highlight": [
+      "750"
+     ],
+     "pin": "Dandi",
+     "towns": [
+      "Ahmedabad",
+      "Amritsar",
+      "Delhi"
+     ],
+     "wiki": "Salt March"
+    },
+    {
+     "id": "emp-manchuria",
+     "kind": "event",
+     "title": "Japan invades Manchuria",
+     "when": "1931–32",
+     "text": "Japan's army already guarded a railway in Manchuria, a region of China. In September 1931 officers staged an explosion on the line near Mukden, blamed China, and used it as a reason to occupy the region. In 1932 Japan set up a state there, Manchukuo, with the last emperor of China as its head. Japanese officials made the decisions.\n\nA League of Nations commission found that Manchukuo should not be recognised, and Japan left the League. Japan expanded heavy industry there with forced labour, and by 1945 over a million Japanese had settled. The map's source does not draw Manchukuo, so the region is shown as part of China.",
+     "date": "1932-03-01",
+     "camera": {
+      "center": [
+       125,
+       41
+      ],
+      "zoom": 4.2
+     },
+     "blocs": true,
+     "highlight": [
+      "710",
+      "713",
+      "730"
+     ],
+     "pin": "Mukden",
+     "towns": [
+      "Hsinking",
+      "Peking",
+      "Keijō"
+     ],
+     "wiki": "Japanese invasion of Manchuria"
+    },
+    {
+     "id": "emp-ethiopia",
+     "kind": "event",
+     "title": "Italy conquers Ethiopia",
+     "when": "Oct 1935 – May 1936",
+     "text": "Mussolini wanted a larger empire. In October 1935 some 200,000 Italian troops invaded Ethiopia from Eritrea, and a smaller force from Somalia. The Italian air force dropped mustard gas, which Italy had promised in a 1925 agreement not to use. Addis Ababa fell on 5 May 1936, and Italy annexed the country four days later.\n\nThe League of Nations placed sanctions on Italy, but not on oil, coal or steel, and Britain left the Suez Canal open to Italian ships. Ethiopian resistance went on until British and Ethiopian forces drove the Italians out in 1941. The map's source keeps Ethiopia independent throughout, so it stays grey.",
+     "date": "1936-05-09",
+     "camera": {
+      "center": [
+       41,
+       8.5
+      ],
+      "zoom": 4.3
+     },
+     "blocs": true,
+     "highlight": [
+      "530",
+      "531",
+      "5200"
+     ],
+     "pin": "Addis Ababa",
+     "towns": [
+      "Adwa",
+      "Mogadishu"
+     ],
+     "wiki": "Second Italo-Ethiopian War"
+    }
+   ]
+  },
+  {
+   "id": "emp-asia",
+   "title": "The Second World War and Asia, 1939–1954",
+   "intro": "On the eve of the war colonial rule covered most of Africa and of southern Asia. Within fifteen years most of the people it ruled in Asia had become independent.\n\nThe European powers that ruled there were defeated or weakened by the war, and Japan showed that they could be beaten. After it, they were short of money and faced movements that had grown in size and in some places had arms. The United States, on whose money they now relied, put pressure on the Netherlands to leave Indonesia, but paid much of the cost of France's war in Indochina.",
+   "date": "1939-08-31",
+   "camera": {
+    "center": [
+     85,
+     18
+    ],
+    "zoom": 1.9
+   },
+   "blocs": true,
+   "items": [
+    {
+     "id": "emp-japan-war",
+     "kind": "event",
+     "title": "Japan takes South-East Asia",
+     "when": "Dec 1941 – May 1942",
+     "text": "Japan depended on imported oil, and in July 1941 the United States cut it off because of Japan's expansion in Asia. In December Japan attacked the United States and British territories, and then the Dutch East Indies, whose oil it wanted. Singapore, Britain's main base in the region, surrendered on 15 February 1942 with about 80,000 troops. The Dutch on Java surrendered in March.\n\nJapan said it was freeing Asia, but ran the territories to supply its own war, with forced labour. Still, the defeats badly damaged the standing of the European powers. The map shows legal rulers here, not the Japanese occupation.",
+     "date": "1942-03-09",
+     "camera": {
+      "center": [
+       112,
+       8
+      ],
+      "zoom": 3.1
+     },
+     "blocs": true,
+     "highlight": [
+      "850",
+      "821",
+      "840",
+      "811",
+      "812",
+      "815"
+     ],
+     "pin": "Singapore",
+     "towns": [
+      "Batavia",
+      "Manila",
+      "Rangoon",
+      "Saigon"
+     ],
+     "wiki": "Fall of Singapore"
+    },
+    {
+     "id": "emp-philippines",
+     "kind": "event",
+     "title": "The Philippines become independent",
+     "when": "4 Jul 1946",
+     "text": "In 1934 the US Congress had passed a law promising the Philippines independence after a transition of ten years, and from 1935 the islands had a government of their own for internal affairs. Japan's occupation interrupted this.\n\nIndependence came on 4 July 1946, with Manuel Roxas as president. The United States kept military bases on the islands.",
+     "date": "1946-07-04",
+     "camera": {
+      "center": [
+       122,
+       13
+      ],
+      "zoom": 4.4
+     },
+     "blocs": true,
+     "highlight": [
+      "840"
+     ],
+     "pin": "Manila",
+     "wiki": "Treaty of Manila (1946)"
+    },
+    {
+     "id": "emp-partition",
+     "kind": "event",
+     "title": "The partition of India",
+     "when": "14–15 Aug 1947",
+     "text": "Britain came out of the war with its finances exhausted, and the Labour government elected in 1945 decided to leave India. Congress wanted one state. The Muslim League, led by Muhammad Ali Jinnah, wanted a separate one for Muslims. After violence between communities in 1946 the last viceroy, Lord Mountbatten, proposed partition. The main leaders accepted it, and the date was brought forward to August 1947.\n\nPakistan was created in two parts, dividing Punjab and Bengal. Between 12 and 20 million people were displaced. Estimates of the dead vary from 200,000 to two million. The rulers of the princely states could choose which country to join, and India and Pakistan soon fought over Kashmir.",
+     "date": "1947-08-15",
+     "camera": {
+      "center": [
+       78,
+       25
+      ],
+      "zoom": 3.9
+     },
+     "blocs": true,
+     "highlight": [
+      "750",
+      "770"
+     ],
+     "pin": "Delhi",
+     "towns": [
+      "Karachi",
+      "Lahore",
+      "Calcutta",
+      "Dacca"
+     ],
+     "wiki": "Partition of India"
+    },
+    {
+     "id": "emp-burma-ceylon",
+     "kind": "event",
+     "title": "Burma and Ceylon",
+     "when": "Jan – Feb 1948",
+     "text": "Burma had been governed as part of India until 1937, and was fought over by Japan and the Allies during the war. It became independent on 4 January 1948 as a republic, and chose not to join the Commonwealth. Communist and ethnic rebellions soon followed, and went on for years.\n\nCeylon, now Sri Lanka, followed on 4 February. It became a dominion within the Commonwealth, with the British monarch as head of state, and Britain kept air and naval bases there until 1957.",
+     "date": "1948-02-04",
+     "camera": {
+      "center": [
+       88,
+       14
+      ],
+      "zoom": 3.9
+     },
+     "blocs": true,
+     "highlight": [
+      "775",
+      "780"
+     ],
+     "towns": [
+      "Rangoon",
+      "Colombo"
+     ],
+     "wiki": "Dominion of Ceylon"
+    },
+    {
+     "id": "emp-palestine",
+     "kind": "event",
+     "title": "The end of the Palestine mandate",
+     "when": "1947–49",
+     "text": "In 1917 Britain had promised to support a Jewish national home in Palestine, where most people were Arab. Jewish immigration grew, and Arabs revolted from 1936 to 1939. After the war Jewish armed groups attacked the British. In November 1947 the United Nations recommended dividing the land into a Jewish and an Arab state, and fighting broke out between the two communities.\n\nIsrael declared independence on 14 May 1948, as the mandate ended, and neighbouring Arab states invaded. By 1949 Israel held about 78 per cent of the territory. Transjordan took the West Bank and Egypt Gaza. More than 700,000 Palestinians had fled or been expelled. The map draws the lines of 1949 from this date.",
+     "date": "1948-05-14",
+     "camera": {
+      "center": [
+       35.2,
+       31.6
+      ],
+      "zoom": 6
+     },
+     "blocs": true,
+     "highlight": [
+      "666",
+      "6511",
+      "6631"
+     ],
+     "pin": "Jerusalem",
+     "towns": [
+      "Tel Aviv",
+      "Gaza",
+      "Amman"
+     ],
+     "wiki": "1948 Palestine war"
+    },
+    {
+     "id": "emp-indonesia",
+     "kind": "event",
+     "title": "Indonesia",
+     "when": "1945–49",
+     "text": "Two days after Japan's surrender Sukarno and Mohammad Hatta declared Indonesia independent. The Netherlands sent troops to win its colony back. They held the main towns, but not the countryside, and two large offensives in 1947 and 1948 turned opinion abroad against them.\n\nThe United States threatened to cut off the aid the Netherlands needed to rebuild after the war. At the end of 1949 the Dutch handed over sovereignty, except for western New Guinea, which is coloured here. The map's source counts Indonesia as independent from its declaration on 17 August 1945.",
+     "date": "1949-12-29",
+     "camera": {
+      "center": [
+       118,
+       -3
+      ],
+      "zoom": 3.5
+     },
+     "blocs": true,
+     "highlight": [
+      "850",
+      "851"
+     ],
+     "pin": "Batavia",
+     "towns": [
+      "Yogyakarta"
+     ],
+     "wiki": "Indonesian National Revolution"
+    },
+    {
+     "id": "emp-dien-bien-phu",
+     "kind": "event",
+     "title": "France loses Indochina",
+     "when": "1946–54",
+     "text": "Ho Chi Minh had declared Vietnam independent in September 1945. France tried to restore its rule, and from December 1946 fought his Viet Minh. China helped the Viet Minh from 1950, and by 1954 the United States was paying about 80 per cent of France's costs.\n\nIn May 1954 the French garrison at Dien Bien Phu surrendered after a siege of two months. The Geneva agreements that July ended the war. Laos and Cambodia had become independent in late 1953. Vietnam was divided at the 17th parallel until elections planned for 1956, which were never held. The map already shows two states from 1 May 1954.",
+     "date": "1954-07-21",
+     "camera": {
+      "center": [
+       106,
+       17.5
+      ],
+      "zoom": 4.2
+     },
+     "blocs": true,
+     "highlight": [
+      "811",
+      "812",
+      "816",
+      "817"
+     ],
+     "pin": "Dien Bien Phu",
+     "towns": [
+      "Hanoi",
+      "Saigon",
+      "Phnom Penh"
+     ],
+     "wiki": "Battle of Dien Bien Phu"
+    }
+   ]
+  },
+  {
+   "id": "emp-africa",
+   "title": "Africa becomes independent, 1956–1965",
+   "intro": "At the start of 1956 most of Africa was still under colonial rule. The exceptions were Ethiopia, Liberia, Egypt, South Africa, Libya, independent since 1951, and Sudan, independent from 1 January 1956. The map also shows Tunisia as independent from that day, though it became so in March.\n\nIn the next ten years most of the continent became independent. This was often agreed in talks. The longest wars were in places where many Europeans had settled, such as Algeria, Kenya and Rhodesia, and in Portugal's colonies. In 1964 the Organisation of African Unity decided to keep the borders the empires had drawn, for fear of civil wars.",
+   "date": "1956-01-01",
+   "camera": {
+    "center": [
+     17,
+     3
+    ],
+    "zoom": 2.5
+   },
+   "blocs": true,
+   "items": [
+    {
+     "id": "emp-maghreb",
+     "kind": "event",
+     "title": "Morocco and Tunisia",
+     "when": "Mar – Apr 1956",
+     "text": "In Tunisia the Neo Destour party under Habib Bourguiba campaigned for independence, and some of its supporters took up arms. In Morocco the French had sent Sultan Mohammed V into exile, which made him the symbol of the independence movement.\n\nFrance, just defeated in Indochina and facing a war in Algeria from November 1954, chose to negotiate. It let the sultan return, and ended its protectorate over Morocco on 2 March 1956 and over Tunisia on 20 March. Spain gave up its northern zone in April. The map's source dates Tunisia from the start of the year.",
+     "date": "1956-04-07",
+     "camera": {
+      "center": [
+       1,
+       33
+      ],
+      "zoom": 4.1
+     },
+     "blocs": true,
+     "highlight": [
+      "600",
+      "616"
+     ],
+     "pin": "Rabat",
+     "towns": [
+      "Tunis",
+      "Fez",
+      "Tangier"
+     ],
+     "wiki": "French protectorate in Morocco"
+    },
+    {
+     "id": "emp-suez",
+     "kind": "event",
+     "title": "The Suez Crisis",
+     "when": "Jul – Dec 1956",
+     "text": "On 19 July 1956 the United States withdrew its offer to help pay for a dam at Aswan. A week later Egypt's president, Nasser, nationalised the Suez Canal. Britain, France and Israel made a secret plan. Israel invaded Egypt on 29 October, and Britain and France, as arranged, demanded a ceasefire and then attacked Egypt themselves. Their aim was to regain the canal and remove Nasser.\n\nThe United States, the Soviet Union and the United Nations all pressed them to stop, and they withdrew in December. The crisis showed that Britain and France could no longer act on this scale without American consent.",
+     "date": "1956-11-06",
+     "camera": {
+      "center": [
+       33,
+       29.8
+      ],
+      "zoom": 5.2
+     },
+     "blocs": true,
+     "highlight": [
+      "651",
+      "666"
+     ],
+     "pin": "Port Said",
+     "towns": [
+      "Suez",
+      "Cairo"
+     ],
+     "wiki": "Suez Crisis"
+    },
+    {
+     "id": "emp-ghana",
+     "kind": "event",
+     "title": "Ghana",
+     "when": "6 Mar 1957",
+     "text": "In the Gold Coast, a British colony that exported cocoa and gold, prices rose sharply after the war. In 1948 police shot three former soldiers during a march, and riots followed. Kwame Nkrumah's new party demanded self-government at once, and he was jailed for his part in the campaign.\n\nIn 1951 it won the colony's first general election while he was in prison. The governor released him and asked him to form a government. The colony became independent as Ghana on 6 March 1957, together with British Togoland, which had voted to join it. It was the first British colony in Africa south of the Sahara to become independent under majority rule.",
+     "date": "1957-03-06",
+     "camera": {
+      "center": [
+       -1,
+       8
+      ],
+      "zoom": 5
+     },
+     "blocs": true,
+     "highlight": [
+      "452"
+     ],
+     "pin": "Accra",
+     "towns": [
+      "Kumasi"
+     ],
+     "wiki": "Kwame Nkrumah"
+    },
+    {
+     "id": "emp-1960",
+     "kind": "event",
+     "title": "The Year of Africa",
+     "when": "1960",
+     "text": "In 1958 France offered its African colonies a choice: self-government within a French Community, or immediate independence with no further help. Only Guinea chose independence, and France withdrew its officials and equipment at once. Two years later the others wanted independence too, and France agreed.\n\nSeventeen states became independent in 1960: fourteen that France had ruled, Nigeria, Somalia and the Belgian Congo. In February the British prime minister, Harold Macmillan, had told South Africa's parliament that a wind of change was blowing through the continent. France kept close economic ties with most of its former colonies.",
+     "date": "1960-12-31",
+     "camera": {
+      "center": [
+       17,
+       6
+      ],
+      "zoom": 2.6
+     },
+     "blocs": true,
+     "highlight": [
+      "471",
+      "461",
+      "433",
+      "432",
+      "580",
+      "434",
+      "436",
+      "439",
+      "437",
+      "483",
+      "482",
+      "484",
+      "481",
+      "435",
+      "475",
+      "520",
+      "490"
+     ],
+     "towns": [
+      "Dakar",
+      "Lagos",
+      "Conakry"
+     ],
+     "wiki": "Year of Africa"
+    },
+    {
+     "id": "emp-congo-crisis",
+     "kind": "event",
+     "title": "The Congo Crisis",
+     "when": "1960–65",
+     "text": "Belgium had allowed few Congolese to reach senior posts, and none had become an army officer. After riots in Léopoldville in January 1959, it agreed to independence on 30 June 1960, far sooner than it had planned. Within days the army mutinied and Belgian troops returned. On 11 July the copper-rich province of Katanga declared itself independent, with Belgian support.\n\nThe prime minister, Patrice Lumumba, asked the Soviet Union for help. The army's Joseph Mobutu took power in a coup, and Lumumba was arrested. In January 1961 he was shot in Katanga by its troops, with Belgian officers taking part. United Nations troops ended Katanga's secession in 1963. About 100,000 people are believed to have died by 1965, when Mobutu took full power.",
+     "date": "1960-07-11",
+     "camera": {
+      "center": [
+       23.5,
+       -3.5
+      ],
+      "zoom": 4
+     },
+     "blocs": true,
+     "highlight": [
+      "490"
+     ],
+     "pin": "Léopoldville",
+     "towns": [
+      "Élisabethville",
+      "Stanleyville"
+     ],
+     "wiki": "Congo Crisis"
+    },
+    {
+     "id": "emp-algeria",
+     "kind": "event",
+     "title": "The Algerian War",
+     "when": "1954–62",
+     "text": "Since 1848 France had treated Algeria as part of its own territory, and about 900,000 people of European origin lived there. Until the 1940s very few Muslims were citizens, and settlers dominated politics after that too. The National Liberation Front, the FLN, began an armed revolt on 1 November 1954. Both sides killed civilians, and the French army used torture and moved over two million people into camps.\n\nThe war brought down the Fourth Republic in 1958 and returned Charles de Gaulle to power. He came to accept independence, which was agreed at Évian in March 1962 and took effect in July. Estimates of the Algerian dead range from 400,000 to 1.5 million. Most of the Europeans left within months.",
+     "date": "1962-07-05",
+     "camera": {
+      "center": [
+       3,
+       32.5
+      ],
+      "zoom": 4
+     },
+     "blocs": true,
+     "highlight": [
+      "615"
+     ],
+     "pin": "Algiers",
+     "towns": [
+      "Oran",
+      "Constantine"
+     ],
+     "wiki": "Algerian War"
+    },
+    {
+     "id": "emp-kenya",
+     "kind": "event",
+     "title": "Kenya and the Mau Mau rebellion",
+     "when": "1952–63",
+     "text": "The colonial government had reserved much of Kenya's best farmland, the White Highlands, for Europeans. The Kikuyu had lost a great deal of land, and in 1952 an armed movement known as the Mau Mau rose against the government. Britain declared an emergency, sent troops and hanged 1,090 people. At least 11,000 rebels and others were killed, and some estimates are much higher. The struggle also divided the Kikuyu themselves.\n\nThe rebellion was largely defeated by the end of 1956, but holding the colony by force had become costly. Kenya became independent on 12 December 1963. Neighbouring Tanganyika and Uganda, also under British rule, had done so in 1961 and 1962.",
+     "date": "1963-12-12",
+     "camera": {
+      "center": [
+       37.5,
+       0.5
+      ],
+      "zoom": 5
+     },
+     "blocs": true,
+     "highlight": [
+      "501"
+     ],
+     "pin": "Nairobi",
+     "towns": [
+      "Nyeri"
+     ],
+     "wiki": "Mau Mau rebellion"
+    },
+    {
+     "id": "emp-udi",
+     "kind": "event",
+     "title": "Rhodesia breaks away",
+     "when": "11 Nov 1965",
+     "text": "Southern Rhodesia had been governed by its white minority, about 5 per cent of the population, since 1923. Britain refused to grant independence without a promise of majority rule. On 11 November 1965 the government of Ian Smith declared independence by itself.\n\nNo country recognised it, and the United Nations imposed its first economic sanctions, but South Africa and Portugal helped it to survive. A guerrilla war followed. An agreement in London in December 1979 ended it, and the country became independent as Zimbabwe in April 1980. The map's source shows Rhodesia as a state from 1965.",
+     "date": "1965-11-11",
+     "camera": {
+      "center": [
+       29.5,
+       -19
+      ],
+      "zoom": 4.7
+     },
+     "blocs": true,
+     "highlight": [
+      "552"
+     ],
+     "pin": "Salisbury",
+     "towns": [
+      "Bulawayo"
+     ],
+     "wiki": "Rhodesia's Unilateral Declaration of Independence"
+    }
+   ]
+  },
+  {
+   "id": "emp-last",
+   "title": "The last large empire, 1961–1975",
+   "intro": "By the end of 1968 the largest European colonies left in Africa were Portugal's Angola and Mozambique. Portugal also held Portuguese Guinea. Spain gave up Equatorial Guinea that October, but still held Spanish Sahara. South Africa went on ruling South West Africa.\n\nPortugal was a dictatorship, and it called its colonies overseas provinces, part of Portugal itself. India had taken its small territories there, including Goa, by force in 1961.",
+   "date": "1968-10-12",
+   "camera": {
+    "center": [
+     17,
+     -3
+    ],
+    "zoom": 2.5
+   },
+   "blocs": true,
+   "items": [
+    {
+     "id": "emp-portugal-war",
+     "kind": "event",
+     "title": "Portugal's colonial wars",
+     "when": "1961–74",
+     "text": "Armed revolts began in Angola in 1961, and in Portuguese Guinea and Mozambique over the next three years. The movements received weapons and training from the Soviet Union and its allies. Portugal sent large numbers of conscripts, who served two years in Africa, and it also recruited heavily there. By 1974 more than half of its troops in Africa were Black.\n\nBy the early 1970s the wars took about 40 per cent of the government's budget, and no end was in sight. All sides committed atrocities. An estimated 70,000 to 110,000 civilians were killed.",
+     "date": "1972-01-01",
+     "camera": {
+      "center": [
+       17,
+       -6
+      ],
+      "zoom": 2.8
+     },
+     "blocs": true,
+     "highlight": [
+      "404",
+      "540",
+      "541"
+     ],
+     "towns": [
+      "Bissau",
+      "Luanda",
+      "Lourenço Marques"
+     ],
+     "wiki": "Portuguese Colonial War"
+    },
+    {
+     "id": "emp-carnation",
+     "kind": "event",
+     "title": "Portugal leaves Africa",
+     "when": "1974–75",
+     "text": "On 25 April 1974 army officers, tired of the wars, overthrew the government in Lisbon almost without a shot. The new leaders began talks with the independence movements. Guinea-Bissau's independence was recognised in September 1974, and Mozambique, Cape Verde and São Tomé and Príncipe followed in 1975.\n\nIn Angola three rival movements agreed to share power until independence on 11 November 1975, but they were at war with each other well before then. Hundreds of thousands of Portuguese left the former colonies. Civil wars followed in both Angola and Mozambique.",
+     "date": "1975-11-11",
+     "camera": {
+      "center": [
+       17,
+       -6
+      ],
+      "zoom": 2.8
+     },
+     "blocs": true,
+     "highlight": [
+      "404",
+      "540",
+      "541",
+      "402"
+     ],
+     "pin": "Luanda",
+     "towns": [
+      "Lisbon",
+      "Bissau",
+      "Lourenço Marques"
+     ],
+     "wiki": "Carnation Revolution"
+    },
+    {
+     "id": "emp-sahara",
+     "kind": "event",
+     "title": "Western Sahara",
+     "when": "Nov 1975",
+     "text": "Spain was preparing to leave Spanish Sahara, which has large phosphate deposits. Morocco and Mauritania both claimed it. The International Court of Justice advised that neither had sovereignty over it. On 6 November 1975 Morocco sent about 350,000 civilians across the border in what it called the Green March. On 14 November Spain agreed to hand over the administration to the two countries.\n\nThe Polisario Front, which wanted independence, fought both. Mauritania withdrew in 1979. Morocco has controlled most of the territory since, and its status is still disputed. The map draws it as divided between Morocco and Mauritania from the date of the agreement.",
+     "date": "1975-11-14",
+     "camera": {
+      "center": [
+       -10,
+       27
+      ],
+      "zoom": 4.4
+     },
+     "blocs": true,
+     "highlight": [
+      "600",
+      "435"
+     ],
+     "pin": "El Aaiún",
+     "towns": [
+      "Bou Craa",
+      "Tindouf"
+     ],
+     "wiki": "Western Sahara"
+    },
+    {
+     "id": "emp-after",
+     "kind": "event",
+     "title": "What was left",
+     "when": "After 1975",
+     "text": "In ninety years nearly all of Africa had been divided among European states and had become independent again. A few territories followed later: the Seychelles in 1976, Djibouti in 1977, Zimbabwe in 1980 and Namibia, from South Africa, in 1990. Britain returned Hong Kong to China in 1997.\n\nSome places are still governed from far away, among them Puerto Rico, French Guiana, Réunion and New Caledonia. French Guiana and Réunion are full parts of France. Puerto Rico belongs to the United States, but its people cannot vote for the president. The United Nations lists 17 territories that it says do not yet govern themselves, the largest of them Western Sahara.",
+     "date": "1975-12-31",
+     "camera": {
+      "center": [
+       25,
+       12
+      ],
+      "zoom": 1.6
+     },
+     "blocs": true,
+     "wiki": "United Nations list of non-self-governing territories"
+    }
+   ]
+  }
+ ]
+}

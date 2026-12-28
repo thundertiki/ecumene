@@ -47,7 +47,16 @@ Write all tour text to the standard of the agreed samples at the end of this doc
   Hindenburg Line), so each label says "approximate". No line is drawn for 1918, since no article used gives one.
 - The map differs from the text at some stops, and the text says so (Brest-Litovsk).
 
-Later: European empires 1886-1975 and WWII. Not planned: a tour editor, translations, autoplay.
+## Colonial empires tour (45 stops, 1880-1975)
+- Six sections: the scramble for Africa, new powers, the mandates and the largest extent, Asia, Africa, the last empires. It
+  covers the European powers, the United States and Japan.
+- `blocs`: the ten ruling powers from 1886 on, each with only itself as member; colonies, protectorates and mandates follow
+  their `owner` in CShapes. Mandates held by South Africa and Australia stay grey. `neutral` keeps the zones occupied after the
+  Second World War (Germany, Korea) and Iceland out of the colours. `rest` is the legend's name for what is grey.
+- The map differs from the text at some stops, and the text says so: the Boer republics (to 1910), Manchukuo, Ethiopia
+  1936-41, Japan's conquests, Indonesia from 1945, Vietnam from May 1954, Tunisia from January 1956.
+
+Later: WWII. Not planned: a tour editor, translations, autoplay.
 
 ## Agreed sample text
 On 2026-12-21 Ben had the outbreak and Franco-Russian samples reworded to match Wikipedia (dates and 'eleven nationalities'); Verdun's casualties and the Somme were corrected on 2026-12-23, also with his yes.
