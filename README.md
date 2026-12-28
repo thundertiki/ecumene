@@ -19,7 +19,7 @@ Enjoying it? [Support on Ko-fi](https://ko-fi.com/J2Y62A9SV0): voluntary, nothin
 **[Open Ecumene in your browser →](https://thundertiki.github.io/ecumene/)**
 
 On a phone, choose *Add to Home screen* (Android Chrome: ⋮ menu → *Install app*; iPhone Safari: Share →
-*Add to Home Screen*) for a full-screen app. Once it has loaded, the borders of every date keep working offline.
+*Add to Home Screen*) for a full-screen app. Once it has loaded, the borders of every date keep working offline, and an update downloads only the data that changed.
 
 ## Installers
 

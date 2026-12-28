@@ -3,7 +3,7 @@
 import { $ } from './dom';
 import type { Globe } from './globe';
 import { decimalYear, ordinal } from './dates';
-import { type EventRow, eventsAround } from './events';
+import { type Events, eventsAround } from './events';
 import type { View } from './view';
 
 /** 3400 BC: the first states. */
@@ -16,8 +16,7 @@ export class Overlays {
   /** A subject of Spreads is open: only the events go with it. */
   plain = false;
 
-  /** `rows`: every event, once the overlay data has loaded (none if it could not). */
-  constructor(private globe: Globe, private view: View, private rows: Promise<EventRow[]>) {
+  constructor(private globe: Globe, private view: View, private rows: Events) {
     try {
       this.events = JSON.parse(localStorage.getItem('hg-layers') ?? '{}').events !== false;
     } catch {
@@ -43,7 +42,7 @@ export class Overlays {
     if (human) void this.globe.showHuman(decimalYear(date));
     if (moving) return;
     if (!this.plain) void this.globe.showCapitals(ordinal(date));
-    void this.rows.then((rows) => {
+    void this.rows.around(date).then((rows) => {
       if (this.view.date === date) void this.globe.setEvents(this.events ? eventsAround(rows, date, this.first) : null);
     });
   }

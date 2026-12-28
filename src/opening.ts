@@ -4,7 +4,7 @@ import { $ } from './dom';
 import type { Camera } from './camera';
 import type { Cards } from './cards';
 import { type HDate, yearLabel } from './dates';
-import type { EventRow } from './events';
+import type { Events } from './events';
 import type { Globe } from './globe';
 import type { OpeningDay } from './opening-day';
 import type { View } from './view';
@@ -14,7 +14,7 @@ export interface OpeningDeps {
   globe: Globe;
   cards: Cards;
   camera: Camera;
-  events: Promise<EventRow[]>;
+  events: Events;
 }
 
 export class Opening {
@@ -51,7 +51,7 @@ export class Opening {
     const { cards, camera, events } = this.d;
     camera.tapped = this.day.at;
     if (this.day.kind === 'borders') return void cards.openPlace(this.day.key.split(',')[0]);
-    const row = (await events).find((e) => e[6] === this.day.key);
+    const row = (await events.around(this.date)).find((e) => e[6] === this.day.key);
     if (!row) return;
     const [, , , label, type, desc, title, when] = row;
     void cards.show({ kind: 'event', props: { label, type, desc, title, when } });

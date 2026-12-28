@@ -3,7 +3,8 @@
 Free, open-source (GPL-3.0) web app; public repo (no personal paths or secrets in it). Web:
 https://thundertiki.github.io/ecumene/, deployed by `.github/workflows/pages.yml` on every push to `main`;
 installable offline app via `public/manifest.webmanifest` + `src/sw.js` (a template that `vite.config.ts` fills in;
-registered only on http(s) web, not in Electron or Capacitor).
+registered only on http(s) web, not in Electron or Capacitor; files from `public/` stay cached by their own hash, so an
+update fetches only what changed: `tests/update-check.mjs`).
 The old address `/history-globe/` (the app's former name) redirects from the `thundertiki.github.io` repo,
 folder `history-globe/`, so old share links keep working: don't create a repo of that name again.
 Project state and Ben's next actions: Beacon project "Ecumene".
@@ -31,6 +32,7 @@ Project state and Ben's next actions: Beacon project "Ecumene".
   - Tours: hand-written `public/data/tours/<id>.json` + `index.json`; `tours.ts` (types, checks, `#tour=` links),
     `tour-panel.ts` (sheet view), `tour-control.ts` (`apply`, `exit`). Text rules and checks: `docs/tours.md`.
 - `pipeline/`: builds the committed, generated `public/data/`. Script order and rules: `docs/pipeline.md`.
+  Events and Wikipedia texts are kept in parts by era; read and write them only through `pipeline/parts.mjs`.
   `pipeline/spreads/` (Python) makes `public/data/spreads/`; its test ties every source to `LICENSES.md` and About.
 
 ## Data tiers (keep the About panel in sync)

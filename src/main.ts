@@ -10,7 +10,7 @@ import { Stops, changeDates, normalize } from './timeline';
 import { Manifest } from './borders';
 import { nameAt } from './names';
 import type { CapitalRow } from './capitals';
-import type { EventRow } from './events';
+import { Events } from './events';
 import type { Presence } from './history';
 import type { Row } from './search';
 import { Sheet } from './sheet';
@@ -62,20 +62,18 @@ async function main() {
   let presence: Presence = {};
   let capitals: CapitalRow[] = [];
   json('capitals.json').then((rows) => globe.setCapitals((capitals = rows))).catch((e) => console.error('capitals', e));
-  const events: Promise<EventRow[]> = Promise.all([json('presence.json'), json('events.json'), json('human.json')])
-    .then(async ([p, ev, hu]) => {
+  const events = new Events(json);
+  Promise.all([json('presence.json'), json('human.json')])
+    .then(async ([p, hu]) => {
       presence = p;
       await globe.setHuman(hu);
       // Before the first states, people reaching a new place are stops as well.
       const deep = [...hu.sites, ...hu.routes].map((x: { t: number }) => ({ y: x.t })).filter((h) => h.y < manifest.states.first);
       stops.add(deep);
       bar.refresh();
-      return ev;
+      overlays.refresh(false);
     })
-    .catch((e) => {
-      console.error('overlays', e);
-      return [];
-    });
+    .catch((e) => console.error('overlays', e));
 
   // The bottom sheet (phones) and the right-hand card (wide screens) are the same element.
   const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour'), spread: $('view-spread') }, (state, height) => {
@@ -174,7 +172,9 @@ async function main() {
   await view.show(view.date);
   strip?.outline();
   // Once the first map is up: the rest of history, so that any drag finds its borders ready.
-  map.once('idle', () => setTimeout(() => void view.prepare(), 1500));
+  map.once('idle', () => setTimeout(() => {
+    void view.prepare().then(() => events.prepare(view.date)).catch((e) => console.warn('background loading', e));
+  }, 1500));
   globe.addPhysical(
     new URL(`${import.meta.env.BASE_URL}relief/`, location.href).href,
     new URL(`${import.meta.env.BASE_URL}bathymetry/`, location.href).href

@@ -1,10 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ALL_FROM, eventsAround, showFrom, stepFor } from '../src/events';
+import { readEvents } from '../pipeline/parts.mjs';
 
 const row = (label, lon, lat, t, weight, type = 'battle') => [lon, lat, t, label, type, '', label, '', weight];
 const names = (rows) => rows.map((r) => r[3]);
-const all = JSON.parse(readFileSync('public/data/events.json', 'utf8'));
+const all = readEvents();
 
 describe('events around a date', () => {
   it('come best known first, within the years shown', () => {

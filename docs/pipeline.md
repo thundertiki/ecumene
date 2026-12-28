@@ -12,9 +12,9 @@ Scripts in `pipeline/`, run in this order:
 4. `entities.mjs` + `entities-search.mjs` map names to Wikipedia.
 5. `eras.mjs` maps old-map names like "Egypt" to period articles by date (`pipeline/eras.json`); run before
    `summaries.mjs`.
-6. `summaries.mjs` prebuilds `wiki.json` (slow, rate-limited).
+6. `summaries.mjs` prebuilds `wiki/` (slow, rate-limited).
 7. `apply-overrides.mjs` applies `entity-overrides.json` and resolves new names.
-8. `fonts.mjs` fetches label glyphs into `public/fonts/`; `events.mjs` pulls Wikidata events into `events.json`,
+8. `fonts.mjs` fetches label glyphs into `public/fonts/`; `events.mjs` pulls Wikidata events into `events/`,
    then `event-weights.mjs` adds how many Wikipedia language editions cover each (about 15 minutes, rate-limited).
 9. `rulers.mjs` pulls rulers and capitals from Wikidata into `rulers.json` (after `entities.mjs` and `states.mjs`). It asks
    only about polities not asked before (`rulers-asked.json`); `--all` refreshes every one.
@@ -22,7 +22,7 @@ Scripts in `pipeline/`, run in this order:
     and writes `capitals.json`. A span whose years or name neither gives is left out and printed. The check is loose for
     years only Wikipedia has: the year must stand near the city's name. About three minutes the first time. New letters in
     a name: run `fonts.mjs` after it.
-11. `today.mjs` picks the opening date for each day of the year from `events.json` and the CShapes borders into
+11. `today.mjs` picks the opening date for each day of the year from `events/` and the CShapes borders into
     `today.json` (after `event-weights.mjs` and `name-fixes.mjs`).
 12. `physical.mjs` makes `physical.json` (rivers and lakes), `bathymetry.mjs` makes `public/bathymetry/` (Natural Earth
     10m sea-floor depth tiles, z 0-2), and `relief.py` makes `public/relief/` (hill shading tiles; Python with numpy, and

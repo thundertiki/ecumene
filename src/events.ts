@@ -1,7 +1,7 @@
 // Which event dots to show: the best-known ones from far away, more as you zoom in.
 import { decimalYear, type HDate } from './dates';
 
-/** A row of public/data/events.json. `weight`: Wikipedia language editions with an article (pipeline/event-weights.mjs). */
+/** A row of public/data/events/ (pipeline/parts.mjs). `weight`: Wikipedia language editions with an article (pipeline/event-weights.mjs). */
 export type EventRow = [lon: number, lat: number, t: number, label: string, type: string, desc: string, title: string, when: string, weight: number];
 
 /** Zoom levels at which dots are added, half a level apart. */
@@ -60,3 +60,57 @@ export function stepFor(zoom: number, before = STEPS[0]): number {
   const now = Math.min(ALL_FROM, Math.max(STEPS[0], Math.floor(zoom * 2) / 2));
   return now < before && zoom > before - 0.35 ? before : now;
 }
+
+/**
+ * The events, kept in parts by era (`data/events/`): a date loads the parts its years reach into, then their
+ * neighbours. A part that could not load is asked for again the next time.
+ */
+export class Events {
+  private froms: Promise<number[]> | null = null;
+  private parts = new Map<number, Promise<EventRow[]>>();
+
+  constructor(private json: (f: string) => Promise<any>) {}
+
+  private index(): Promise<number[]> {
+    return (this.froms ??= this.json('events/index.json').catch((e) => {
+      this.froms = null;
+      throw e;
+    }));
+  }
+
+  private part(from: number): Promise<EventRow[]> {
+    let p = this.parts.get(from);
+    if (!p) {
+      this.parts.set(from, (p = this.json(`events/${from}.json`)));
+      p.catch(() => this.parts.delete(from));
+    }
+    return p;
+  }
+
+  /** Every event that can show on `date`, and maybe more. */
+  async around(date: HDate): Promise<EventRow[]> {
+    try {
+      const froms = await this.index();
+      const [t, w] = [decimalYear(date), eventWindow(date)];
+      const [a, b] = [partAt(froms, t - w), partAt(froms, t + w)];
+      const rows = (await Promise.all(froms.slice(a, b + 1).map((f) => this.part(f)))).flat();
+      for (const f of [froms[a - 1], froms[b + 1]]) if (f !== undefined) this.part(f).catch(() => {});
+      return rows;
+    } catch (e) {
+      console.error('events', e);
+      return [];
+    }
+  }
+
+  /** Get the other parts too, one after the other, the nearest first, so that every date also works offline. */
+  async prepare(date: HDate): Promise<void> {
+    const froms = await this.index();
+    const here = partAt(froms, decimalYear(date));
+    for (const from of [...froms].sort((x, y) => Math.abs(froms.indexOf(x) - here) - Math.abs(froms.indexOf(y) - here))) {
+      await this.part(from);
+    }
+  }
+}
+
+/** The part with year `t`; the first also has everything before it. */
+const partAt = (froms: number[], t: number) => Math.max(0, froms.filter((f) => f <= t).length - 1);

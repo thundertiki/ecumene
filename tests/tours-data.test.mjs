@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readEvents } from '../pipeline/parts.mjs';
 import { validateTour, stops } from '../src/tours';
 import { onMap, pickBorders } from '../src/borders';
 import { parseDate, isoDay } from '../src/dates';
@@ -16,7 +17,7 @@ const props = (file) => {
   if (!cache.has(file)) cache.set(file, read(`borders/${file}`).objects.borders.geometries.map((g) => g.properties ?? {}));
   return cache.get(file);
 };
-const articles = new Set(read('events.json').map((e) => e[6]));
+const articles = new Set(readEvents().map((e) => e[6]));
 
 /** Does polity `ref` exist on the map at `date`? Same keys as share links (main.ts placeKey). */
 function exists(ref, date) {
@@ -56,7 +57,7 @@ describe('tour data', () => {
           }
         }
         if ((s.kind === 'battle' || s.kind === 'event') && s.wiki && !articles.has(s.wiki)) {
-          console.warn(`${entry.id}/${s.id}: "${s.wiki}" is not an events.json article`);
+          console.warn(`${entry.id}/${s.id}: "${s.wiki}" is not the article of an event`);
         }
       }
       expect(missing).toEqual([]);

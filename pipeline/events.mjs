@@ -1,8 +1,9 @@
 // Events layer: battles, sieges, treaties and the founding of large cities, from Wikidata (CC0), at build time.
 // Only items with a date, coordinates and an English Wikipedia article are kept.
-// Output: public/data/events.json = [[lon, lat, t, label, type, description, wikipediaTitle, dateText], ...]
+// Output: public/data/events/ (parts.mjs), rows of [[lon, lat, t, label, type, description, wikipediaTitle, dateText], ...]
 // where t is a decimal astronomical year (1 BC = 0) for filtering by date.
 import { writeFileSync } from 'node:fs';
+import { writeEvents } from './parts.mjs';
 
 const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const TYPES = {
@@ -79,5 +80,5 @@ for (const [type, spec] of Object.entries(TYPES)) {
   await new Promise((r) => setTimeout(r, 3000));
 }
 out.sort((a, b) => a[2] - b[2]);
-writeFileSync('public/data/events.json', JSON.stringify(out));
+writeEvents(out);
 console.log('events:', out.length);

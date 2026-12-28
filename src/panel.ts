@@ -33,17 +33,42 @@ const isoDate = (s: string): HDate => {
   return { y, m, d };
 };
 
+interface Page { e: string; t?: string; u?: string }
+/** The index of the summaries, which are kept in parts by era (`data/wiki/`, pipeline/parts.mjs). */
 interface Wiki {
   qids: Record<string, string>;
-  pages: Record<string, { e: string; t?: string; u?: string }>;
+  parts: Record<string, string[]>;
+  part: Map<string, string>; // title -> the part that has it
 }
 // Summaries are fetched at build time (pipeline/summaries.mjs), so the app makes no calls to other sites.
 let wiki: Promise<Wiki> | null = null;
 function loadWiki(dataRoot: string): Promise<Wiki> {
-  wiki ??= fetch(`${dataRoot}/wiki.json`)
-    .then((r) => (r.ok ? r.json() : { qids: {}, pages: {} }))
-    .catch(() => ((wiki = null), { qids: {}, pages: {} }));
+  wiki ??= fetch(`${dataRoot}/wiki/index.json`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error('wiki'))))
+    .then((w: Wiki) => ({ ...w, part: new Map(Object.entries(w.parts).flatMap(([p, titles]) => titles.map((t) => [t, p] as const))) }))
+    .catch(() => ((wiki = null), { qids: {}, parts: {}, part: new Map() }));
   return wiki;
+}
+
+const wikiParts = new Map<string, Promise<Record<string, Page>>>();
+function loadPart(dataRoot: string, part: string): Promise<Record<string, Page>> {
+  let p = wikiParts.get(part);
+  if (!p) {
+    p = fetch(`${dataRoot}/wiki/${part}.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(part))))
+      .catch(() => (wikiParts.delete(part), {}));
+    wikiParts.set(part, p);
+  }
+  return p;
+}
+
+let restAsked = false;
+/** Once a card has its text: the other parts, one after the other, so that every card also works offline. */
+async function loadRest(dataRoot: string) {
+  if (restAsked) return;
+  const parts = Object.keys((await loadWiki(dataRoot)).parts);
+  restAsked = parts.length > 0;
+  for (const p of parts) await loadPart(dataRoot, p);
 }
 
 interface Eras {
@@ -260,7 +285,9 @@ export class Panel {
         }
       });
     }
-    const s = title ? w.pages[title] : undefined;
+    const part = title ? w.part.get(title) : undefined;
+    const s = part ? (await loadPart(this.dataRoot, part))[title!] : undefined;
+    void loadRest(this.dataRoot);
     if (t !== this.token) return; // a newer tap replaced this one
 
     const wiki = document.getElementById('wiki')!;

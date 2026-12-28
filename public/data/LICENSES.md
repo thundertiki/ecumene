@@ -41,7 +41,7 @@ fall back to Cliopatria's borders by year) and add Wikimedia image credits. The 
 | `borders/b/` | CShapes, simplified, with period names added from historical-basemaps |
 | `borders/c/` | Natural Earth, simplified |
 | `physical.json`, `../bathymetry/`, `../relief/` | Natural Earth rivers and lakes, simplified; its 10m sea-floor depths and shaded relief cut into tiles |
-| `events.json` | Wikidata |
+| `events/` | Wikidata |
 | `rulers.json` | Wikidata (head of state, capital, with dates; `npm run data:rulers`) |
 | `capitals.json` | Wikidata; years Wikidata lacks from Wikipedia (`pipeline/capitals.txt`) |
 | `today.json` | Wikidata events, CShapes 2.0 border changes (CC BY-NC-SA 4.0) |
@@ -50,7 +50,7 @@ fall back to Cliopatria's borders by year) and add Wikimedia image credits. The 
 | `states.json` | Cliopatria's links to Wikipedia and Wikidata |
 | `spreads/farming.json` | the farming lists above, cleaned; which source each place has is in the file |
 | `tours/*.json` | tour text, front lines and place marks (GPL-3.0 with the app); facts checked against the linked Wikipedia articles, town coordinates from Wikipedia |
-| `wiki.json`, `entities.json`, `eras.json` | Wikipedia and Wikidata (titles, intro text, period articles like "Old Kingdom of Egypt" matched by date) |
+| `wiki/`, `entities.json`, `eras.json` | Wikipedia and Wikidata (titles, intro text, period articles like "Old Kingdom of Egypt" matched by date) |
 
 Because of CShapes, this app and any copy of `borders/b/` (and files built from it: `search.json`, parts of
 `presence.json`) must stay non-commercial: no ads, paid features or in-app purchases. Dropping CShapes would lift

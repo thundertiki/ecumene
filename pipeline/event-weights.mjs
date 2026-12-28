@@ -1,10 +1,10 @@
 // How well known each event is: the number of Wikipedia language editions with an article about it (the article's
-// language links, which come from Wikidata, plus English). Adds it to public/data/events.json as the ninth value of
+// language links, which come from Wikidata, plus English). Adds it to the events (parts.mjs) as the ninth value of
 // each row; src/events.ts ranks by it. Run after events.mjs. Wikipedia limits the pace: it takes about 15 minutes, and
 // picks up where it stopped (pipeline/raw/event-weights.json; delete that file to count again).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readEvents, writeEvents } from './parts.mjs';
 
-const FILE = 'public/data/events.json';
 const DONE = 'pipeline/raw/event-weights.json';
 const HEADERS = { 'User-Agent': 'open-history-map-pipeline/0.1 (build-time data for an educational map)' };
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
@@ -23,7 +23,7 @@ async function query(params) {
   throw new Error('gave up: run it again later, it goes on from here');
 }
 
-const events = JSON.parse(readFileSync(FILE, 'utf8'));
+const events = readEvents();
 const titles = [...new Set(events.map((e) => e[6]))];
 const editions = existsSync(DONE) ? JSON.parse(readFileSync(DONE, 'utf8')) : {}; // title -> editions, 0 when there is no such article
 mkdirSync('pipeline/raw', { recursive: true });
@@ -48,5 +48,5 @@ for (let i = 0; i < todo.length; i += 50) {
 }
 const gone = titles.filter((t) => !editions[t]);
 // An article that is gone had one edition when events.mjs found it.
-writeFileSync(FILE, JSON.stringify(events.map((e) => [...e.slice(0, 8), editions[e[6]] || 1])));
+writeEvents(events.map((e) => [...e.slice(0, 8), editions[e[6]] || 1]));
 console.log(`${titles.length} articles; ${gone.length} not found${gone.length ? `: ${gone.join('; ')}` : ''}`);

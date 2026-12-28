@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { capitalCard, capitalSpans } from '../src/capitals';
 import { daysIn, ordinal, parseDate } from '../src/dates';
 import { openingFor } from '../src/opening-day';
+import { readEvents } from '../pipeline/parts.mjs';
 
 const read = (f) => JSON.parse(readFileSync(`public/data/${f}.json`, 'utf8'));
 const capitals = read('capitals');
@@ -53,7 +54,7 @@ describe('the opening date', () => {
     }
   });
   it('is one that the events or the borders have', () => {
-    const articles = new Set(read('events').map((e) => e[6]));
+    const articles = new Set(readEvents().map((e) => e[6]));
     const codes = new Set(read('borders/b/cshapes').objects.borders.geometries.map((g) => `${g.properties.gwcode} ${g.properties.start}`));
     for (const [date, kind, , , , key] of Object.values(days)) {
       expect(kind === 'event' ? articles.has(key) : key.split(',').every((k) => codes.has(`${k} ${date}`)), key).toBe(true);

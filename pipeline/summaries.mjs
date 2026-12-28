@@ -1,8 +1,9 @@
 // Fetch Wikipedia intro summaries at build time, so the app makes no live calls to other sites
 // (so it works offline). Run after entities.mjs.
-// Output: public/data/wiki.json = { qids: {Q123: title}, pages: {title: {e: extract, t: thumbnail, u: url}} }
+// Output: public/data/wiki/ (parts.mjs) holds { qids: {Q123: title}, pages: {title: {e: extract, t: thumbnail, u: url}} }
 // Text is from Wikipedia, CC BY-SA 4.0; the app credits and links each article.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readEvents, readWiki, writeWiki } from './parts.mjs';
 
 const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,8 +33,8 @@ for (let i = 0; i < qidList.length; i += 50) {
 console.log(Object.keys(qids).length, 'of', qidList.length, 'QIDs have English articles');
 
 const entities = JSON.parse(readFileSync('public/data/entities.json', 'utf8'));
-// Incremental: keep summaries already fetched (delete wiki.json to refresh them all).
-const old = existsSync('public/data/wiki.json') ? JSON.parse(readFileSync('public/data/wiki.json', 'utf8')).pages : {};
+// Incremental: keep summaries already fetched (delete public/data/wiki/ to refresh them all).
+const old = readWiki().pages;
 // Period articles from eras.mjs (e.g. "New Kingdom of Egypt") are wanted too, when that file exists.
 const eraFile = existsSync('public/data/eras.json') ? JSON.parse(readFileSync('public/data/eras.json', 'utf8')) : null;
 const eraTitles = eraFile
@@ -47,7 +48,7 @@ for (const { properties: p } of JSON.parse(readFileSync('public/data/borders/b/c
 }
 const states = Object.values(JSON.parse(readFileSync('public/data/states.json', 'utf8'))).flat().map(([, title]) => title);
 // Events, capitals, sites and tours use a summary when there happens to be one: those stay.
-const used = ['events', 'capitals', 'human', ...JSON.parse(readFileSync('public/data/tours/index.json', 'utf8')).map((t) => `tours/${t.id}`)]
+const used = JSON.stringify(readEvents()) + ['capitals', 'human', ...JSON.parse(readFileSync('public/data/tours/index.json', 'utf8')).map((t) => `tours/${t.id}`)]
   .map((f) => readFileSync(`public/data/${f}.json`, 'utf8')).join('\n');
 const other = Object.keys(old).filter((t) => used.includes(JSON.stringify(t)));
 const wanted = [...new Set([...Object.entries(entities).filter(([n]) => shown.has(n)).map(([, e]) => e.title), ...states, ...other, ...Object.values(qids), ...eraTitles])];
@@ -65,5 +66,5 @@ for (let i = 0; i < titles.length; i += 20) {
   }
   if (i % 400 === 0) console.log(`${i}/${titles.length}`);
 }
-writeFileSync('public/data/wiki.json', JSON.stringify({ qids, pages }));
+writeWiki({ qids, pages });
 console.log(`${Object.keys(pages).length} summaries for ${titles.length} titles`);

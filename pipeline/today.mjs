@@ -1,8 +1,9 @@
 // The opening date for each day of the year: the best-known battle, siege, treaty or city founding on that day
-// (events.json), or a change of borders (CShapes, 1886 on). Run after event-weights.mjs and name-fixes.mjs.
+// (the events), or a change of borders (CShapes, 1886 on). Run after event-weights.mjs and name-fixes.mjs.
 // Output: public/data/today.json = { "MM-DD": [date, "event" | "borders", label, lon, lat, key] }, read by src/opening.ts.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { feature } from 'topojson-client';
+import { readEvents } from './parts.mjs';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const two = (n) => String(n).padStart(2, '0');
@@ -11,7 +12,7 @@ const offer = (day, score, row) => {
   if (!best[day] || score > best[day][0]) best[day] = [score, row];
 };
 
-for (const [lon, lat, , label, type, , title, when, weight] of JSON.parse(readFileSync('public/data/events.json', 'utf8'))) {
+for (const [lon, lat, , label, type, , title, when, weight] of readEvents()) {
   const m = when.match(/^(\d+) (\w+) (?:AD )?(\d+)$/);
   if (!m) continue;
   const [d, mo, y] = [Number(m[1]), MONTHS.indexOf(m[2]) + 1, Number(m[3])];

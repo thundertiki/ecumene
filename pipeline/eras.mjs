@@ -3,10 +3,11 @@
 // names matched to a modern country. Output: public/data/eras.json = { eras: {name: [[from, label, title]]},
 // history: {modernTitle: historyTitle} }. Run summaries.mjs afterwards (it picks up these titles).
 import { readFileSync, writeFileSync } from 'node:fs';
+import { readWiki } from './parts.mjs';
 
 const UA = 'ecumene-pipeline/0.1 (open-source educational map)';
 const { _about, ...curated } = JSON.parse(readFileSync('pipeline/eras.json', 'utf8'));
-const wiki = JSON.parse(readFileSync('public/data/wiki.json', 'utf8'));
+const wiki = readWiki();
 const modern = [...new Set(Object.values(wiki.qids))];
 
 async function resolve(titles) {
