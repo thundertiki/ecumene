@@ -119,18 +119,14 @@ for (const width of [390, 1280]) {
   const before = await tourState(page);
   const pt = await page.evaluate(() => {
     const m = window.hg.globe.map;
-    const f = window.hg.globe.current.features.find((x) => m.getFeatureState({ source: 'borders', id: x.id }).bloc);
-    if (!f) return null;
-    const c = m.project(m.getCenter());
-    const hits = m.queryRenderedFeatures({ layers: ['borders-fill'] }).filter((x) => x.id === f.id);
-    if (!hits.length) return { x: c.x, y: c.y };
-    // A point inside that polity: try a grid until one hits it.
+    // Any shaded polity in sight will do: try a grid of points until one hits.
     const r = m.getCanvas().getBoundingClientRect();
     for (let y = 80; y < r.height - 200; y += 12) for (let x = 12; x < r.width - 12; x += 12) {
+      if (document.elementFromPoint(r.left + x, r.top + y) !== m.getCanvas()) continue; // under the text or a button
       const q = m.queryRenderedFeatures([x, y], { layers: ['borders-fill', 'events', 'human-sites', 'tour-arrows', 'tour-arrows-label'] });
-      if (q.length && q[0].layer.id === 'borders-fill' && q[0].id === f.id) return { x, y };
+      if (q[0]?.layer.id === 'borders-fill' && m.getFeatureState({ source: 'borders', id: q[0].id }).bloc) return { x: r.left + x, y: r.top + y };
     }
-    return { x: c.x, y: c.y };
+    return null;
   });
   if (pt) {
     await page.mouse.click(pt.x, pt.y);
