@@ -82,6 +82,11 @@ export class View {
     return seq === this.seq;
   }
 
+  /** Fetch the borders of a date without showing them; throws when that fails. */
+  async load(date: HDate) {
+    await this.globe.features(pickBorders(date, this.manifest));
+  }
+
   /** Say again how exact the borders are. */
   say() {
     this.onPrecision(precisionText(this.pick, this.date));

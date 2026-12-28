@@ -8,6 +8,9 @@ import { type Camera as StopCamera, zoomFor } from './tours';
 const samePadding = (a: object, b: object) => (['top', 'bottom', 'left', 'right'] as const).every((k) => Math.abs((a as any)[k] - (b as any)[k]) < 1);
 const paddingFor = (state: SheetState, height: number) => sheetPadding(state, height, phone.matches, barSpace(), $('panel').offsetWidth + 16);
 
+/** A view of the map, without what an open sheet does to it. */
+export interface Snapshot { center: [number, number]; zoom: number; bearing: number; pitch: number }
+
 export class Camera {
   // While the sheet is open on a phone the map is also zoomed out a little, so the globe fits what is visible.
   private sheetZoom: { before: number; applied: number; landing: boolean } | null = null;
@@ -86,6 +89,19 @@ export class Camera {
       if (flight.pad && !samePadding(flight.pad, map.getPadding())) map.easeTo({ padding: flight.pad, duration: 300 });
     });
     return true;
+  }
+
+  /** The view as it is with the sheet closed. */
+  snapshot(): Snapshot {
+    const { lng, lat } = this.map.getCenter();
+    return { center: [lng, lat], zoom: this.sheetZoom?.before ?? this.map.getZoom(), bearing: this.map.getBearing(), pitch: this.map.getPitch() };
+  }
+
+  /** Back to an earlier view, with the padding of the sheet as it is now. */
+  restore(to: Snapshot, state: SheetState) {
+    this.flight = null;
+    this.sheetZoom = null;
+    this.map.easeTo({ ...to, padding: paddingFor(state, $('panel').offsetHeight), duration: reducedMotion.matches ? 0 : 800 });
   }
 
   /** The tour ended: a flight still under way no longer holds the padding back. */

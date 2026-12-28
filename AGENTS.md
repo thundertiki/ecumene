@@ -31,6 +31,7 @@ Project state and Ben's next actions: Beacon project "Ecumene".
     and `sweep.ts` share.
   - Tours: hand-written `public/data/tours/<id>.json` + `index.json`; `tours.ts` (types, checks, `#tour=` links),
     `tour-panel.ts` (sheet view), `tour-control.ts` (`apply`, `exit`). Text rules and checks: `docs/tours.md`.
+  - Quiz: `quiz.ts` (questions, rounds, words), `quiz-control.ts` (a round on the map, and putting everything back). Fair questions: `pipeline/quiz.mjs`.
 - `pipeline/`: builds the committed, generated `public/data/`. Script order and rules: `docs/pipeline.md`.
   Events and Wikipedia texts are kept in parts by era; read and write them only through `pipeline/parts.mjs`.
   `pipeline/spreads/` (Python) makes `public/data/spreads/`; its test ties every source to `LICENSES.md` and About.

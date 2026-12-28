@@ -15,6 +15,8 @@ export class Overlays {
   first: string | undefined;
   /** A subject of Spreads is open: only the events go with it. */
   plain = false;
+  /** The quiz is open: nothing goes over the borders. */
+  quiet = false;
 
   constructor(private globe: Globe, private view: View, private rows: Events) {
     try {
@@ -36,6 +38,7 @@ export class Overlays {
    * hardly change, and people spreading over the world is what there is to see: that moves along.
    */
   refresh(moving: boolean) {
+    if (this.quiet) return void this.globe.hideOverlays(false);
     const { date } = this.view;
     const human = !this.plain && (!moving || date.y < STATES_FROM);
     if (moving || this.plain) void this.globe.hideOverlays(human);
@@ -43,7 +46,7 @@ export class Overlays {
     if (moving) return;
     if (!this.plain) void this.globe.showCapitals(ordinal(date));
     void this.rows.around(date).then((rows) => {
-      if (this.view.date === date) void this.globe.setEvents(this.events ? eventsAround(rows, date, this.first) : null);
+      if (this.view.date === date && !this.quiet) void this.globe.setEvents(this.events ? eventsAround(rows, date, this.first) : null);
     });
   }
 

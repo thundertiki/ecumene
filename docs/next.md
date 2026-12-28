@@ -8,6 +8,7 @@ Full ordered plan: `docs/roadmap.md`.
   introduction gives none.
 
 ## Unverified on a real phone
+- The quiz: reach of the answers with one thumb, and how soon names and outline appear after an answer.
 - How smooth the map is with relief and rivers; the tour sheet at half height and the strip left when it is swiped away.
 - Holding the date for the month and day picker: on Android and iPhone the phone's own long press must stay away.
 - 0.5.0: sheet drag and heights, keyboard with full-height search.

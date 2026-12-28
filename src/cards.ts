@@ -33,6 +33,8 @@ export interface CardDeps {
 }
 
 export class Cards {
+  /** A card opened: what goes around it. */
+  onShow: () => void = () => {};
   private shown: Hit | null = null; // what the card shows, for timeline jumps and links
 
   constructor(private d: CardDeps) {
@@ -83,6 +85,7 @@ export class Cards {
       sheet.set('half');
     }
     tours.syncChrome();
+    this.onShow();
     return this.fill(hit).finally(this.d.writeHash); // the link includes the polity once its card is open
   }
 

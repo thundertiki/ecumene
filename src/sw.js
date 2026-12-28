@@ -8,7 +8,7 @@ const DATA = 'hg-data';
 const SHELL = __SHELL__;
 const FILES = __FILES__; // path -> hash
 /** What the app needs to start: cached on install, without waiting for a second visit. */
-const FIRST = ['data/borders/index.json', 'data/entities.json', 'data/today.json', 'manifest.webmanifest', 'icons/icon-192.png'];
+const FIRST = ['data/borders/index.json', 'data/entities.json', 'data/today.json', 'data/quiz.json', 'manifest.webmanifest', 'icons/icon-192.png'];
 const scoped = (p) => new URL(p, self.registration.scope).href;
 const keyOf = (path) => `${scoped(path)}?v=${FILES[path]}`;
 /** The path under the app of a URL, decoded and without its query. */

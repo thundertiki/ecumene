@@ -4,8 +4,9 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { feature, mesh as arcs } from 'topojson-client';
 import type { Topology } from 'topojson-specification';
 import type { FeatureCollection, Feature } from 'geojson';
-import type { Pick, Tier } from './borders';
+import { type Pick, type Tier, onMap } from './borders';
 import { type Layers, fetchLayers } from './border-file';
+import { covers } from './globe-shapes';
 import { dateNumber } from './mesh';
 import { labelsOn } from './names';
 import type { Arrow, Front } from './tours';
@@ -898,6 +899,19 @@ export class Globe {
   }
   private selected: number | string | undefined;
 
+  /** False while the quiz asks: a tap would tell who it is. */
+  taps = true;
+
+  /** Show or hide the names of the polities. */
+  setNames(on: boolean) {
+    void this.ready.then(() => this.use(on, 'labels'));
+  }
+
+  /** The state (not a people) on the map at a point, among the borders now shown. */
+  shapeAt(at: [number, number], pick: Pick): number | string | undefined {
+    return this.current?.features.find((f) => onMap(f.properties!, pick) && f.properties!.snap === undefined && covers(f.geometry, at))?.id;
+  }
+
   /**
    * Taps: an event or early-human site wins over the country underneath (with a finger-sized hit box). A capital has a
    * smaller one, or small countries could not be tapped. `settle`: stop a date that is still moving, as only the borders
@@ -905,6 +919,7 @@ export class Globe {
    */
   onPick(cb: (hit: Hit | null, at: { lngLat: maplibregl.LngLat; point: maplibregl.Point }) => void, tierNow: () => Tier, settle: () => Promise<void>) {
     this.map.on('click', async (e) => {
+      if (!this.taps) return;
       if (this.quick.on) {
         await settle();
         await this.atRest;

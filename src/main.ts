@@ -29,6 +29,7 @@ import { Playback } from './playback';
 import { SearchView } from './search-view';
 import { SpreadControl } from './spread-control';
 import { TourControl } from './tour-control';
+import { QuizControl } from './quiz-control';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
 /** Share links always point at the public web app, whichever version (web, installer) made them. */
@@ -76,7 +77,7 @@ async function main() {
     .catch((e) => console.error('overlays', e));
 
   // The bottom sheet (phones) and the right-hand card (wide screens) are the same element.
-  const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour'), spread: $('view-spread') }, (state, height) => {
+  const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour'), spread: $('view-spread'), quiz: $('view-quiz') }, (state, height) => {
     document.body.classList.toggle('sheet-full', state === 'full');
     if (state === 'peek') {
       // Closed by any route (close button, Escape, swipe, date change): clear the outline and the search state.
@@ -84,7 +85,9 @@ async function main() {
       searchView.collapsed();
       writeHash();
     }
-    tours.syncChrome(); // before the padding is measured: a tour hides the date bar on phones
+    // Before the padding is measured: a tour hides the date bar on phones, the quiz everywhere.
+    tours.syncChrome();
+    quiz.syncChrome();
     camera.followSheet(state, height);
   });
 
@@ -109,6 +112,8 @@ async function main() {
   const overlays = new Overlays(globe, view, events);
   overlays.first = opening?.kind === 'event' ? opening.key : undefined;
   const spreads = new SpreadControl({ globe, view, sheet, stops, overlays, bar, tours, today, json, stopPlay, writeHash, setDate, clearCard: () => cards.clear() });
+  const quiz = new QuizControl({ globe, view, camera, sheet, cards, overlays, spreads, tours, today, json, stopPlay, closeMenu: menu.close, writeHash });
+  cards.onShow = () => quiz.syncChrome();
   const strip = opening && new Opening(opening, { view, globe, cards, camera, events });
   view.onPrecision = (text) => bar.setPrecision(spreads.line ?? text);
   view.onDate = (moving) => {
@@ -116,12 +121,12 @@ async function main() {
     if (!moving) writeHash();
     spreads.sync(moving);
     overlays.refresh(moving);
-    strip?.sync();
+    if (!quiz.open) strip?.sync();
   };
 
   /** Keep the address a shareable link to this view: date, camera and the open polity card, or the tour's stop. */
   function writeHash(): string {
-    const h = tours.hash ?? viewHash(view.date, map.getCenter(), map.getZoom(), cards.linkedPlace, spreads.file?.id);
+    const h = quiz.hash ?? tours.hash ?? viewHash(view.date, map.getCenter(), map.getZoom(), cards.linkedPlace, spreads.file?.id);
     try {
       history.replaceState(null, '', h);
     } catch {
@@ -150,6 +155,7 @@ async function main() {
   window.addEventListener('keydown', (e) => {
     const el = document.activeElement;
     if (el instanceof HTMLInputElement) return;
+    if (quiz.open && !document.body.classList.contains('quiz-map')) return; // the date bar is hidden
     // During a tour the plain arrow keys step through it (unless the map has the focus: there they pan).
     if (tours.current && !e.shiftKey && el !== map.getCanvas() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
@@ -168,6 +174,8 @@ async function main() {
     tourReady: () => tours.ready,
     stops: () => stops.list,
     spread: () => spreads.file?.id ?? null,
+    quiz: () => quiz.state,
+    quizReady: () => quiz.ready,
   };
   await view.show(view.date);
   strip?.outline();

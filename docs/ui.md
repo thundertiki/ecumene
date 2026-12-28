@@ -30,7 +30,16 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - **Spreads** (button beside Events; on phones both sit under the legend): opens the list of subjects in the sheet. An open one takes the map over: legend card
   top left (✕ goes back), the line under the date counts its places, the ruler, strip, arrows and Play go by its dates. A tour, or going to a
   country, closes it. From the list farming opens on 5500 BC, where most is moving; a link (`#-5499&spread=farming`) keeps its own date.
-- No "Layers" menu: each overlay gets its own map button (so far, Events and Spreads). Bring a menu back only if there are more
+- **Quiz** (button beside Spreads, `src/quiz-control.ts`): "Who ruled here in 1200?", a pin on a city of today, four answers. Five
+  questions a round, one from each era, oldest first. The first round of a day is the same for everyone (the date picks
+  it), then any number of others; the best score stays on the device.
+  - While it asks, nothing on the map tells: no names, events, capitals, date bar or top buttons, and taps do nothing. Answers and Next are at the bottom, under the thumb;
+    on phones the sheet keeps one height, so that neither they nor the map move.
+  - The answer brings the names back and outlines the state; a wrong one says where that state was then, or when it did rule here. "Look around
+    here" puts the text away: the date bar is back, countries open their cards, and a strip leads back.
+  - ✕ restores the date, the view and an open subject of Spreads. The address stays that of the view before, so a reload goes there. Without a network it says so when a map of the round is not
+    on the device.
+- No "Layers" menu: each overlay gets its own map button (so far, Events and Spreads; Quiz stands with them). Bring a menu back only if there are more
   than about three. Early-human sites have no toggle and show for dates before AD 1500.
 - Labels: sentence case, no terminal punctuation.
 

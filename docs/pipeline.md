@@ -24,10 +24,12 @@ Scripts in `pipeline/`, run in this order:
     a name: run `fonts.mjs` after it.
 11. `today.mjs` picks the opening date for each day of the year from `events/` and the CShapes borders into
     `today.json` (after `event-weights.mjs` and `name-fixes.mjs`).
-12. `physical.mjs` makes `physical.json` (rivers and lakes), `bathymetry.mjs` makes `public/bathymetry/` (Natural Earth
+12. `quiz.mjs` picks the quiz's questions into `quiz.json`, from the borders, the articles and Natural Earth's cities (below). Run it again after
+    any change to borders, names or summaries: `tests/quiz.test.mjs` fails when a question no longer fits the map.
+13. `physical.mjs` makes `physical.json` (rivers and lakes), `bathymetry.mjs` makes `public/bathymetry/` (Natural Earth
     10m sea-floor depth tiles, z 0-2), and `relief.py` makes `public/relief/` (hill shading tiles; Python with numpy, and
     ImageMagick). Independent of the others; run only when their look changes.
-13. `icon.mjs` draws the app icon and Android's start screen, every size, from the map data and `src/palette.ts`; run
+14. `icon.mjs` draws the app icon and Android's start screen, every size, from the map data and `src/palette.ts`; run
     only when the icon changes.
 
 ## Before 1886: `states.mjs`
@@ -64,6 +66,15 @@ Scripts in `pipeline/`, run in this order:
 - `old-names.json`: what a link shared before Cliopatria joined (it names a snapshot's place) opens now, by year.
 - `presence.json` (the card's timeline) and `states.json` (articles) come from here too.
 - After running it: `search.mjs`, `apply-overrides.mjs`, `summaries.mjs`, `rulers.mjs`, then `npm test`.
+
+## Quiz: `quiz.mjs`
+- A question is fair when the state is well known (30 or more Wikipedia language editions; 22 for a wrong answer), no people's or part of an empire,
+  alone on the spot, everywhere within 80 km of the pin (sea aside), and there for 15 years on either side (2 from 1886). The pin's city and country
+  must not give it away, and another ruler of the place is only a wrong answer when 50 years or more away.
+- `DROP`, `NO_CITY` and `CITY` in the script hold what the rules miss: disputed places, wrong articles, errors in the border data. After a change
+  of the borders, read the output of `-v` for more.
+- Each wrong answer says where that state was then, or when it did rule here. At most 60 questions for each of five eras.
+- The first run counts language editions for about 1,300 articles: 15 minutes, as Wikipedia limits the pace; `--no-count` goes without the missing ones.
 
 ## Spreads: `pipeline/spreads/`
 A subject is one file, `public/data/spreads/<id>.json`, listed in `index.json`. The app needs no new code for the next one. Its fields are the types in

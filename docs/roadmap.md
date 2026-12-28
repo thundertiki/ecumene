@@ -10,9 +10,9 @@ holds it back: a newcomer meets a map with no story. The plan follows from that.
 ## 0.9: more stories
 - [ ] Tour: European empires 1886-1975. It reuses the colony shading built for World War I.
 - [ ] Give the Rome, Mongol and USSR tours places and pins like World War I's.
-- [ ] Quiz: "Who ruled here in 1200?" Tap the map, then see the answer.
 
 ## Later
+- [ ] Quiz, other ways to ask: "Tap the Mali Empire" in 1350, scored by distance, and "Which year is this?" from the map alone.
 - [ ] More spreads after farming: the Black Death, early Islam, printing (sources: `docs/archive/globe-spreads-farming.md`), and a short tour for each.
 - [ ] WWII tour. Wars as dated areas, grown from the tours' blocs and front lines.
 - [ ] Load `events.json` (1.1 MB) by era. Keep data files in the offline cache across releases: now each release throws

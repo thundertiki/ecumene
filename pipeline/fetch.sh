@@ -32,6 +32,9 @@ get https://raw.githubusercontent.com/cran/cshapes/master/inst/extdata/cshapes_2
 # Tier C: Natural Earth admin-0 50m (public domain)
 get https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson "$RAW/ne_50m_admin0.geojson"
 
+# Today's cities, for the quiz's pins (quiz.mjs): Natural Earth (public domain)
+get https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_populated_places_simple.geojson "$RAW/ne_50m_places.geojson"
+
 # Rivers, lakes, sea-floor depths and hill shading: Natural Earth (public domain), for physical.mjs, bathymetry.mjs and relief.py
 mkdir -p "$RAW/ne"
 for f in ne_10m_rivers_lake_centerlines ne_10m_rivers_europe ne_50m_lakes \

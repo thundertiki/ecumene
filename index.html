@@ -34,9 +34,11 @@
       <div class="grab" aria-hidden="true"></div>
       <button id="panel-close" class="ghost close" aria-label="Close">✕</button>
       <button id="back-to-tour" class="ghost back" hidden>◀ Back to tour</button>
+      <button id="back-to-quiz" class="ghost back" hidden>◀ Back to the quiz</button>
       <div id="panel-body"></div>
       <div id="view-tour" hidden></div>
       <div id="view-spread" hidden></div>
+      <div id="view-quiz" hidden></div>
       <div id="view-search" hidden>
         <input id="search-input" type="search" placeholder="Find a country or empire…" aria-label="Search by name" autocomplete="off" spellcheck="false" />
         <ul id="search-results" role="listbox"></ul>
@@ -48,6 +50,7 @@
         <button id="today-open" class="ghost"></button>
         <button id="today-close" class="ghost" aria-label="Hide">✕</button>
       </div>
+      <div id="peek-quiz" hidden><button id="quiz-reopen" class="ghost"></button></div>
       <div id="peek-tour" hidden>
         <button id="peek-prev" class="ghost" aria-label="Previous stop">◀</button>
         <button id="peek-open" class="ghost" aria-label="Show the text"></button>
@@ -70,6 +73,8 @@
       <button id="events-btn" class="map-btn" aria-pressed="true" aria-label="Show battles, treaties and cities" title="Battles, treaties and cities"><span class="dot ev"></span>Events</button>
       <button id="spreads-btn" class="map-btn" aria-pressed="false" aria-label="How things spread" title="How things spread over the world">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="2.6" fill="currentColor" stroke="none"/><path d="M6 11a7 7 0 0 1 7 7M6 5a13 13 0 0 1 13 13"/></svg>Spreads</button>
+      <button id="quiz-btn" class="map-btn" aria-label="Quiz: who ruled here?" title="Quiz: who ruled here?">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.3v.7"/><path d="M12 19.5v.1"/></svg>Quiz</button>
     </div>
 
     <dialog id="day-picker" aria-labelledby="day-title"></dialog>
