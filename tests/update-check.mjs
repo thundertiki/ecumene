@@ -11,6 +11,8 @@ import { launch } from './browser.mjs';
 
 const CHANGED = 'data/capitals.json';
 const tmp = mkdtempSync(join(tmpdir(), 'ecumene-update-'));
+// Under page-checks.mjs the dev server's NODE_ENV is inherited, and a development build has no service worker.
+process.env.NODE_ENV = 'production';
 const make = async (name, publicDir) => {
   const outDir = join(tmp, name);
   await build({ publicDir, build: { outDir }, logLevel: 'error' });
