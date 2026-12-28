@@ -3,6 +3,19 @@
   "title": "Fall of Rome",
   "years": "293–476",
   "summary": "How the Western Roman Empire broke up into kingdoms while the East survived.",
+  "places": {
+    "Rome": [12.483, 41.893],
+    "Milan": [9.19, 45.467],
+    "Trier": [6.641, 49.757],
+    "Sirmium": [19.611, 44.966],
+    "Nicomedia": [29.918, 40.763],
+    "Constantinople": [28.98, 41.013],
+    "Antioch": [36.182, 36.205],
+    "Adrianople": [26.556, 41.677],
+    "Ravenna": [12.202, 44.416],
+    "Carthage": [10.323, 36.853],
+    "Hippo Regius": [7.75, 36.883]
+  },
   "sections": [
     {
       "id": "rome-holding",
@@ -10,15 +23,17 @@
       "intro": "By the late 200s the Roman Empire was fighting on two fronts at once: Germanic peoples on the Rhine and Danube, and the Sasanian Persian Empire in the east. Armies were expensive, and the empire paid for them partly by debasing its silver coinage, which drove prices up. Between 235 and 284 more than twenty emperors were proclaimed, mostly by their own troops, and most died violently.",
       "date": "300",
       "camera": { "center": [18, 42], "zoom": 2.8 },
+      "towns": ["Rome", "Antioch"],
       "items": [
         {
           "id": "tetrarchy",
           "kind": "text",
           "title": "The Tetrarchy",
           "when": "293–324",
-          "text": "Diocletian's answer was to divide the work. From 293 four emperors, two senior and two junior, each ran a quarter of the empire with his own army and court, closer to the frontiers they defended. He also enlarged the army and reorganised taxation around regular assessments of land and people, collected partly in goods.\n\nTo keep that revenue steady, later laws increasingly tied tenant farmers (coloni) to the land they worked. The four-way division did not outlast Diocletian: by 324 Constantine had reunited the empire under one ruler.",
+          "text": "Diocletian's answer was to divide the work. From 293 four emperors, two senior and two junior, each ran a quarter of the empire with his own army and court, closer to the frontiers they defended. Their main seats were Nicomedia, Sirmium, Milan and Trier. He also enlarged the army and reorganised taxation around regular assessments of land and people, collected partly in goods.\n\nTo keep that revenue steady, later laws increasingly tied tenant farmers (coloni) to the land they worked. The four-way division did not outlast Diocletian: by 324 Constantine had reunited the empire under one ruler. The map for 300 draws one Roman Empire, not four parts.",
           "date": "300",
           "camera": { "center": [18, 42], "zoom": 2.9 },
+          "towns": ["Nicomedia", "Sirmium", "Milan", "Trier"],
           "highlight": ["Roman Empire"],
           "wiki": "Tetrarchy"
         },
@@ -30,6 +45,8 @@
           "text": "When Theodosius I died in 395, the empire was divided between his two sons, and it was never ruled as one again.\n\nThe halves were not equal. The East had more cities, more trade and a larger tax base, and its capital, Constantinople, was very hard to attack. The West had long land frontiers and less revenue to defend them with, and its armies relied more and more on Germanic recruits and allied bands.",
           "date": "395",
           "camera": { "center": [20, 42], "zoom": 2.9 },
+          "pin": "Constantinople",
+          "towns": ["Milan", "Rome"],
           "highlight": ["Western Roman Empire", "Eastern Roman Empire"],
           "wiki": "Western Roman Empire"
         }
@@ -41,16 +58,19 @@
       "intro": "Within eighty years of the division, the Western empire had been replaced by kingdoms ruled by Gothic, Vandal, Frankish and other leaders. Most of these kingdoms kept Roman law, Latin and the Church, and many of their rulers had served Rome as allies or generals.",
       "date": "400",
       "camera": { "center": [10, 45], "zoom": 3 },
+      "towns": ["Rome", "Milan", "Constantinople"],
       "items": [
         {
           "id": "goths",
           "kind": "battle",
           "title": "The Goths cross the Danube",
           "when": "376–410",
-          "text": "In 376 large numbers of Goths, pushed west by the Huns, asked to settle inside the empire. Roman officials let them cross the Danube but mismanaged their food supply, and the Goths revolted. At Adrianople in 378 they destroyed an eastern Roman army and killed Emperor Valens.\n\nRome never removed them; instead it settled them as allies under their own leaders. When the western government failed to pay and supply them, the Visigoths under Alaric invaded Italy and sacked Rome in 410.",
-          "date": "400",
+          "text": "In 376 large numbers of Goths, pushed west by the Huns, asked to settle inside the empire. Roman officials let them cross the Danube but mismanaged their food supply, and the Goths revolted. At Adrianople in 378 they destroyed an eastern Roman army and killed Emperor Valens.\n\nRome never removed them; instead it settled them as allies under their own leaders. When the western government failed to pay and supply them, the Visigoths under Alaric invaded Italy and sacked Rome in 410. The map for 378 shows the Goths, as Gothia, on both sides of the Danube and around Adrianople.",
+          "date": "378",
           "camera": { "center": [24, 45], "zoom": 3.4 },
-          "highlight": ["Visigoths", "Hunnic Empire"],
+          "pin": "Adrianople",
+          "towns": ["Constantinople", "Rome"],
+          "highlight": ["Gothia", "Hunnic Empire"],
           "wiki": "Battle of Adrianople"
         },
         {
@@ -61,6 +81,8 @@
           "text": "The Vandals crossed from Spain to Africa in 429 and took Carthage in 439. This was the heaviest blow the Western empire suffered. Roman Africa was its richest remaining province and a major source of the grain and taxes that fed Rome and paid the army.\n\nWithout that revenue the West could pay fewer soldiers, which made it depend even more on allied forces it could not control.",
           "date": "439",
           "camera": { "center": [9, 37], "zoom": 4 },
+          "pin": "Carthage",
+          "towns": ["Hippo Regius", "Rome"],
           "highlight": ["Vandal Kingdom"],
           "wiki": "Vandal Kingdom"
         },
@@ -69,10 +91,12 @@
           "kind": "event",
           "title": "The last western emperor",
           "when": "476",
-          "text": "In 476 Odoacer, a Germanic general commanding the army in Italy, deposed the boy emperor Romulus Augustulus and did not name a replacement. He ruled Italy as king while formally recognising the emperor in Constantinople. Little changed for most people that year: the West had already been divided into kingdoms.\n\nThe map for 500 shows the result: Ostrogoths in Italy, Visigoths in Spain, Franks and Burgundians in Gaul, and Vandals in Africa. The Eastern empire lasted nearly another thousand years.",
-          "date": "500",
+          "text": "In 476 Odoacer, a Germanic general commanding the army in Italy, deposed the boy emperor Romulus Augustulus and did not name a replacement. He ruled Italy as king while formally recognising the emperor in Constantinople. Little changed for most people that year: the West had already been divided into kingdoms.\n\nThe map for 476 shows those kingdoms: Visigoths in southern Gaul and Spain, Franks and Burgundians in Gaul, and Vandals in Africa. It shows no state in Italy, although Odoacer ruled there until 493. The Ostrogoths, on this map still east of Italy, then took it from him. The Eastern empire lasted nearly another thousand years.",
+          "date": "476",
           "camera": { "center": [8, 43], "zoom": 3.1 },
-          "highlight": ["Ostrogothic Kingdom", "Visigothic Kingdom", "Salian Franks", "Ripuarian Franks", "Burgundian Kingdom", "Vandal Kingdom"],
+          "pin": "Ravenna",
+          "towns": ["Rome", "Carthage", "Constantinople"],
+          "highlight": ["Ostrogoths", "Visigothic Kingdom", "Salian Franks", "Ripuarian Franks", "Kingdom of the Franks", "Burgundian Kingdom", "Vandal Kingdom"],
           "wiki": "Fall of the Western Roman Empire"
         }
       ]

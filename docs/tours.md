@@ -47,6 +47,12 @@ Write all tour text to the standard of the agreed samples at the end of this doc
   Hindenburg Line), so each label says "approximate". No line is drawn for 1918, since no article used gives one.
 - The map differs from the text at some stops, and the text says so (Brest-Litovsk).
 
+## Rome, Mongol and USSR tours
+- Each stop stands on the year its map is best at, which is not always the year of the event: Cliopatria changes the Tetrarchy, Odoacer's
+  Italy, Baghdad (1260), the four khanates (1294) and the Ming (1375) late or not at all. The stop's last sentences say so.
+- `places` as in the World War I tour. Wikipedia gives no coordinates for Sarai or for the Jin capital Zhongdu, so Sarai is not marked and
+  Zhongdu is marked as Beijing. Urgench is the old city, at Konye-Urgench.
+
 Later: European empires 1886-1975 and WWII. Not planned: a tour editor, translations, autoplay.
 
 ## Agreed sample text
