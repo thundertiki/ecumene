@@ -69,11 +69,9 @@ Scripts in `pipeline/`, run in this order:
 
 ## Quiz: `quiz.mjs`
 - A question is fair when the state is well known (30 or more Wikipedia language editions; 22 for a wrong answer), no people's or part of an empire,
-  alone on the spot, everywhere within 80 km of the pin (sea aside), and there for 15 years on either side (2 from 1886). The pin's city and country
-  must not give it away, and another ruler of the place is only a wrong answer when 50 years or more away.
-- `DROP`, `NO_CITY` and `CITY` in the script hold what the rules miss: disputed places, wrong articles, errors in the border data. After a change
+  alone on the spot, everywhere within 80 km of the pin (sea aside), and there for 15 years on either side (2 from 1886).- `DROP`, `NO_CITY` and `CITY` in the script hold what the rules miss: disputed places, wrong articles, errors in the border data. After a change
   of the borders, read the output of `-v` for more.
-- Each wrong answer says where that state was then, or when it did rule here. At most 60 questions for each of five eras.
+- At most 60 questions for each of five eras.
 - The first run counts language editions for about 1,300 articles: 15 minutes, as Wikipedia limits the pace; `--no-count` goes without the missing ones.
 
 ## Spreads: `pipeline/spreads/`

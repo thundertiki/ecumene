@@ -35,8 +35,8 @@ Read before changing the layout, the map's look or adding a control. Current cho
   it), then any number of others; the best score stays on the device.
   - While it asks, nothing on the map tells: no names, events, capitals, date bar or top buttons, and taps do nothing. Answers and Next are at the bottom, under the thumb;
     on phones the sheet keeps one height, so that neither they nor the map move.
-  - The answer brings the names back and outlines the state; a wrong one says where that state was then, or when it did rule here. "Look around
-    here" puts the text away: the date bar is back, countries open their cards, and a strip leads back.
+  - "Look around
+    here" puts the answer's text away: the date bar is back, countries open their cards, and a strip leads back.
   - ✕ restores the date, the view and an open subject of Spreads. The address stays that of the view before, so a reload goes there. Without a network it says so when a map of the round is not
     on the device.
 - No "Layers" menu: each overlay gets its own map button (so far, Events and Spreads; Quiz stands with them). Bring a menu back only if there are more
