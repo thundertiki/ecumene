@@ -53,7 +53,7 @@ Project state and Ben's next actions: Beacon project "Ecumene".
 - `npm run check:pages` runs all page checks (`tests/*-check.mjs`) in a headless browser (Edge on Windows, Chromium
   on Linux: `tests/browser.mjs`) against its own dev server, two at a time; on `hub` as `capped npm run check:pages`,
   `-- e2e tours-ui` runs those two. They are run now and then, not for each change or release: a push deploys
-  after `npm test` and the build. On GitHub: the Page checks workflow, started by hand.
+  after `npm test` and the build. All of them on what is pushed: on GitHub, `gh workflow run page-checks.yml` (free, under 2 minutes, where `hub` takes 6 to 20).
   One alone, against the dev server on port 5174: `node tests/tours-ui-check.mjs links`.
 - Installers (output in `release/`, git-ignored): `npm run dist:win` (Electron, NSIS x64, unsigned) and
   `npm run dist:android` (Capacitor, debug-signed APK; JDK 21 + Android SDK paths in git-ignored

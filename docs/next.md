@@ -2,6 +2,10 @@
 
 Full ordered plan: `docs/roadmap.md`.
 
+## The page check `update` fails on GitHub
+- Twice on 2026-12-28 (`gh workflow run page-checks.yml`), the other checks passed: after an update the page fetches `relief/3/2-2.webp` beside the one changed file. To find out: a map tile that was
+  never kept, so the check is too strict, or a real extra download.
+
 ## Not checked since the peoples were drawn by hand (10,000 BC to 1885)
 - Start years of peoples who still exist (Naga, Baloch, Somalis and others in `pipeline/cultures.json`) are estimates where Wikipedia's
   introduction gives none.
