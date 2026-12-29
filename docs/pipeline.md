@@ -73,8 +73,7 @@ Scripts in `pipeline/`, run in this order:
 - After running it: `search.mjs`, `apply-overrides.mjs`, `summaries.mjs`, `rulers.mjs`, then `npm test`.
 
 ## Quiz: `quiz.mjs`
-- A question is fair when the state is well known (30 or more Wikipedia language editions; 22 for a wrong answer), no people's or part of an empire,
-  alone on the spot, everywhere within 80 km of the pin (sea aside), and there for 15 years on either side (2 from 1886).- `DROP`, `NO_CITY` and `CITY` in the script hold what the rules miss: disputed places, wrong articles, errors in the border data. After a change
+- `DROP`, `NO_CITY` and `CITY` in the script hold disputed places, wrong articles and errors in the border data. After a change
   of the borders, read the output of `-v` for more.
 - At most 60 questions for each of five eras.
 - The first run counts language editions for about 1,300 articles: 15 minutes, as Wikipedia limits the pace; `--no-count` goes without the missing ones.
