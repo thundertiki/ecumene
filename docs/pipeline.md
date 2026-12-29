@@ -56,8 +56,12 @@ Scripts in `pipeline/`, run in this order:
   on the map of another year (`giveBack` in `peoples.mjs`): by hand, case by case, each with a Wikipedia article. Land a deputy or vassal held for the
   empire stays its own (the Punjab under Khizr Khan). Sivas stays Timur's in 1402-1406: no source found says who held it.
 - `entities.json` feeds `sameAs`: since 550 peoples were matched to articles (`f6692b6`), a rebuild also changes eight old names (Zapotec Empire, Pandya state...).
-  Until that is settled (`docs/next.md`), build with that file from `f6692b6^` and put it back after.
-- What is empty after that gets the peoples of `cultures.json`: name, years, a box and a Wikipedia article. `drawnPeoples` in
+  `states.mjs` takes "same article" for "same state", and the articles given to peoples match some states: Zapotec Empire, Pandya state,
+  Kingdom of David and Solomon, Maan and Hindu kingdoms and republics vanish; Caucasian Alans, Mixtecs and Dravidians change years.
+  The fix: match by article only where the name was matched as a state, or settle the eight in `state-overrides.json`. Until then,
+  build with that file from `f6692b6^` and put it back after.
+- What is empty after that gets the peoples of `cultures.json`: name, years (for peoples who still exist, an estimated start where
+  Wikipedia's introduction gives none), a box and a Wikipedia article. `drawnPeoples` in
   `peoples.mjs` turns the box into a rounded outline, rough on purpose, cut to the land. Earlier entries go over later ones, so narrow and
   dated peoples come first and broad language groups last. `over` puts one above the old maps, where those are wrong (Khoisan in the
   Congo in AD 100, West African farmers in Somalia). In the files they have `drawn`, and their card says they are drawn from archaeology.

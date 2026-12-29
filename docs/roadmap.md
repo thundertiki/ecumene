@@ -1,8 +1,7 @@
 # Roadmap
 
 The ordered plan, proposed by Claude after a review of the whole app on 2026-12-23 (with a design critique by Gemini
-Neon). Work top to bottom, one release at a time. Move the one being worked on into `docs/next.md`; done items leave
-this list (git keeps them).
+Neon). Work top to bottom, one release at a time. Done items leave this list (git keeps them).
 
 What the app does better than others found: day-exact borders 1886-2019, offline, free, honest about precision. What
 holds it back: a newcomer meets a map with no story. The plan follows from that.

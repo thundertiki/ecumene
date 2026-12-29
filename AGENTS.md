@@ -66,7 +66,7 @@ The only rules are the hard lines in the global core (`../agents/global-core.md`
 - No runtime calls to other sites (it works offline): Wikipedia text and glyphs are prebuilt.
 - Data licences: `public/data/LICENSES.md`. CShapes is non-commercial, so no ads or paid features.
 - Say how precise the borders are wherever a date is shown.
-- In flight: `docs/next.md`. Ordered plan: `docs/roadmap.md`. Failed approaches: `docs/dead-ends.md`.
+- Ordered plan: `docs/roadmap.md`. Failed approaches: `docs/dead-ends.md`.
   Data alternatives, competitors, monetization: `docs/market-research.md`.
 - Releases: follow the `hg-release` skill (version bump, Windows + Android builds,
   tag, GitHub release, README Download table).
