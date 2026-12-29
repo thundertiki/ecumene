@@ -76,7 +76,10 @@ await ready();
 check(await cardText(), 'the card of France has its article');
 await quiet();
 
-// The new release.
+// The new release. What the device holds by now: none of it may be fetched again, but for the changed file. (A map
+// tile the earlier views never asked for may still load: which tiles a view asks for differs from machine to machine.)
+const held = new Set(await page.evaluate(async () =>
+  (await (await caches.open('hg-data')).keys()).map((r) => decodeURIComponent(new URL(r.url).pathname).slice(1))));
 root = second;
 log = [];
 await page.evaluate(async () => {
@@ -89,7 +92,10 @@ await page.reload();
 await ready();
 await cardText();
 await quiet();
-check(data().join() === CHANGED, `the update fetches the changed file only: ${data().join(' ') || 'nothing'}`);
+const again = data().filter((p) => held.has(p));
+const fresh = data().filter((p) => !held.has(p));
+if (fresh.length) console.log(`loaded for the first time after the update: ${fresh.join(' ')}`);
+check(held.has(CHANGED) && again.join() === CHANGED, `the update fetches again the changed file only: ${again.join(' ') || 'nothing'} (of ${held.size} held)`);
 
 // Without a connection.
 online = false;
