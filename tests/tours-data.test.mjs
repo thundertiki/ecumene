@@ -30,19 +30,17 @@ function exists(ref, date) {
 }
 
 describe('tour data', () => {
-  it('the sample tour fixture used by tours-ui-check is valid', () => {
-    const t = JSON.parse(readFileSync(join(DATA, '..', '..', 'tests', 'fixtures', 'sample-tour.json'), 'utf-8'));
-    expect(validateTour(t)).toEqual([]);
-    for (const s of stops(t)) for (const ref of s.highlight ?? []) expect(exists(ref, s.date), `${s.id} ${ref}`).toBe(true);
-  });
-  for (const entry of index) {
-    it(`${entry.id}: file exists and is valid`, () => {
+  it('every tour is valid and points at what is on the map, the sample fixture too', () => {
+    const sample = JSON.parse(readFileSync(join(DATA, '..', '..', 'tests', 'fixtures', 'sample-tour.json'), 'utf-8'));
+    expect(validateTour(sample)).toEqual([]);
+    for (const s of stops(sample)) for (const ref of s.highlight ?? []) expect(exists(ref, s.date), `${s.id} ${ref}`).toBe(true);
+    for (const entry of index) {
       const file = `tours/${entry.id}.json`;
       expect(existsSync(join(DATA, file)), `${file} is missing`).toBe(true);
       const t = read(file);
-      expect(validateTour(t)).toEqual([]);
+      expect(validateTour(t), entry.id).toEqual([]);
       expect(t.id).toBe(entry.id);
-      expect(stops(t).length, 'index items count').toBe(entry.items);
+      expect(stops(t).length, `${entry.id}: index items count`).toBe(entry.items);
 
       const missing = [];
       for (const s of stops(t)) {
@@ -60,7 +58,7 @@ describe('tour data', () => {
           console.warn(`${entry.id}/${s.id}: "${s.wiki}" is not the article of an event`);
         }
       }
-      expect(missing).toEqual([]);
-    });
-  }
+      expect(missing, entry.id).toEqual([]);
+    }
+  });
 });

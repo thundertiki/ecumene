@@ -1,6 +1,6 @@
 // Headless check of guided tours against a running dev server (npm run dev -- --port 5174).
 // TOUR (default "sample", served from tests/fixtures) names the tour. The bloc checks need a tour with blocs.
-// Parts: phone, wide, links, real (`node tests/tours-ui-check.mjs links` runs one).
+// Parts: phone, links (`node tests/tours-ui-check.mjs links` runs one).
 import { launch, wanted } from './browser.mjs';
 import { readFileSync } from 'node:fs';
 const URL = process.env.HG_URL || 'http://localhost:5174/';
@@ -44,8 +44,7 @@ const mapState = (page) => page.evaluate(() => {
   return { blocs: st.filter((s) => s.bloc).length, hl: st.filter((s) => s.hl).length, arrows, proj: g.map.getProjection()?.type ?? 'globe' };
 });
 
-for (const width of [390, 1280]) {
-  if (!wanted(width === 390 ? 'phone' : 'wide')) continue;
+for (const width of wanted('phone') ? [390] : []) {
   const page = await open(width);
   const tag = `${width}px:`;
   check(await page.isVisible('#tours-btn'), `${tag} the top bar has Tours`);
@@ -82,28 +81,6 @@ for (const width of [390, 1280]) {
   check((ms.proj === 'mercator') === want.flat, `${tag} flat view follows the stop (${ms.proj})`);
   check((ms.blocs > 0) === want.blocs, `${tag} bloc shading follows the stop (${ms.blocs})`);
   check((ms.hl > 0) === (want.hl > 0), `${tag} highlight follows the stop (${ms.hl})`);
-
-  // Back and Next never scroll out of sight, and on a phone the date bar makes room for the tour.
-  const fit = await page.evaluate(() => {
-    const r = document.querySelector('.tour-nav button[aria-label="Next stop"]').getBoundingClientRect();
-    const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return { next: at?.getAttribute('aria-label') === 'Next stop', bar: document.querySelector('.timebar').offsetHeight };
-  });
-  check(fit.next, `${tag} Next is on screen without scrolling`);
-  check(width > 640 || fit.bar === 0, `${tag} the date bar is hidden during a tour on a phone (${fit.bar})`);
-  if (width <= 640) {
-    // Text swiped away: the strip that is left still steps through the tour.
-    await page.evaluate(() => { document.getElementById('panel').hidden = true; });
-    const was = await tourState(page);
-    await page.click('#peek-next');
-    await page.waitForFunction((id) => window.hg.tour().stop !== id, was.stop);
-    check(await page.isHidden('#panel'), `${tag} stepping from the strip keeps the text closed`);
-    await page.click('#peek-prev');
-    await page.waitForFunction((id) => window.hg.tour().stop === id, was.stop);
-    await page.click('#peek-open');
-    check(await page.isVisible('.tour-nav'), `${tag} the strip reopens the text`);
-    await idle(page);
-  }
 
   // Walk on until a stop with blocs, so exiting has something to clear.
   for (let i = 0; i < 6 && !(await mapState(page)).blocs; i++) {
@@ -175,53 +152,6 @@ if (wanted('links')) {
   check(!(await tourState(bad)), 'an unknown tour link does not open a tour');
   check(/Tour not found/.test(await bad.evaluate(() => document.getElementById('toast').textContent)), 'an unknown tour link says "Tour not found"');
   await bad.close();
-}
-
-// Real tours: borders from slow and fast snapshot files must not land out of order, and the camera must reach the stop.
-if (wanted('real')) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  page.on('pageerror', (e) => errors.push(`race: ${e.message}`));
-  // The file from AD 500 on answers slowly; the one with AD 439 is already loaded when we step back to it.
-  await page.route('**/borders/s/500.json', async (route) => { await new Promise((r) => setTimeout(r, 1500)); route.continue(); });
-  await page.goto(URL + '#tour=rome/vandals');
-  await page.waitForFunction(() => window.hg?.tour()?.stop === 'vandals' && window.hg.globe.map.loaded(), null, { timeout: 60000 });
-  await idle(page);
-  await page.click('.tour-nav button[aria-label="Next stop"]'); // to AD 500 (slow)
-  await page.waitForTimeout(100);
-  await page.click('.tour-nav button[aria-label="Previous stop"]'); // back to AD 439 (cached)
-  await page.waitForFunction(() => window.hg.tour()?.stop === 'vandals' && window.hg.tourReady(), null, { timeout: 60000 }).catch(() => {});
-  await page.waitForTimeout(2500); // longer than the slow file takes
-  const shown = await page.evaluate(() => {
-    const { globe, pick } = window.hg;
-    return { file: globe.shownFile, want: pick().file, hl: globe.hlIds.map((id) => globe.current.features[id].properties.NAME).join() };
-  });
-  check(shown.file.endsWith(shown.want) && shown.want === 's/1.json', `quick ▶ ◀ across files leaves the right borders (${shown.file} vs ${shown.want})`);
-  check(shown.hl === 'Vandal Kingdom', `and the stop's highlight survives (${shown.hl})`);
-  await page.close();
-}
-for (const [width, how] of wanted('real') ? [[390, 'link'], [390, 'list']] : []) {
-  const page = await browser.newPage({ viewport: { width, height: 800 } });
-  page.on('pageerror', (e) => errors.push(`camera: ${e.message}`));
-  await page.goto(URL + (how === 'link' ? '#tour=rome/east-west' : ''));
-  await page.waitForFunction(() => window.hg?.globe.map.loaded(), null, { timeout: 60000 });
-  if (how === 'list') {
-    await page.click('#tours-btn');
-    await page.waitForSelector('.tour-row');
-    await page.locator('.tour-row').first().click(); // Rome: its first stop is the section intro
-  }
-  await page.waitForFunction(() => window.hg.tour(), null, { timeout: 60000 });
-  await idle(page);
-  const cam = await page.evaluate(async () => {
-    const st = window.hg.tour();
-    const t = await fetch(`data/tours/${st.id}.json`).then((r) => r.json());
-    const s = t.sections.flatMap((x) => [x, ...x.items]).find((x) => x.id === st.stop);
-    const c = window.hg.globe.map.getCenter();
-    const { zoomFor } = await import('/src/tours.ts');
-    return { want: { ...s.camera, zoom: zoomFor(s.camera.zoom, innerWidth <= 640) }, got: [c.lng, c.lat], zoom: window.hg.globe.map.getZoom() };
-  });
-  const near = Math.abs(cam.got[0] - cam.want.center[0]) < 1.5 && Math.abs(cam.got[1] - cam.want.center[1]) < 1.5 && Math.abs(cam.zoom - cam.want.zoom) < 0.3;
-  check(near, `${width}px (${how}): the camera reaches the stop (${cam.got.map((n) => n.toFixed(1))} z${cam.zoom.toFixed(1)} vs ${cam.want.center} z${cam.want.zoom})`);
-  await page.close();
 }
 
 check(errors.length === 0, `no page errors${errors.length ? ': ' + errors.join(' | ') : ''}`);

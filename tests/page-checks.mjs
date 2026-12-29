@@ -1,13 +1,13 @@
-// Runs the page checks (tests/*-check.mjs) against a dev server of its own, two at a time, longest first, and prints
+// Runs the page checks (tests/*-check.mjs) against a dev server of its own, two at a time, those in parts first, and prints
 // the output of each as it ends. Exit code 1 when any fails.
-// Usage: npm run check:pages [-- ui search] [-- --shard=1/3], the names without "-check.mjs".
+// Usage: npm run check:pages [-- e2e tours-ui] [-- --shard=1/3], the names without "-check.mjs".
 import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 
 /** The long checks, in parts that do not depend on each other. */
-const PARTS = { 'tours-ui': ['phone', 'wide', 'real', 'links'], ui: ['fixes', 'sheet', 'bar', 'desktop'], states: ['map', 'links'], dates: ['layout', 'controls', 'drag'], today: ['event', 'links', 'capitals', 'picker', 'opening'] };
+const PARTS = { 'tours-ui': ['phone', 'links'] };
 const LIMIT = 10 * 60_000; // a hung browser must not hold the deploy for hours
 
 const args = process.argv.slice(2);

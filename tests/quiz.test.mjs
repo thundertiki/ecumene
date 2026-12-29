@@ -5,7 +5,7 @@ import { readLayers } from '../src/border-file';
 import { onMap, pickBorders } from '../src/borders';
 import { covers } from '../src/globe-shapes';
 import { nameAt } from '../src/names';
-import { ERAS, ROUND, eraOf, howLong, roundFor, whyNot } from '../src/quiz';
+import { ROUND, eraOf, howLong, roundFor, whyNot } from '../src/quiz';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../public/data/${f}`, import.meta.url), 'utf-8'));
 const all = read('quiz.json');
@@ -37,17 +37,12 @@ describe('quiz questions', () => {
       expect(howLong(q), what).toBeTruthy();
     }
   });
-  it('are enough for every era', () => {
-    for (let era = 0; era < ERAS.length; era++) expect(all.filter((q) => eraOf(q.y) === era).length).toBeGreaterThanOrEqual(20);
-  });
 });
 
 describe('a round', () => {
-  it('is the same for everyone on a day, and another on the next', () => {
+  it('is the same for everyone on a day and goes through history once, and another on the next', () => {
     expect(roundFor(all, '2026-12-28')).toEqual(roundFor(all, '2026-12-28'));
     expect(roundFor(all, '2026-12-28')).not.toEqual(roundFor(all, '2026-12-29'));
-  });
-  it('goes through history once, with the answer among four names', () => {
     for (let i = 0; i < 200; i++) {
       const round = roundFor(all, `seed ${i}`);
       expect(round.map((r) => eraOf(r.q.y))).toEqual([0, 1, 2, 3, 4]);

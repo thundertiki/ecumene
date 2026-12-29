@@ -47,11 +47,14 @@ Project state and Ben's next actions: Beacon project "Ecumene".
   The Windows installer is built on the Windows PC; the Android APK builds on `hub` or the PC
   (same debug signing key on both).
 - `npm test` (Vitest unit tests), `npm run dev`, `npm run build`.
+- Tests are for what nobody would see (wrong or missing data, broken or abused links and updates, lost saved state) and one path a main
+  feature (a date shows, a tour runs, an update arrives), not looks, words or lists; most changes bring none, and a session runs only the tests
+  its change touches, once, right before landing.
 - `npm run check:pages` runs all page checks (`tests/*-check.mjs`) in a headless browser (Edge on Windows, Chromium
   on Linux: `tests/browser.mjs`) against its own dev server, two at a time; on `hub` as `capped npm run check:pages`,
-  about six minutes. `-- ui search` runs those two. They are run now and then, not for each change or release: a push deploys
+  `-- e2e tours-ui` runs those two. They are run now and then, not for each change or release: a push deploys
   after `npm test` and the build. On GitHub: the Page checks workflow, started by hand.
-  One alone, against the dev server on port 5174: `node tests/ui-check.mjs sheet`.
+  One alone, against the dev server on port 5174: `node tests/tours-ui-check.mjs links`.
 - Installers (output in `release/`, git-ignored): `npm run dist:win` (Electron, NSIS x64, unsigned) and
   `npm run dist:android` (Capacitor, debug-signed APK; JDK 21 + Android SDK paths in git-ignored
   `pipeline/android-build.local.json`).

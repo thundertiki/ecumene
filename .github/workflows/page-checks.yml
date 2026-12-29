@@ -4,14 +4,10 @@ on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  # tests/*-check.mjs in a headless browser, spread over three machines.
+  # tests/*-check.mjs in a headless browser.
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false # one failure must not hide the others
-      matrix:
-        shard: [1, 2, 3]
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       CHROMIUM: /usr/bin/google-chrome
@@ -22,4 +18,4 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run check:pages -- --shard=${{ matrix.shard }}/3
+      - run: npm run check:pages
