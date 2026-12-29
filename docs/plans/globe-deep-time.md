@@ -9,11 +9,14 @@ ice sheets and the lower sea that explain it.
   Before that there is one map: `bc123000`, with ranges of Homo sapiens' relatives and ancestors. On top of it are the dated sites and routes of `public/data/human.json`, from 300,000 years ago.
 - What can honestly be drawn: named cultures in the best-dug places from about 45,000 years ago (Aurignacian 43,000 to 26,000 years ago,
   Gravettian from about 33,000: Wikipedia), "people were here by now" elsewhere, and before that only ranges of species.
-- Ice and sea: PaleoMIST 1.0 (CC BY 4.0, https://doi.org/10.1594/PANGAEA.905800) has ice sheets and land height every 2,500 years for the
-  last 80,000, about 3.5 GB as a zip, 0.25 degree grids. Not checked: whether the ice margins come as shapes.
-  Before 80,000 years ago another source is needed, or no ice is drawn.
-- Sites: ROAD, the ROCEEH Out of Africa Database (Africa and Eurasia, 3 million to 20,000 years ago). Its licence is unclear: settle that
-  first. p3k14c (radiocarbon dates, CC0) covers the later part; only its fuzzed version is public.
+- Ice and sea: PaleoMIST 1.0 (CC BY 4.0, confirmed, https://doi.org/10.1594/PANGAEA.905800) has ice sheets and land height every 2,500
+  years for the last 80,000, about 3.5 GB as a zip, 0.25 degree grids. Not checked: whether the ice margins come as shapes.
+  Older ice: Batchelor and others' outlines (https://osf.io/7jen3/), whose article is CC BY 4.0 but whose files have no licence set: ask
+  the authors, or draw none. Coasts can follow Spratt and Lisiecki's sea level (CC0, 800,000 years, https://doi.org/10.25921/rd66-5820).
+- Sites: ROAD, the ROCEEH Out of Africa Database (Africa and Eurasia, 3 million to 20,000 years ago), CC BY-SA 4.0 by its 2023 paper
+  (share-alike: its own file). p3k14c (radiocarbon dates, CC0) covers the later part; only its fuzzed version is public.
+- Species ranges over time: no open data of finds as ranges found; Timmermann 2022's modelled habitats have contradictory terms.
+- A design run proposed other shapes for this (not yet answered): https://hub.polydactyl-capella.ts.net:8459/ecumene-deep-time/
 - Data licences go in `public/data/LICENSES.md`. No calls to other sites while the app runs.
 
 ## Steps
