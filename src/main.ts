@@ -30,6 +30,7 @@ import { SearchView } from './search-view';
 import { SpreadControl } from './spread-control';
 import { TourControl } from './tour-control';
 import { QuizControl } from './quiz-control';
+import { Remote } from './remote';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
 /** Share links always point at the public web app, whichever version (web, installer) made them. */
@@ -96,6 +97,7 @@ async function main() {
   const view = new View(globe, manifest, normalize(link.date ?? opening?.date ?? { y: 1914, m: 7, d: 28 }, today));
   const tours = new TourControl({ globe, view, camera, sheet, today, json, stopPlay, closeMenu: menu.close, writeHash, begin: () => spreads.close() });
   const cards = new Cards({ globe, panel, sheet, camera, view, tours, today, stopPlay, writeHash, leaveSpread: () => spreads.close(), presence: () => presence, capitals: () => capitals });
+  let remote: Remote | undefined;
   const searchView = new SearchView({ rows, view, camera, cards, sheet, tours, today, stopPlay, closeMenu: menu.close });
   $('more-btn').addEventListener('click', () => searchView.close());
   const play = new Playback(view, stops, () => {
@@ -122,7 +124,17 @@ async function main() {
     spreads.sync(moving);
     overlays.refresh(moving);
     if (!quiz.open) strip?.sync();
+    remote?.say();
   };
+  if (new URLSearchParams(location.search).has('tv')) remote = new Remote({
+    date: () => view.date,
+    tour: () => tours.current && { id: tours.current.tour.id, stop: tours.current.stop },
+    setDate: (h, moving) => { stopPlay(); void setDate(normalize(h, today), { moving }); },
+    openTour: (tour, item, clean) => void tours.openLink({ tour, item }, clean).then(() => remote?.say()),
+    step: (by) => tours.step(by),
+    endTour: () => tours.exit(),
+    text: (show) => (show ? tours.reopen() : tours.current && sheet.set('peek')),
+  });
 
   /** Keep the address a shareable link to this view: date, camera and the open polity card, or the tour's stop. */
   function writeHash(): string {
@@ -132,6 +144,7 @@ async function main() {
     } catch {
       /* some embedded frames refuse history changes */
     }
+    remote?.say();
     return h;
   }
   map.on('moveend', () => writeHash());

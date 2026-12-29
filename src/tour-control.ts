@@ -77,12 +77,13 @@ export class TourControl {
     return this.current ? tourHash(this.current.tour.id, this.current.stop) : undefined;
   }
 
-  /** Open a tour link; false when there is no such tour or stop. */
-  async openLink(link: { tour: string; item?: string }): Promise<boolean> {
+  /** Open a tour link; false when there is no such tour or stop. `keepClosed`: the map alone, without the text. */
+  async openLink(link: { tour: string; item?: string }, keepClosed = false): Promise<boolean> {
     const t = await this.load(link.tour);
     const target = t && (link.item ? findStop(t, link.item)?.stop : stops(t)[0]);
     if (!t || !target) return false;
-    void this.apply(t, target.id);
+    if (keepClosed) this.d.sheet.set('peek');
+    void this.apply(t, target.id, 'stop', keepClosed);
     return true;
   }
 

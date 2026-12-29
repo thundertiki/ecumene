@@ -407,3 +407,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 .days button { border-color: transparent; background: transparent; }
 .months button:disabled, .days button:disabled { opacity: 0.3; }
 .months .on, .days .on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
+
+/* A TV nobody touches (remote.ts): no buttons; `clean` leaves the map and its date, for reading a tour on the phone */
+.tv .topbar, .tv .map-btns, .tv .panel .close, .tv .maplibregl-ctrl-group { display: none; }
+.tv.clean .panel, .tv.clean .peek { display: none; }

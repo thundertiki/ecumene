@@ -74,6 +74,10 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - In `globe.ts`, never switch a paint property between a number and an expression that reads feature-state: MapLibre
   throws while tiles are loading.
 
+## On a TV
+`?tv` in the address takes the buttons off; the app around the page steers it with window events and hears its state in the console
+(`src/remote.ts`). `clean` leaves the map and its date alone on the screen.
+
 ## Checks
 `npm run check:pages` (all `tests/*-check.mjs`; run now and then, not before a deploy).
 
