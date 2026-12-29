@@ -2,8 +2,8 @@
 
 ## Goal
 Dragging from about 300,000 years ago to 10,000 BC shows the ice and the coasts changing, coloured areas for the kinds of human alive
-then, and many more dated finds to tap. Ben, 2026-12-29: "Just the ice and the coasts: Want it", "And the colored areas with different
-human ancestors, and more "events" of sites we found artifacts like Venus of Willendorf and flint arrowheads and early flutes".
+then, Homo sapiens spreading as a moving front, the named Ice Age cultures, and many more dated finds to tap. Ben, 2026-12-29: "Just the ice and the coasts: Want it", "And the colored areas with different
+human ancestors, and more "events" of sites we found artifacts like Venus of Willendorf and flint arrowheads and early flutes", then "Wait I like the moving settlement front and ice age cultures".
 The ideas this came from: https://hub.polydactyl-capella.ts.net:8459/ecumene-deep-time/
 
 ## Facts
@@ -28,14 +28,20 @@ The ideas this came from: https://hub.polydactyl-capella.ts.net:8459/ecumene-dee
 3. Finds as event dots with their own cards: art (Venus of Willendorf, the Lion-man, Chauvet), music (the Hohle Fels and Divje Babe
    flutes, the latter debated), tools and weapons (the oldest arrowheads, spears, needles), fire, burials, fossils. Well over a hundred,
    each dated, placed where it was dug up, with its article; debated dates say so.
+4. The spread of Homo sapiens as a moving front, tied to the dated finds; debated dates say so, as `human.json` does. The look and the
+   drawing of a front as farming has them: `docs/ui.md` (Spreads), `src/spread-layer.ts`.
+5. Named cultures from about 45,000 years ago where digs define them (Aurignacian 43,000 to 26,000 years ago, Gravettian from about
+   33,000 and the rest), in the same form as the hand-drawn areas of later dates, each with its Wikipedia article.
 
 ## What can go wrong
-- The areas look more certain than they are: hence the soft edges and the words.
+- The areas and the front look more certain than they are: hence the soft edges, the words and the "debated" dates.
+- Front, areas and cultures on top of each other: the front is a line with its glow, the kinds of human a faint wash, cultures outlines
+  with names. Try it on two or three dates first.
 - Finds bunch in Europe because more digging was done there: look for the other continents on purpose.
 
 ## Not in this
-The moving front of Homo sapiens, named cultures, "Lamps in the dark" and the other ideas on the page: not asked for.
+"Lamps in the dark" and the other ideas on the page: not asked for.
 
 ## Done when
-Dragging from 300,000 years ago to 10,000 BC shows ice, coasts and areas changing and finds appearing, every area and find names its
+Dragging from 300,000 years ago to 10,000 BC shows ice, coasts, areas, the front and cultures changing and finds appearing, every area and find names its
 source, tests pass, and Ben has seen it before it goes live.
