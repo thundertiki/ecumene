@@ -131,7 +131,7 @@ async function main() {
   view.onShown = () => spot.outline();
   cards.onShow = () => quiz.syncChrome();
   const strip = opening && new Opening(opening, { view, globe, cards, camera, events });
-  view.onPrecision = (text) => bar.setPrecision(spreads.line ?? text);
+  view.onPrecision = (text) => bar.setPrecision(spreads.line ?? overlays.note(text));
   view.onDate = (moving) => {
     bar.sync(view.date);
     if (!moving) writeHash();

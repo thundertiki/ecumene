@@ -29,7 +29,8 @@ Scripts in `pipeline/`, run in this order:
 13. `physical.mjs` makes `physical.json` (rivers and lakes), `bathymetry.mjs` makes `public/bathymetry/` (Natural Earth
     10m sea-floor depth tiles, z 0-2), and `relief.py` makes `public/relief/` (hill shading tiles; Python with numpy, and
     ImageMagick). Independent of the others; run only when their look changes.
-14. `icon.mjs` draws the app icon and Android's start screen, every size, from the map data and `src/palette.ts`; run
+14. `roads.mjs` makes `roads.json` (Roman roads) from Itiner-e, which it downloads (78 MB). Independent of the others.
+15. `icon.mjs` draws the app icon and Android's start screen, every size, from the map data and `src/palette.ts`; run
     only when the icon changes.
 
 ## Before 1886: `states.mjs`

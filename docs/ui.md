@@ -47,7 +47,9 @@ Read before changing the layout, the map's look or adding a control. Current cho
   what is saved. Time moves evenly along the strip's scale. The pictures are made one by one (`src/clip-recorder.ts`), not recorded from the screen: a slow
   device only takes longer. The date, the app's address and the sources are in the picture; with CShapes in it, its licence too (`clipCredit`). No events or capitals.
   On phones it saves through the share sheet.
-- No "Layers" menu: each overlay gets its own map button (so far, Events and Spreads; Quiz stands with them). Bring a menu back only if there are more
+- **Roads** (button, only from AD 100 to 400, off at first, kept per device): Roman roads as pale lines, main ones from far away, the others from zoom 4, stronger where
+  certain. Hardly any has a date, so they show as one network while about all were in use, and the line under the date says that most courses are estimates.
+- No "Layers" menu: each overlay gets its own map button (so far, Events, Spreads and, in Roman years, Roads; Quiz stands with them). Bring a menu back only if there are more
   than about three. Early-human sites have no toggle and show for dates before AD 1500.
 - Labels: sentence case, no terminal punctuation.
 

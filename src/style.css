@@ -274,6 +274,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 .map-btn.off .dot { opacity: 0.3; }
 #spreads-btn svg { color: #c3dc78; }
 #spreads-btn[aria-pressed='true'] { border-color: #9dbf5f; }
+#roads-btn[aria-pressed='true'] { border-color: #ffe9b8; }
 
 /* An open subject of Spreads: what the dots and the land mean */
 #spread-legend {
@@ -320,12 +321,13 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 @media (max-width: 640px) {
   :root { --edge: 12px; }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; }
-  .map-btns { flex-direction: row; left: auto; right: var(--edge); bottom: auto; top: calc(60px + var(--safe-t)); }
+  .map-btns { flex-flow: row wrap; justify-content: flex-end; max-width: calc(100% - 2 * var(--edge)); left: auto; right: var(--edge); bottom: auto; top: calc(60px + var(--safe-t)); }
   /* The legend takes the width under the top bar, and the buttons go under it. */
   #spread-legend { right: var(--edge); width: auto; top: calc(58px + var(--safe-t)); padding: 8px 12px 9px; }
   #spread-legend ul { display: flex; flex-wrap: wrap; gap: 3px 14px; }
   #spread-legend li { gap: 6px; }
   #spread-legend .key:not(.land) { width: 12px; }
+  #roads-btn { order: 1; } /* only there in some years: a line of its own */
   .spread-open .map-btns { top: calc(66px + var(--safe-t) + var(--legend-h, 100px)); }
   .sheet-full #spread-legend { display: none; }
   .topbar h1 { font-size: 20px; }

@@ -44,6 +44,11 @@ present-day borders. Ancient borders are approximate.</p>
   <li>Without a link to a date, the app opens on a day when something happened on today's date: a battle, siege, treaty or
     founding, or a change of borders since 1886.</li>
 </ul>
+<h3>Roman roads</h3>
+<p>From AD 100 to 400 the Roads button shows the roads of the Roman Empire: main roads, and closer by the others. They are all roads known from about 300 BC to AD 300
+together, as few have a date. About nine tenths of their length is an estimate of the course; the stronger lines are certain.
+  <a href="https://doi.org/10.5281/zenodo.17122148" target="_blank" rel="noopener">Itiner-e</a>, de Soto, Pažout, Brughmans and others (2025)
+  (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Changes: simplified.</p>
 <h3>Spreads</h3>
 <p>A dot is a place with the first firm evidence of farming there, not the day everybody near it farmed. The coloured land
 lies within about 400 km of a dated place, with farming moving 1.1 km a year from it, or, from AD 1 on, is land where crops had come to cover

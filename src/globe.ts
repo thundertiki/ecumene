@@ -529,6 +529,42 @@ export class Globe {
     }
   }
 
+  private roads: Promise<void> | null = null;
+  private roadsOn = false;
+
+  /** Roman roads: main ones from far away, the others from about a country's size. Stronger where the course is certain. */
+  async setRoads(on: boolean) {
+    if (on === this.roadsOn) return;
+    this.roadsOn = on;
+    await this.ready;
+    if (on) {
+      this.roads ??= (async () => {
+        const r = await fetch(`${this.dataRoot}/roads.json`);
+        if (!r.ok) throw new Error(`roads ${r.status}`);
+        const topo = await r.json();
+        this.map.addSource('roads', { type: 'geojson', data: feature(topo, topo.objects.roads) as any });
+        for (const [id, main, minzoom, width] of [['roads-minor', 0, 4, 0.7], ['roads-main', 1, 0, 1]] as const) {
+          this.map.addLayer({
+            id, type: 'line', source: 'roads', minzoom, filter: ['==', ['get', 'm'], main], layout: { 'line-join': 'round', visibility: 'none' },
+            paint: {
+              'line-color': '#ffe9b8', 'line-opacity': ['case', ['==', ['get', 'c'], 1], 0.95, main ? 0.7 : 0.5],
+              'line-width': ['interpolate', ['linear'], ['zoom'], 2, width * 0.7, 5, width * 1.3, 8, width * 2.4],
+            },
+          }, 'capitals');
+        }
+      })();
+      try {
+        await this.roads;
+      } catch (e) {
+        this.roads = null;
+        this.roadsOn = false;
+        throw e;
+      }
+    }
+    if (this.roads) await this.roads;
+    for (const id of ['roads-minor', 'roads-main']) if (this.map.getLayer(id)) this.use(this.roadsOn, id);
+  }
+
   private showSeq = 0;
 
   /**
