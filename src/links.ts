@@ -1,6 +1,9 @@
 // The address of a view: `#<date>/<lng>,<lat>,<zoom>/<place>`, and `&spread=<id>` with a subject of Spreads open. A tour's address is in tours.ts.
 import { HDate, parseDate } from './dates';
 
+/** Share links always point at the public web app, whichever version (web, installer) made them. */
+export const SITE = 'https://thundertiki.github.io/ecumene/';
+
 export function hashOf(h: HDate): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return h.d ? `${h.y}-${p(h.m!)}-${p(h.d)}` : h.m ? `${h.y}-${p(h.m)}` : String(h.y);
@@ -22,6 +25,10 @@ export function parseHash(hash: string) {
 export function viewHash(date: HDate, c: { lng: number; lat: number }, zoom: number, place?: string, spread?: string): string {
   return `#${hashOf(date)}/${c.lng.toFixed(2)},${c.lat.toFixed(2)},${zoom.toFixed(1)}${place === undefined ? '' : `/${encodeURIComponent(place)}`}${spread ? `&spread=${spread}` : ''}`;
 }
+
+/** A link to a round of the quiz: `#quiz=<seed>`, the seed being its day or a few random characters. */
+export const quizHash = (seed: string) => `#quiz=${seed}`;
+export const parseQuizHash = (hash: string): string | undefined => hash.match(/^#quiz=([\w-]{1,20})$/)?.[1];
 
 /** The key a link uses for a polity: its name before 1886, its CShapes code to 2019, its name after. */
 export function placeKey(pl: { tier: string; props: Record<string, any> }): string {

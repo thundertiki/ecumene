@@ -1,15 +1,15 @@
 // Runs a round of the quiz: what the map shows for a question and its answer, the text in the sheet, and putting everything
 // back afterwards. Questions and words: quiz.ts. Until the answer the map has no names and does not answer taps; after it,
 // closing the text leaves the map of that year to explore, with its date bar, and a strip back to the quiz.
-import { $, showToast } from './dom';
+import { $, shareLink, showToast } from './dom';
 import type { Camera, Snapshot } from './camera';
 import type { Cards } from './cards';
-import { type HDate, yearLabel } from './dates';
+import { type HDate, formatDate, parseDate, yearLabel } from './dates';
 import type { Globe } from './globe';
-import { hashOf } from './links';
+import { SITE, hashOf, quizHash } from './links';
 import type { Overlays } from './overlays';
 import { esc } from './panel';
-import { type Asked, type Question, howLong, keep, readKept, roundFor, whyNot } from './quiz';
+import { type Asked, type Question, howLong, keep, otherSeed, readKept, resultText, roundFor, whyNot } from './quiz';
 import type { Sheet } from './sheet';
 import type { SpreadControl } from './spread-control';
 import type { TourControl } from './tour-control';
@@ -38,7 +38,7 @@ export class QuizControl {
   private questions: Promise<Question[]> | null = null;
   private before: Before | null = null;
   private round: Asked[] = [];
-  private daily = false;
+  private seed = ''; // the round's: its day, or random
   private index = 0;
   private picked: (string | undefined)[] = [];
   private starting = false;
@@ -58,7 +58,8 @@ export class QuizControl {
       if (b.dataset.option !== undefined) this.answer(this.round[this.index].options[Number(b.dataset.option)]);
       else if (b.dataset.do === 'look') d.sheet.set('peek');
       else if (b.dataset.do === 'next') this.next();
-      else if (b.dataset.do === 'again') this.begin(false);
+      else if (b.dataset.do === 'again') this.begin(this.another());
+      else if (b.dataset.do === 'share') void this.share();
       else if (b.dataset.do === 'exit') this.exit();
     });
   }
@@ -95,7 +96,8 @@ export class QuizControl {
     $('quiz-reopen').textContent = this.asking ? `▲ Who ruled here in ${yearLabel(q!.y)}?` : '◀ Back to the quiz';
   }
 
-  private async start() {
+  /** `seed`: the round of a link; else today's, and another one when that is done. */
+  async start(seed?: string) {
     const { d } = this;
     if (this.open || this.starting) return;
     this.starting = true;
@@ -120,17 +122,37 @@ export class QuizControl {
     this.before = { date: d.view.date, at, hash, spread };
     d.overlays.quiet = true;
     d.overlays.refresh(false);
-    const kept = readKept();
     this.all = all;
-    this.begin(kept.day !== hashOf(d.today));
+    this.begin(seed ?? (readKept().day === this.today ? this.another() : this.today));
   }
   private all: Question[] = [];
 
-  /** A new round: today's, the same for everyone, or any other. */
-  private begin(daily: boolean) {
-    const today = roundFor(this.all, hashOf(this.d.today));
-    this.daily = daily;
-    this.round = daily ? today : roundFor(this.all, String(Math.random()), [...today, ...this.round].map((r) => r.q));
+  /** The seed of the round that is the same for everyone today. */
+  private get today(): string {
+    return hashOf(this.d.today);
+  }
+
+  private another(): string {
+    return otherSeed(this.all, [...roundFor(this.all, this.today), ...this.round].map((r) => r.q));
+  }
+
+  /** The day of the round on show, when it is the round of a day. */
+  private get day(): string | undefined {
+    const day = /^\d{4}-\d\d-\d\d$/.test(this.seed) ? parseDate(this.seed) : undefined;
+    return day ? formatDate(day) : undefined;
+  }
+
+  private get title(): string {
+    return this.seed === this.today ? 'Today’s round' : this.day ? `Round of ${this.day}` : 'Another round';
+  }
+
+  private share(): Promise<void> {
+    return shareLink({ title: 'Ecumene quiz', text: resultText(this.round, this.picked, this.day), url: SITE + quizHash(this.seed) });
+  }
+
+  private begin(seed: string) {
+    this.seed = seed;
+    this.round = roundFor(this.all, seed);
     this.picked = [];
     this.index = 0;
     void this.ask();
@@ -242,7 +264,7 @@ export class QuizControl {
       return `<i class="${p === undefined ? (i === this.index ? 'now' : '') : p === r.q.a ? 'right' : 'wrong'}"></i>`;
     }).join('');
     const n = Math.min(this.index + 1, this.round.length);
-    return `<div class="quiz-head"><span>${this.daily ? 'Today’s round' : 'Another round'} · ${n} of ${this.round.length}</span><span class="quiz-dots" aria-hidden="true">${dots}</span></div>`;
+    return `<div class="quiz-head"><span>${this.title} · ${n} of ${this.round.length}</span><span class="quiz-dots" aria-hidden="true">${dots}</span></div>`;
   }
 
   private questionHtml(): string {
@@ -281,8 +303,10 @@ export class QuizControl {
     this.seq++;
     const { score } = this;
     const kept = readKept();
-    this.record = score > kept.best;
-    keep({ ...kept, best: Math.max(kept.best, score), ...(this.daily && { day: hashOf(this.d.today), score }) });
+    const daily = this.seed === this.today;
+    const again = daily && kept.day === this.today; // opened once more from a link: the answers are known
+    this.record = !again && score > kept.best;
+    if (!again) keep({ ...kept, best: Math.max(kept.best, score), ...(daily && { day: this.today, score }) });
     globe.setHighlight([]);
     void globe.setMarks({ towns: [], fronts: [] });
     this.show();
@@ -297,9 +321,9 @@ export class QuizControl {
       return `<li><b class="${right ? 'right' : 'wrong'}" aria-label="${right ? 'Right' : 'Wrong'}">${right ? '✓' : '✗'}</b><span>${esc(q.a)}</span><small>${esc(q.city)}, ${yearLabel(q.y)}</small></li>`;
     }).join('');
     const { best } = readKept();
-    return `<div class="quiz-head"><span>${this.daily ? 'Today’s round' : 'Another round'}</span></div>
+    return `<div class="quiz-head"><span>${this.title}</span></div>
       <div class="quiz-body">
-        <h2>${score} of ${round.length} right</h2>
+        <div class="quiz-score"><h2>${score} of ${round.length} right</h2><button type="button" data-do="share">Share result</button></div>
         <p class="quiz-where">${this.record ? 'Your best round so far' : `Your best round: ${best} of ${round.length}`}</p>
         <ul class="quiz-rows">${rows}</ul>
       </div>

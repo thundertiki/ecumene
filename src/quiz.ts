@@ -54,18 +54,34 @@ function shuffled<T>(list: T[], random: () => number): T[] {
   return out;
 }
 
-/** The same seed gives the same round: today's date gives everyone the same one, without a server. `not`: leave these out. */
-export function roundFor(all: Question[], seed: string, not: Question[] = []): Asked[] {
+/** The same seed gives the same round: today's date gives everyone the same one, without a server, and a link carries it. */
+export function roundFor(all: Question[], seed: string): Asked[] {
   const random = seeded(seed);
   const round: Asked[] = [];
   for (let era = 0; era < ROUND; era++) {
-    const fits = shuffled(all.filter((q) => eraOf(q.y) === era && !not.includes(q)), random);
+    const fits = shuffled(all.filter((q) => eraOf(q.y) === era), random);
     // No state or country of today twice in a round.
     const q = fits.find((x) => !round.some((r) => r.q.a === x.a || r.q.land === x.land)) ?? fits[0];
     if (!q) continue;
     round.push({ q, options: shuffled([q.a, ...shuffled(q.others, random).slice(0, 3).map((o) => o.name)], random) });
   }
   return round;
+}
+
+/** A seed for another round, with none of these questions as far as a few tries find one. */
+export function otherSeed(all: Question[], not: Question[]): string {
+  let seed = '';
+  for (let i = 0; i < 20; i++) {
+    seed = Math.random().toString(36).slice(2, 8).padEnd(6, '0');
+    if (!roundFor(all, seed).some((r) => not.includes(r.q))) break;
+  }
+  return seed;
+}
+
+/** What a shared result says: the score and how each question went, no names or places. */
+export function resultText(round: Asked[], picked: (string | undefined)[], day?: string): string {
+  const right = round.map((r, i) => picked[i] === r.q.a);
+  return `Ecumene quiz: who ruled here?${day ? ` ${day}` : ''}\n${right.map((r) => (r ? '🟩' : '🟥')).join('')} ${right.filter(Boolean).length} of ${round.length}\nSame questions:`;
 }
 
 /** Why a wrong answer was wrong, from the map. */

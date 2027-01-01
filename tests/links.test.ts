@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hashOf, parseHash, placeKey, viewHash } from '../src/links';
+import { hashOf, parseHash, parseQuizHash, placeKey, quizHash, viewHash } from '../src/links';
 
 describe('links', () => {
   it('read back what they were written from, and old or broken ones still open', () => {
@@ -19,5 +19,9 @@ describe('links', () => {
       expect(parseHash(h)).toMatchObject({ date: { y: -5499 }, cam: { zoom: 3 }, spread: 'farming', place: undefined });
       expect(parseHash('#-5499&spread=farming')).toMatchObject({ date: { y: -5499 }, spread: 'farming' });
     }
+  });
+  it('to a round of the quiz carry its seed and nothing else', () => {
+    expect(parseQuizHash(quizHash('2027-01-01'))).toBe('2027-01-01');
+    for (const bad of ['#quiz=', '#quiz=<b>', '#1914', `#quiz=${'a'.repeat(21)}`]) expect(parseQuizHash(bad)).toBeUndefined();
   });
 });

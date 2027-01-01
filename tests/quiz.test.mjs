@@ -5,7 +5,7 @@ import { readLayers } from '../src/border-file';
 import { onMap, pickBorders } from '../src/borders';
 import { covers } from '../src/globe-shapes';
 import { nameAt } from '../src/names';
-import { ROUND, eraOf, howLong, roundFor, whyNot } from '../src/quiz';
+import { ROUND, eraOf, howLong, resultText, roundFor, whyNot } from '../src/quiz';
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../public/data/${f}`, import.meta.url), 'utf-8'));
 const all = read('quiz.json');
@@ -52,5 +52,11 @@ describe('a round', () => {
         expect(options).toContain(q.a);
       }
     }
+  });
+  it('is shared without telling the answers', () => {
+    const round = roundFor(all, '2026-12-28');
+    const text = resultText(round, round.map((r, i) => (i ? r.q.a : 'x')), 'December 28, 2026');
+    expect(text).toContain('🟥🟩🟩🟩🟩 4 of 5');
+    for (const { q, options } of round) for (const told of [q.city, ...options]) expect(text).not.toContain(told);
   });
 });

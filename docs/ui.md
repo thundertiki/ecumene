@@ -33,6 +33,7 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - **Quiz** (button beside Spreads, `src/quiz-control.ts`): "Who ruled here in 1200?", a pin on a city of today, four answers. Five
   questions a round, one from each era, oldest first. The first round of a day is the same for everyone (the date picks
   it), then any number of others; the best score stays on the device.
+  - "Share result" gives the score as squares, no names, and a link to the same five questions (`#quiz=<day or seed>`, which opens that round).
   - While it asks, nothing on the map tells: no names, events, capitals, date bar or top buttons, and taps do nothing. Answers and Next are at the bottom, under the thumb;
     on phones the sheet keeps one height, so that neither they nor the map move.
   - "Look around

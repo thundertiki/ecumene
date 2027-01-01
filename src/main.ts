@@ -15,8 +15,8 @@ import type { Presence } from './history';
 import type { Row } from './search';
 import { Sheet } from './sheet';
 import { parseTourHash } from './tours';
-import { $, showToast } from './dom';
-import { parseHash, viewHash } from './links';
+import { $, shareLink, showToast } from './dom';
+import { SITE, parseHash, parseQuizHash, viewHash } from './links';
 import { View } from './view';
 import { Camera } from './camera';
 import { Cards } from './cards';
@@ -33,8 +33,6 @@ import { QuizControl } from './quiz-control';
 import { Remote } from './remote';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
-/** Share links always point at the public web app, whichever version (web, installer) made them. */
-const SITE = 'https://thundertiki.github.io/ecumene/';
 const now = new Date();
 const today: HDate = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
 
@@ -52,7 +50,8 @@ async function main() {
   initAbout();
 
   const tourLink = parseTourHash(location.hash); // read before the first render rewrites the address
-  const link = parseHash(location.hash);
+  const quizLink = parseQuizHash(location.hash);
+  const link = parseHash(quizLink ? '' : location.hash);
   const camera = new Camera(map);
   // Without a link to a date or a tour: the day something happened on today's date.
   const opening = link.date || tourLink ? undefined : openingFor(days, today);
@@ -152,17 +151,7 @@ async function main() {
   $('share-btn').addEventListener('click', async () => {
     const url = SITE + writeHash();
     const title = `Ecumene · ${tours.current ? tours.current.tour.title : spreads.file ? `${spreads.file.title}, ${formatDate(view.date)}` : formatDate(view.date)}`;
-    try {
-      if (navigator.share) return await navigator.share({ title, url });
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return; // closed the share sheet
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast('Link copied');
-    } catch {
-      showToast(url); // copying blocked (some embedded frames): show it to copy by hand
-    }
+    await shareLink({ title, url });
   });
 
   window.addEventListener('keydown', (e) => {
@@ -207,6 +196,7 @@ async function main() {
     writeHash();
     return;
   }
+  if (quizLink) return void quiz.start(quizLink);
   if (link.spread) {
     if (!(await spreads.open(link.spread))) writeHash();
     return;

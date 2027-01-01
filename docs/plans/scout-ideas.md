@@ -2,8 +2,7 @@
 
 Four ideas, in a suggested order. Each lands by itself. The sources' own pages were read, their apps not tried. Check first that an idea is not in the app already: a fifth one was.
 
-1. **Share your quiz result** (small). After a round, a button copies or shares a short score line and a link. The first round of the day is the same for everyone, so results compare. `src/main.ts` has
-   sharing with a copy as the fallback; `src/quiz-control.ts` has no button. The text must not give the answers away. Seen: the "Share result" button of [Date the Globe](https://datetheglobe.jenniferjiangkells.com/).
+1. **Share your quiz result**: in the app.
 2. **Who has ruled this spot?** (medium). A long press (right click on a computer) on any point gives a timeline of every state that held it; a tap jumps the map there. A link can carry the spot. The card's
    timeline (`src/history.ts`) follows a state, not a place. It needs a lookup made ahead, or every border file loaded: measure before choosing. Where the answer is a people's rough area it says so.
    Seen in the READMEs of [Time Atlas](https://github.com/zohad1/time-atlas) and [Who Ruled Earth](https://github.com/erikfetzer/worldhistory-map-web); no code of theirs is needed.

@@ -233,6 +233,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 .quiz-options button { min-height: 60px; padding: 6px 10px; font-size: 15.5px; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
 .quiz-nav { border-top: 1px solid var(--line); }
 .quiz-nav button { min-height: 52px; padding: 4px 8px; }
+.quiz-score { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.quiz-score button { padding: 0 14px; font-size: 14.5px; }
 .quiz-rows { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 7px; font-size: 15px; }
 .quiz-rows li { display: grid; grid-template-columns: 20px 1fr auto; align-items: baseline; column-gap: 6px; }
 .quiz-rows small { text-align: right; color: var(--muted); font-size: 13px; }

@@ -20,6 +20,22 @@ export function showToast(msg: string) {
   toastTimer = setTimeout(() => (toast.hidden = true), 4000);
 }
 
+/** Hand a link to the system's share sheet, or copy it (with its text) where there is none. */
+export async function shareLink({ title, text, url }: { title: string; text?: string; url: string }) {
+  try {
+    if (navigator.share) return await navigator.share({ title, url, ...(text && { text }) });
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') return; // closed the share sheet
+  }
+  const all = text ? `${text}\n${url}` : url;
+  try {
+    await navigator.clipboard.writeText(all);
+    showToast(text ? 'Copied' : 'Link copied');
+  } catch {
+    showToast(all); // copying blocked (some embedded frames): show it to copy by hand
+  }
+}
+
 export function hideToast() {
   $('toast').hidden = true;
 }
