@@ -25,6 +25,7 @@
       </div>
       <div id="more-menu" class="layers menu" hidden>
         <button id="share-btn" class="ghost" aria-label="Share a link to this view">Share</button>
+        <button id="clip-btn" class="ghost">Save a video</button>
         <a class="menu-link" href="https://ko-fi.com/J2Y62A9SV0" target="_blank" rel="noopener">Support on Ko-fi</a>
         <button id="about-btn" class="ghost" aria-label="About and sources">About</button>
       </div>
@@ -77,6 +78,32 @@
       <button id="quiz-btn" class="map-btn" aria-label="Quiz: who ruled here?" title="Quiz: who ruled here?">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.5a4 4 0 1 1 5.6 3.7c-1 .5-1.6 1.2-1.6 2.3v.7"/><path d="M12 19.5v.1"/></svg>Quiz</button>
     </div>
+
+    <video id="clip-video" controls loop muted autoplay playsinline hidden></video>
+    <section id="clip" aria-label="Save a video" hidden>
+      <button id="clip-close" class="ghost" aria-label="Close">✕</button>
+      <form id="clip-form">
+        <p class="clip-hint">Move the map to frame it</p>
+        <div class="clip-row">
+          <label>From <input id="clip-from" autocomplete="off" spellcheck="false" /></label>
+          <label>To <input id="clip-to" autocomplete="off" spellcheck="false" /></label>
+        </div>
+        <div class="clip-row">
+          <div id="clip-shape" class="seg" role="group" aria-label="Shape"><button type="button" value="upright">Upright</button><button type="button" value="wide">Wide</button></div>
+          <div id="clip-length" class="seg" role="group" aria-label="Seconds"><button type="button" value="10">10 s</button><button type="button" value="20">20 s</button><button type="button" value="40">40 s</button></div>
+        </div>
+        <p id="clip-terms" class="clip-hint">Borders since 1886 may not be used commercially, and neither may this video (CC BY-NC-SA 4.0)</p>
+        <button class="primary">Make the video</button>
+      </form>
+      <div id="clip-work" hidden>
+        <p class="clip-hint">Making the video. Keep this page open</p>
+        <progress id="clip-progress" max="1" value="0" aria-label="Progress"></progress>
+      </div>
+      <div id="clip-done" class="clip-row" hidden>
+        <button id="clip-again" type="button">Change it</button>
+        <button id="clip-save" type="button" class="primary">Save</button>
+      </div>
+    </section>
 
     <dialog id="day-picker" aria-labelledby="day-title"></dialog>
 

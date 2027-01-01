@@ -4,7 +4,6 @@ Four ideas, in a suggested order. Each lands by itself. The sources' own pages w
 
 1. **Share your quiz result**: in the app.
 2. **Who has held this spot?**: in the app.
-3. **Save a stretch of history as a video** (medium). Pick two dates and a region; get an upright or wide clip with the date on it, from Play and `src/sweep.ts`. Years from CShapes (1886 on) are under
-   non-commercial, share-alike terms: check what the clip's credit has to say. Not checked: recording on an iPhone, and in the Windows and Android apps. Seen: the export listed by [Pastlas](https://pastlas.com/).
+3. **Save a stretch of history as a video**: in the app. Not tried on a real iPhone or in the Windows app; the Android app has no button (its web view cannot save a file).
 4. **Roman roads** (medium). A layer in Roman dates, or in the Fall of Rome tour alone. Data: [Itiner-e](https://zenodo.org/records/17122148), CC BY 4.0, 78 MB as GeoJSON, so it needs heavy simplifying.
    About 90% of the length is conjectured and one segment in five has a date or builder: draw it as roughly where roads ran, not as growing over time.

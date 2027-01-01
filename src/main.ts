@@ -32,6 +32,7 @@ import { TourControl } from './tour-control';
 import { QuizControl } from './quiz-control';
 import { SpotControl } from './spot-control';
 import { spotFiles } from './spot';
+import { ClipControl } from './clip-control';
 import { Remote } from './remote';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
@@ -119,7 +120,11 @@ async function main() {
   const quiz = new QuizControl({ globe, view, camera, sheet, cards, overlays, spreads, tours, today, json, stopPlay, closeMenu: menu.close, writeHash });
   const spot = new SpotControl({
     globe, view, sheet, camera, today, stopPlay, writeHash, files: spotFiles(manifest),
-    busy: () => quiz.open || tours.current !== null, leaveSpread: () => spreads.close(),
+    busy: () => quiz.open || clip.isOpen || tours.current !== null, leaveSpread: () => spreads.close(),
+  });
+  const clip = new ClipControl({
+    globe, view, camera, sheet, cards, overlays, stops, today, stopPlay, writeHash,
+    plain: () => { tours.exit(); spreads.close(); },
   });
   cards.onSpot = (at) => void spot.open(at);
   sheet.onView = (name) => name !== 'spot' && spot.close();
@@ -148,7 +153,7 @@ async function main() {
 
   /** Keep the address a shareable link to this view: date, camera and the open polity card, or the tour's stop. */
   function writeHash(): string {
-    const h = quiz.hash ?? tours.hash ?? viewHash(view.date, map.getCenter(), map.getZoom(), cards.linkedPlace, spreads.file?.id, spot.at);
+    const h = quiz.hash ?? clip.hash ?? tours.hash ?? viewHash(view.date, map.getCenter(), map.getZoom(), cards.linkedPlace, spreads.file?.id, spot.at);
     try {
       history.replaceState(null, '', h);
     } catch {
@@ -168,6 +173,7 @@ async function main() {
   window.addEventListener('keydown', (e) => {
     const el = document.activeElement;
     if (el instanceof HTMLInputElement) return;
+    if (clip.isOpen) return;
     if (quiz.open && !document.body.classList.contains('quiz-map')) return; // the date bar is hidden
     // During a tour the plain arrow keys step through it (unless the map has the focus: there they pan).
     if (tours.current && !e.shiftKey && el !== map.getCanvas() && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -190,6 +196,7 @@ async function main() {
     quiz: () => quiz.state,
     quizReady: () => quiz.ready,
     spot: () => spot.at ?? null,
+    clip,
   };
   await view.show(view.date);
   strip?.outline();

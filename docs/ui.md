@@ -43,6 +43,10 @@ Read before changing the layout, the map's look or adding a control. Current cho
 - **Who has held this spot?** (a long press, a right click, or the button on a tapped country's card; `src/spot-control.ts`): the
   list of states at that point, oldest first, and where the map has no state, its peoples, marked as rough. A tap goes to the start of a line; moving the date moves
   the mark in the list. Nothing is made ahead: a worker reads every border file (about 2 s). Link: `&spot=<lng>,<lat>`. Not during a tour or the quiz.
+- **Save a video** (⋯ menu, `src/clip-control.ts`): two dates, upright or wide, 10, 20 or 40 s. The map takes the clip's shape above one panel, so what shows is
+  what is saved. Time moves evenly along the strip's scale. The pictures are made one by one (`src/clip-recorder.ts`), not recorded from the screen: a slow
+  device only takes longer. The date, the app's address and the sources are in the picture; with CShapes in it, its licence too (`clipCredit`). No events or capitals.
+  On phones it saves through the share sheet.
 - No "Layers" menu: each overlay gets its own map button (so far, Events and Spreads; Quiz stands with them). Bring a menu back only if there are more
   than about three. Early-human sites have no toggle and show for dates before AD 1500.
 - Labels: sentence case, no terminal punctuation.

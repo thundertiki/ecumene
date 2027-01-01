@@ -24,7 +24,10 @@ present-day borders. Ancient borders are approximate.</p>
   <li><a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> summaries (CC BY-SA 4.0; the quiz shortens their first sentence) and
     <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a> (CC0).</li>
   <li>Map rendering: <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a>; labels in
-    Open Sans (Apache-2.0); text in DM Sans and Newsreader (SIL OFL 1.1).</li>
+    Open Sans (Apache-2.0); text in DM Sans and Newsreader (SIL OFL 1.1). Videos are written by
+    <a href="https://mediabunny.dev/" target="_blank" rel="noopener">Mediabunny</a> (MPL-2.0).</li>
+  <li>A video you save names its sources in the picture. With borders between 1886 and 2019 in it, it falls under the licence of
+    CShapes: share it with that credit and under the same terms, not for commercial use.</li>
 </ul>
 <h3>Deep time and layers</h3>
 <ul>

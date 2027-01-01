@@ -711,6 +711,9 @@ export class Globe {
     return Boolean(await this.meshes.load(this.url(pick), pick.tier));
   }
 
+  /** While a video is made every picture has the names of its own date. */
+  namesAtOnce = false;
+
   /** Draw the borders for a pick at once, for a date that is changing. False when its file is not ready for that. */
   sweep(pick: Pick): boolean {
     const url = this.url(pick);
@@ -723,7 +726,7 @@ export class Globe {
     this.quick.show(file.mesh, dateNumber(now));
     // Names cost more than the borders: while a finger drags they follow a little less often.
     clearTimeout(this.nameTimer);
-    const wait = this.namedAt + NAMES_MS - performance.now();
+    const wait = this.namesAtOnce ? 0 : this.namedAt + NAMES_MS - performance.now();
     if (wait <= 0) this.name(url, now, file.labels);
     else this.nameTimer = setTimeout(() => this.name(url, now, file.labels), wait);
     return true;

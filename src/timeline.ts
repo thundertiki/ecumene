@@ -163,6 +163,11 @@ export class Strip {
     return this.scale.at(yearOf(h));
   }
 
+  /** The moment at a place. */
+  year(at: number): number {
+    return this.scale.year(at);
+  }
+
   /** The change nearest to a place: between two changes the map stays the same. */
   date(at: number): HDate {
     return nearest(this.places, ([x]) => Math.abs(x - at))![1];
