@@ -30,6 +30,8 @@ import { SearchView } from './search-view';
 import { SpreadControl } from './spread-control';
 import { TourControl } from './tour-control';
 import { QuizControl } from './quiz-control';
+import { SpotControl } from './spot-control';
+import { spotFiles } from './spot';
 import { Remote } from './remote';
 
 const DATA = `${import.meta.env.BASE_URL}data`;
@@ -77,12 +79,13 @@ async function main() {
     .catch((e) => console.error('overlays', e));
 
   // The bottom sheet (phones) and the right-hand card (wide screens) are the same element.
-  const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour'), spread: $('view-spread'), quiz: $('view-quiz') }, (state, height) => {
+  const sheet = new Sheet($('panel'), $('peek'), { card: $('panel-body'), search: $('view-search'), tour: $('view-tour'), spread: $('view-spread'), quiz: $('view-quiz'), spot: $('view-spot') }, (state, height) => {
     document.body.classList.toggle('sheet-full', state === 'full');
     if (state === 'peek') {
       // Closed by any route (close button, Escape, swipe, date change): clear the outline and the search state.
       globe.select(undefined);
       searchView.collapsed();
+      spot.close();
       writeHash();
     }
     // Before the padding is measured: a tour hides the date bar on phones, the quiz everywhere.
@@ -101,12 +104,12 @@ async function main() {
   $('more-btn').addEventListener('click', () => searchView.close());
   const play = new Playback(view, stops, () => {
     tours.exit();
-    cards.clear();
+    if (!spot.at) cards.clear(); // its list goes along with the date
   });
   /** A date chosen by hand ends a tour and closes the card. */
   const setDate = (h: HDate, how?: { moving?: boolean; flash?: boolean; far?: boolean }) => {
     tours.exit();
-    cards.clear();
+    if (!spot.at) cards.clear();
     return view.show(h, spreads.file ? { ...how, flash: false } : how); // what changed on the map is not what is on show
   };
   const bar = new DateBar({ view, stops, today, setDate, stopPlay });
@@ -114,6 +117,13 @@ async function main() {
   overlays.first = opening?.kind === 'event' ? opening.key : undefined;
   const spreads = new SpreadControl({ globe, view, sheet, stops, overlays, bar, tours, today, json, stopPlay, writeHash, setDate, clearCard: () => cards.clear() });
   const quiz = new QuizControl({ globe, view, camera, sheet, cards, overlays, spreads, tours, today, json, stopPlay, closeMenu: menu.close, writeHash });
+  const spot = new SpotControl({
+    globe, view, sheet, camera, today, stopPlay, writeHash, files: spotFiles(manifest),
+    busy: () => quiz.open || tours.current !== null, leaveSpread: () => spreads.close(),
+  });
+  cards.onSpot = (at) => void spot.open(at);
+  sheet.onView = (name) => name !== 'spot' && spot.close();
+  view.onShown = () => spot.outline();
   cards.onShow = () => quiz.syncChrome();
   const strip = opening && new Opening(opening, { view, globe, cards, camera, events });
   view.onPrecision = (text) => bar.setPrecision(spreads.line ?? text);
@@ -121,6 +131,7 @@ async function main() {
     bar.sync(view.date);
     if (!moving) writeHash();
     spreads.sync(moving);
+    spot.sync(moving);
     overlays.refresh(moving);
     if (!quiz.open) strip?.sync();
     remote?.say();
@@ -137,7 +148,7 @@ async function main() {
 
   /** Keep the address a shareable link to this view: date, camera and the open polity card, or the tour's stop. */
   function writeHash(): string {
-    const h = quiz.hash ?? tours.hash ?? viewHash(view.date, map.getCenter(), map.getZoom(), cards.linkedPlace, spreads.file?.id);
+    const h = quiz.hash ?? tours.hash ?? viewHash(view.date, map.getCenter(), map.getZoom(), cards.linkedPlace, spreads.file?.id, spot.at);
     try {
       history.replaceState(null, '', h);
     } catch {
@@ -178,6 +189,7 @@ async function main() {
     spread: () => spreads.file?.id ?? null,
     quiz: () => quiz.state,
     quizReady: () => quiz.ready,
+    spot: () => spot.at ?? null,
   };
   await view.show(view.date);
   strip?.outline();
@@ -201,6 +213,7 @@ async function main() {
     if (!(await spreads.open(link.spread))) writeHash();
     return;
   }
+  if (link.spot) return void spot.open(link.spot);
   // A shared link with a polity opens its card (the link already set the camera).
   const place = link.place && (await view.keyNow(link.place, () => json('old-names.json').catch(() => ({}))));
   if (place) cards.openPlace(place);

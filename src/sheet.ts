@@ -1,7 +1,7 @@
 // The bottom sheet shared by the info card and search. On phones it sits above the date bar at one of three
 // heights, on wide screens it is the right-hand card; the map is padded so its centre stays in the visible area.
 export type SheetState = 'peek' | 'half' | 'full';
-export type View = 'card' | 'search' | 'tour' | 'spread' | 'quiz';
+export type View = 'card' | 'search' | 'tour' | 'spread' | 'quiz' | 'spot';
 
 export interface Padding { top: number; bottom: number; left: number; right: number }
 
@@ -23,6 +23,8 @@ export function sheetPadding(state: SheetState, height: number, phone: boolean, 
 export class Sheet {
   state: SheetState = 'peek';
   viewName: View = 'card';
+  /** Another view is on show. */
+  onView: (name: View) => void = () => {};
 
   constructor(
     private el: HTMLElement,
@@ -66,6 +68,7 @@ export class Sheet {
     this.viewName = name;
     this.el.dataset.view = name;
     for (const [k, v] of Object.entries(this.views)) v.hidden = k !== name;
+    this.onView(name);
   }
 
   /** Drag the handle up or down to change height (down from half closes); a tap switches between half and full. */

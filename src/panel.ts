@@ -186,6 +186,8 @@ export class Panel {
   // "More" expands the summary in place.
   /** Called with a date when a timeline chip is tapped. */
   onJump: (date: string) => void = () => {};
+  /** The card is for a tapped spot: what its button for who held the spot does. */
+  onSpot: (() => void) | undefined;
 
   async show(place: Place, pick: Pick, rows: Row[] = [], span?: [number, number]) {
     this.year = pick.year;
@@ -256,10 +258,12 @@ export class Panel {
         </div>
       </div>
       ${chips}
+      ${this.onSpot ? '<button type="button" class="more ask-spot">Who has held this spot?</button>' : ''}
       <div id="wiki"><p class="src">Loading…</p></div>`;
     this.body.querySelectorAll<HTMLButtonElement>('.chip').forEach((b) =>
       b.addEventListener('click', () => this.onJump(b.dataset.date!))
     );
+    this.body.querySelector('.ask-spot')?.addEventListener('click', () => this.onSpot?.());
     // Show the current chip in each row without the user scrolling sideways.
     this.body.querySelectorAll<HTMLElement>('.chip.on').forEach((c) => c.scrollIntoView({ block: 'nearest', inline: 'center' }));
     this.el.hidden = false;

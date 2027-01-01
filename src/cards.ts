@@ -35,6 +35,8 @@ export interface CardDeps {
 export class Cards {
   /** A card opened: what goes around it. */
   onShow: () => void = () => {};
+  /** Who has held the tapped spot? */
+  onSpot: (at: [number, number]) => void = () => {};
   private shown: Hit | null = null; // what the card shows, for timeline jumps and links
 
   constructor(private d: CardDeps) {
@@ -54,7 +56,7 @@ export class Cards {
         return d.writeHash();
       }
       camera.tapped = [at.lngLat.lng, at.lngLat.lat]; // the sheet's padding then keeps the tapped spot in view
-      void this.show(hit);
+      void this.show(hit, hit.kind === 'place' && !tours.current ? camera.tapped : undefined);
     }, () => view.pick.tier, () => {
       d.stopPlay();
       return view.settle();
@@ -77,8 +79,10 @@ export class Cards {
     return open ? placeKey((this.shown as Hit & { kind: 'place' }).place) : undefined;
   }
 
-  show(hit: Hit): Promise<void> {
-    const { sheet, tours } = this.d;
+  /** `spot`: where it was tapped. */
+  show(hit: Hit, spot?: [number, number]): Promise<void> {
+    const { sheet, tours, panel } = this.d;
+    panel.onSpot = spot && (() => this.onSpot(spot));
     this.shown = hit;
     if (sheet.viewName !== 'card') {
       sheet.view('card');

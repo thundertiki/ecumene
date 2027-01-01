@@ -19,6 +19,8 @@ export class View {
 
   /** The date changed (`moving`: it is being dragged or played); its borders may still be loading. */
   onDate: (moving: boolean) => void = () => {};
+  /** The borders of the date are on the map, to stay. */
+  onShown: () => void = () => {};
   /** What to say about how exact the borders are. */
   onPrecision: (text: string) => void = () => {};
 
@@ -70,6 +72,7 @@ export class View {
       await shown;
       if (seq === this.seq) {
         this.onPrecision(precisionText(pick, date));
+        if (!moving) this.onShown();
         if (flash) await this.flashChanges(from, far, seq);
       }
     } catch (e) {

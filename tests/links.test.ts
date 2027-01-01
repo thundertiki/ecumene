@@ -20,6 +20,12 @@ describe('links', () => {
       expect(parseHash('#-5499&spread=farming')).toMatchObject({ date: { y: -5499 }, spread: 'farming' });
     }
   });
+  it('carry a spot, and drop a broken one', () => {
+    const h = viewHash({ y: 1200 }, { lng: 1, lat: 2 }, 3, undefined, undefined, [-12.5, 41.9]);
+    expect(h).toBe('#1200/1.00,2.00,3.0&spot=-12.5,41.9');
+    expect(parseHash(h)).toMatchObject({ date: { y: 1200 }, cam: { zoom: 3 }, spot: [-12.5, 41.9] });
+    for (const bad of ['#1200&spot=', '#1200&spot=999,1', '#1200&spot=1.2.3,4']) expect(parseHash(bad)).toMatchObject({ date: { y: 1200 }, spot: undefined });
+  });
   it('to a round of the quiz carry its seed and nothing else', () => {
     expect(parseQuizHash(quizHash('2027-01-01'))).toBe('2027-01-01');
     for (const bad of ['#quiz=', '#quiz=<b>', '#1914', `#quiz=${'a'.repeat(21)}`]) expect(parseQuizHash(bad)).toBeUndefined();

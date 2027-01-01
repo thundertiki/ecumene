@@ -697,8 +697,13 @@ export class Globe {
     for (const id of ['human-routes-glow', 'human-routes', 'human-routes-head']) this.map.setFilter(id, routes);
   }
 
+  /** The address of a border file. */
+  urlOf(file: string) {
+    return new URL(`${this.dataRoot}/borders/${file}`, location.href).href;
+  }
+
   private url(pick: Pick) {
-    return new URL(`${this.dataRoot}/borders/${pick.file}`, location.href).href;
+    return this.urlOf(pick.file);
   }
 
   /** Get a border file ready for quick changes of date. False when that does not work here. */
@@ -907,9 +912,60 @@ export class Globe {
     void this.ready.then(() => this.use(on, 'labels'));
   }
 
-  /** The state (not a people) on the map at a point, among the borders now shown. */
-  shapeAt(at: [number, number], pick: Pick): number | string | undefined {
-    return this.current?.features.find((f) => onMap(f.properties!, pick) && f.properties!.snap === undefined && covers(f.geometry, at))?.id;
+  /** The state (or the people) on the map at a point, among the borders now shown. */
+  shapeAt(at: [number, number], pick: Pick, people = false): number | string | undefined {
+    return this.current?.features.find((f) => onMap(f.properties!, pick) && (f.properties!.snap !== undefined) === people && covers(f.geometry, at))?.id;
+  }
+
+  private spotMark: maplibregl.Marker | undefined;
+
+  /** A ring around the spot whose list of holders is open. */
+  setSpot(at: [number, number] | undefined) {
+    this.spotMark?.remove();
+    this.spotMark = undefined;
+    if (!at) return;
+    const element = document.createElement('div');
+    element.className = 'spot-mark';
+    this.spotMark = new maplibregl.Marker({ element, opacityWhenCovered: '0' }).setLngLat(at).addTo(this.map);
+  }
+
+  private held = false; // the finger on the map was a long press: lifting it is no tap
+
+  /** A long press with one finger, or a right click. Not every phone reports a long press itself, so it is timed here. */
+  onHold(cb: (at: maplibregl.LngLat) => void) {
+    const HOLD = 550;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let press: { point: maplibregl.Point; lngLat: maplibregl.LngLat; since: number } | undefined;
+    const drop = () => {
+      clearTimeout(timer);
+      press = undefined;
+    };
+    const hold = () => {
+      if (!press) return;
+      const { lngLat } = press;
+      drop();
+      this.held = true;
+      navigator.vibrate?.(10);
+      cb(lngLat);
+    };
+    this.map.on('touchstart', (e) => {
+      drop();
+      this.held = false;
+      if (e.points.length !== 1) return;
+      press = { point: e.point, lngLat: e.lngLat, since: e.originalEvent.timeStamp };
+      timer = setTimeout(hold, HOLD);
+    });
+    this.map.on('touchmove', (e) => { if (press && (e.points.length !== 1 || e.point.dist(press.point) > 10)) drop(); });
+    this.map.on('touchend', (e) => {
+      // A busy page may not have got round to the timer.
+      if (press && e.originalEvent.timeStamp - press.since >= HOLD) hold();
+      drop();
+      if (this.held) e.originalEvent.preventDefault(); // or the browser makes a mouse press and a click of it
+    });
+    this.map.on('touchcancel', drop);
+    this.map.on('mousedown', () => (this.held = false));
+    // Phones that do report it: the timer above answers.
+    this.map.on('contextmenu', (e) => { if ((e.originalEvent as PointerEvent).pointerType !== 'touch') cb(e.lngLat); });
   }
 
   /**
@@ -919,7 +975,7 @@ export class Globe {
    */
   onPick(cb: (hit: Hit | null, at: { lngLat: maplibregl.LngLat; point: maplibregl.Point }) => void, tierNow: () => Tier, settle: () => Promise<void>) {
     this.map.on('click', async (e) => {
-      if (!this.taps) return;
+      if (!this.taps || this.held) return;
       if (this.quick.on) {
         await settle();
         await this.atRest;

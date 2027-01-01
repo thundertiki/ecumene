@@ -154,6 +154,23 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.005
 .chip { flex: none; min-height: 38px; min-width: 0; padding: 4px 12px; font-size: 13px; white-space: nowrap; border-radius: 999px; }
 .chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
 
+/* ---- Who has held this spot: one line for each holder, peoples paler ---- */
+.ask-spot { display: block; margin: 0 0 10px !important; }
+.panel[data-view='spot'] { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+#view-spot { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.spot-list { overflow-y: auto; min-height: 0; flex: 1; margin: 0 -16px; padding: 4px 8px 14px; border-top: 1px solid var(--line); overscroll-behavior: contain; }
+.spot-list .src { padding: 0 8px; }
+.spot-rows { list-style: none; margin: 0; padding: 0; }
+.spot-row { width: 100%; min-height: 44px; padding: 6px 8px; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: baseline; text-align: left; }
+.spot-row b { font-weight: 600; font-size: 15px; }
+.spot-row span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spot-row small { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); }
+.spot-row.people b { font-weight: 400; color: var(--muted); }
+.spot-row[aria-current='true'] { background: rgba(224, 174, 82, 0.16); }
+.spot-row[aria-current='true'] b { color: var(--accent); }
+.spot-mark { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--accent); box-shadow: 0 0 0 1.5px rgba(8, 13, 21, 0.9), inset 0 0 0 1.5px rgba(8, 13, 21, 0.9); pointer-events: none; }
+#map { -webkit-touch-callout: none; }
+
 /* ---- Search ---- */
 #search-input {
   width: calc(100% - 44px); height: 44px; font: inherit; font-size: 16px; margin-bottom: 8px; padding: 0 12px;

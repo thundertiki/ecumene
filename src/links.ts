@@ -1,4 +1,5 @@
-// The address of a view: `#<date>/<lng>,<lat>,<zoom>/<place>`, and `&spread=<id>` with a subject of Spreads open. A tour's address is in tours.ts.
+// The address of a view: `#<date>/<lng>,<lat>,<zoom>/<place>`, and `&spread=<id>` with a subject of Spreads open or
+// `&spot=<lng>,<lat>` with the list of who held a spot. A tour's address is in tours.ts.
 import { HDate, parseDate } from './dates';
 
 /** Share links always point at the public web app, whichever version (web, installer) made them. */
@@ -12,18 +13,21 @@ export function hashOf(h: HDate): string {
 /** The last two parts, camera and place, are optional. */
 export function parseHash(hash: string) {
   const spread = hash.match(/&spread=([\w-]+)$/)?.[1];
-  const [d = '', cam = '', place = ''] = hash.replace(/^#/, '').replace(/&spread=[\w-]*$/, '').split('/').map((x) => decodeURIComponent(x));
+  const [x, y] = (hash.match(/&spot=(-?[\d.]+,-?[\d.]+)$/)?.[1] ?? '').split(',').map(Number);
+  const spot = Math.abs(x) <= 180 && Math.abs(y) <= 90 ? [x, y] as [number, number] : undefined;
+  const [d = '', cam = '', place = ''] = hash.replace(/^#/, '').replace(/&(spread|spot)=[\w.,-]*$/, '').split('/').map((x) => decodeURIComponent(x));
   const [lng, lat, zoom] = cam.split(',').map(Number);
   return {
     date: parseDate(d),
     cam: cam && [lng, lat, zoom].every(Number.isFinite) ? { center: [lng, lat] as [number, number], zoom } : undefined,
     place: place || undefined,
     spread,
+    spot,
   };
 }
 
-export function viewHash(date: HDate, c: { lng: number; lat: number }, zoom: number, place?: string, spread?: string): string {
-  return `#${hashOf(date)}/${c.lng.toFixed(2)},${c.lat.toFixed(2)},${zoom.toFixed(1)}${place === undefined ? '' : `/${encodeURIComponent(place)}`}${spread ? `&spread=${spread}` : ''}`;
+export function viewHash(date: HDate, c: { lng: number; lat: number }, zoom: number, place?: string, spread?: string, spot?: [number, number]): string {
+  return `#${hashOf(date)}/${c.lng.toFixed(2)},${c.lat.toFixed(2)},${zoom.toFixed(1)}${place === undefined ? '' : `/${encodeURIComponent(place)}`}${spread ? `&spread=${spread}` : spot ? `&spot=${spot.join(',')}` : ''}`;
 }
 
 /** A link to a round of the quiz: `#quiz=<seed>`, the seed being its day or a few random characters. */

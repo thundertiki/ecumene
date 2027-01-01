@@ -3,9 +3,7 @@
 Four ideas, in a suggested order. Each lands by itself. The sources' own pages were read, their apps not tried. Check first that an idea is not in the app already: a fifth one was.
 
 1. **Share your quiz result**: in the app.
-2. **Who has ruled this spot?** (medium). A long press (right click on a computer) on any point gives a timeline of every state that held it; a tap jumps the map there. A link can carry the spot. The card's
-   timeline (`src/history.ts`) follows a state, not a place. It needs a lookup made ahead, or every border file loaded: measure before choosing. Where the answer is a people's rough area it says so.
-   Seen in the READMEs of [Time Atlas](https://github.com/zohad1/time-atlas) and [Who Ruled Earth](https://github.com/erikfetzer/worldhistory-map-web); no code of theirs is needed.
+2. **Who has held this spot?**: in the app.
 3. **Save a stretch of history as a video** (medium). Pick two dates and a region; get an upright or wide clip with the date on it, from Play and `src/sweep.ts`. Years from CShapes (1886 on) are under
    non-commercial, share-alike terms: check what the clip's credit has to say. Not checked: recording on an iPhone, and in the Windows and Android apps. Seen: the export listed by [Pastlas](https://pastlas.com/).
 4. **Roman roads** (medium). A layer in Roman dates, or in the Fall of Rome tour alone. Data: [Itiner-e](https://zenodo.org/records/17122148), CC BY 4.0, 78 MB as GeoJSON, so it needs heavy simplifying.

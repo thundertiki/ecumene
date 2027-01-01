@@ -40,6 +40,9 @@ Read before changing the layout, the map's look or adding a control. Current cho
     here" puts the answer's text away: the date bar is back, countries open their cards, and a strip leads back.
   - ✕ restores the date, the view and an open subject of Spreads. The address stays that of the view before, so a reload goes there. Without a network it says so when a map of the round is not
     on the device.
+- **Who has held this spot?** (a long press, a right click, or the button on a tapped country's card; `src/spot-control.ts`): the
+  list of states at that point, oldest first, and where the map has no state, its peoples, marked as rough. A tap goes to the start of a line; moving the date moves
+  the mark in the list. Nothing is made ahead: a worker reads every border file (about 2 s). Link: `&spot=<lng>,<lat>`. Not during a tour or the quiz.
 - No "Layers" menu: each overlay gets its own map button (so far, Events and Spreads; Quiz stands with them). Bring a menu back only if there are more
   than about three. Early-human sites have no toggle and show for dates before AD 1500.
 - Labels: sentence case, no terminal punctuation.

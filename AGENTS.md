@@ -21,6 +21,7 @@ Project state and Ben's next actions: Beacon project "Ecumene".
   - `main.ts` only wires the parts together; each part owns its state: `view.ts` (date and borders; every date change
     goes through `show()`), `camera.ts` (the only module that moves the map), `tour-control.ts`, `cards.ts`,
     `date-bar.ts`, `playback.ts`, `search-view.ts`, `overlays.ts`, `menu.ts`. Shared: `dom.ts`, `links.ts`.
+  - `spot.ts`, `spot-worker.ts`, `spot-control.ts`: who has held a spot, from all border files.
   - `history.ts`: the card's timeline chips. `events.ts`: which event dots show at which zoom.
   - `opening-day.ts`, `opening.ts`: the date a visitor without a link starts on. `day-picker.ts`: hold the date.
     `capitals.ts`: capitals under their names of the time.
